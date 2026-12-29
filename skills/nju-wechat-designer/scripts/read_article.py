@@ -13,6 +13,7 @@ import re
 import sys
 from collections import Counter
 from datetime import datetime
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
@@ -196,15 +197,28 @@ def parse(html, url=None, *, local_body=False):
     article.feed(body)
     article.close()
     meta = doc.meta
+    short_url, long_url = source.article_links(html, meta)
     title = meta.get("og:title") or meta.get("twitter:title") or "".join(doc.title).strip()
     author = meta.get("author") or meta.get("og:article:author")
-    stamp = re.search(r'(?:publish_time%22%3A|publish_time["\']?\s*[:=]\s*["\']?)(\d{10})', html)
-    published = (datetime.fromtimestamp(int(stamp[1])).astimezone().isoformat(timespec="minutes")
-                 if stamp else meta.get("article:published_time"))
+    if not author:
+        nick = re.search(r"""\bvar\s+nickname\s*=\s*(?:htmlDecode\(\s*)?["']([^"'\r\n<>]{1,96})["']""", html)
+        author = unescape(nick[1]) if nick else None
+    stamp = re.search(r"""\bvar\s+(?:ct|create_time)\s*=\s*["']?(\d{10})\b""", html)
+    if not stamp:
+        stamp = re.search(r'(?:publish_time%22%3A|publish_time["\']?\s*[:=]\s*["\']?)(\d{10})', html)
+    published = meta.get("article:published_time")
+    if stamp:
+        try:
+            published = datetime.fromtimestamp(int(stamp[1])).astimezone().isoformat(timespec="minutes")
+        except (OSError, OverflowError, ValueError):
+            pass
     lines = (" ".join(line.split()) for line in "".join(article.parts).replace("\u200b", "").splitlines())
+    content = "\n\n".join(line for line in lines if line)
     return {
         "title": title, "author": author, "published_at": published, "url": url,
-        "content": "\n\n".join(line for line in lines if line), "images": list(article.images),
+        "short_url": short_url, "long_url": long_url,
+        "source_signals": source.source_signals(html[:root["start"]]+html[root["end"]:], long_url, content),
+        "content": content, "images": list(article.images),
         "html": html, "body_html": body, "body_range": [root["start"], root["end"]],
         "local_body": root["rank"] == len(ROOTS),
         "document_tags": dict(doc.tags), "body_tags": dict(article.tags),
@@ -229,6 +243,48 @@ def linked_target(record, number):
 def download(url):
     data, charset = source.fetch(url)
     return source.decode(data, charset)[0]
+
+
+def candidates(*links):
+    """Use only supplied pairs. Never guess a short code or another article."""
+    urls = list(dict.fromkeys(source.share_url(u) for u in links if u))
+    if not urls or any(not source.allowed(u) for u in urls):
+        raise ValueError("仅支持微信公开图文地址。")
+    if len(urls) == 1:
+        return urls
+    keys = [source.public_key(u) for u in urls]
+    if (len(keys) != 2 or not all(keys) or
+            sum(key.startswith("/s/") for key in keys) != 1):
+        raise ValueError("请为同一篇文章提供一个公开短链接和一个标准长链接。")
+    return sorted(urls, key=lambda u: not source.public_key(u).startswith("/s/"))
+
+
+def public_article(urls, session=None, *, encoding=None):
+    """A failed or mismatched short link falls back to the supplied long one."""
+    ordered = candidates(*urls)
+    wanted = source.public_key(ordered[-1])
+    for number, url in enumerate(ordered):
+        last = number == len(ordered)-1
+        try:
+            # Never open a verification window when a long fallback is available.
+            fetch = session.fetch if last and session else source.fetch
+            data, charset = fetch(url)
+            raw, enc = source.decode(data, encoding or charset)
+            obj = parse(raw, url)
+            if not obj["title"] or not (obj["content"] or obj["images"] or obj["animations"]
+                                        or any(obj["body_tags"].get(t) for t in ("video","iframe","mpvideo","svg","mp-common-videosnap"))):
+                raise ValueError("返回页缺少标题或有效正文，未计入阅读。")
+            actual = source.public_key(obj.get("long_url"))
+            if wanted and not wanted.startswith("/s/") and actual != wanted:
+                raise ValueError("返回的文章标识与指定的长链接不一致。")
+            if source.public_key(url) and source.public_key(url).startswith("/s/") and obj["short_url"] and (
+                    source.public_key(url) != source.public_key(obj["short_url"])):
+                raise ValueError("返回的文章短地址不一致。")
+            return obj, data, enc
+        except ValueError:
+            if last:
+                raise
+            print("短链接未取到可核对正文，改读同篇长链接。", file=sys.stderr, flush=True)
 
 
 def write_new(path, data):
@@ -300,6 +356,8 @@ def main():
     parser.add_argument("--fetch-assets", action="store_true", help="由 Python 保存正文的微信 CDN 图片及静态样式表")
     parser.add_argument("--link", type=int, help="仅从本地存档中选取指定序号的子文章，另存到新目录")
     parser.add_argument("--encoding", help="输入 HTML 的字符集，默认自动识别")
+    parser.add_argument("--alternate", help="同一篇的另一种公开地址。无论顺序如何，总是先短后长")
+    parser.add_argument("--manual-verify", action="store_true", help="遇到微信验证时允许通过独立窗口交给本人操作")
     args = parser.parse_args()
     if args.serve:
         args.preview = True
@@ -313,14 +371,22 @@ def main():
         parser.error("--link 只接受已保存的本地父文章")
     if args.out_dir and args.out_dir.exists():
         parser.error("输出目录已存在，请指定新目录")
-    data, charset, url = source.read_input(args.input)
-    text, encoding = source.decode(data, args.encoding or charset)
-    record = parse(text, url, local_body=args.local_body)
-    if args.link is not None:
-        url = linked_target(record, args.link)
-        data, charset = source.fetch(url)
-        text, encoding = source.decode(data, charset)
-        record = parse(text, url)
+    url = source.resource_url(args.input) if args.input.lower().startswith(("https://","http://","//")) else None
+    if not url:
+        data, charset, _ = source.read_input(args.input)
+        text, encoding = source.decode(data, args.encoding or charset)
+        record = parse(text, local_body=args.local_body)
+        if args.link is not None:
+            url = linked_target(record, args.link)
+        elif args.alternate or args.manual_verify:
+            parser.error("本地复看不需要链接候选或在线验证")
+    if url:
+        if __package__:
+            from .manual_verify import ManualSession
+        else:
+            from manual_verify import ManualSession
+        with ManualSession(enabled=args.manual_verify) as session:
+            record, data, encoding = public_article([url, args.alternate], session, encoding=args.encoding)
     if args.out_dir:
         record = save(record, data, encoding, args.out_dir, preview=args.preview,
                       fetch_assets=args.fetch_assets, local=None if url else Path(args.input), native_events=args.native_events)

@@ -1,9 +1,9 @@
 {
   "title": "南大研会推文编排研究册",
-  "method": "逐篇区分可见材料与排版建议。微信主清单含 1 份完整 HTML、12 条有限内页和 37 条题图与标题。W14 的动画时间来自文件和源码，未做微信端点按实测。其余四组共 82 条存档和对照资料。E 组单列校内署名、采访方、转载与多平台发布线索，不能作为微信原版计数。年度报告的秀米样本单独统计。本册不收录推文全文、原图或二维码地址。",
+  "method": "本批微信原文包括主清单 50 篇和补充创意稿 7 篇，按文章标识和正文去重。先排除有跨账号转载标记的 13 篇和另署其他公众号的 1 篇，将 4 篇仅署学院来源与责编的稿件单列，余下 39 篇用于归纳。另核历史微信原文 32 篇，其中 2 篇另署外部来源。其余存档及跨平台材料只作对照。核对正文、图片、动图、多层 SVG 与离线版面，部分入口看过本地触发前后的画面。metrics.smil 为 SVG 动画声明数，horizontalItems 为横滑子项数，animatedAssets 含首尾动图，dominantText 统计可提取文字的样式。制作方式均为下次排版建议，不能据此推断原作者使用过哪套模板。 interaction.timing 说明该入口的声明时序，observed 记录 375 CSS 像素宽的本地 Chromium 预览首个示例动作前后整页高度变化，routes 为继续点按后的观察。只代表记录的局部路径。",
   "technicalSample": {
     "title": "原始秀米样本",
-    "scope": "这是 132 条阅读笔记之外的独立技术样本。核查范围是这份年度报告的秀米源码和预览，未在微信原文中实测。",
+    "scope": "独立秀米样本。只描述该份秀米源码和预览，不计入微信原文样本。",
     "sourceClues": {
       "horizontalGroups": 4,
       "pagesPerGroup": 3,
@@ -29,14 +29,28 @@
       "label": "微信主清单",
       "count": 50,
       "span": "2026.11 — 12",
-      "scope": "清单保持原顺序。W14 有完整 HTML，可查正文结构、动图帧和揭晓动效声明。12 条只见部分内页，其中 W01 看到了连续画面。另 37 条只见题图与标题。"
+      "scope": "原清单逐一核对微信全文，32 篇主样本，13 篇有跨账号转载标记，1 篇另署其他公众号，4 篇仅有学院来源与责编。"
+    },
+    {
+      "id": "X",
+      "label": "本批补充创意",
+      "count": 7,
+      "span": "2026.04 — 11",
+      "scope": "七篇均已读微信原文，独立于 W 组。"
+    },
+    {
+      "id": "T",
+      "label": "新年专题对照",
+      "count": 3,
+      "span": "2026.01 — 02",
+      "scope": "三篇均已核对微信原文。作为跨期样本，不并入本批统计。"
     },
     {
       "id": "A",
       "label": "微信历史存档",
-      "count": 24,
+      "count": 30,
       "span": "2016 — 2024",
-      "scope": "依据历史存档中可见的文字、图注与图片位置。部分图片仅留占位。操作提示按存档记录，未实测交互效果。"
+      "scope": "29 篇已核微信原文，其中 2 篇另署外部来源。A10 仅有存档，不能当成微信原版。"
     },
     {
       "id": "C",
@@ -112,177 +126,545 @@
       "source": "W",
       "date": "2026-12-25",
       "title": "1元就出发！“小蓝鲸”一元返乡巴士来啦！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726097&idx=1&sn=70d6c37ccba98ce7878e9e3a2a1a4992",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页连续画面",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726097&idx=1&sn=70d6c37ccba98ce7878e9e3a2a1a4992&chksm=fa73b241617d17b3d8c16080b3b272b9e590d4acb6df580981eb149006c8b6ed28e8d70f2563",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 文末来源为南京大学学生会微信公众号",
       "category": "实用指南",
-      "observation": "返乡巴士封面用天蓝底白字，围巾小孩与猫点出冬天。连续查看时，同一位置的紫色会徽与两个人物换成了紫底白色北大楼，浅蓝水彩题图中的纸飞机也有移动。正文用淡蓝圆角问答框、笔刷分题和粗紫字标重点。可见图片与视频入口，未播放视频。",
-      "practice": "把“1元”和返乡巴士放在首屏，时间、站点、报名分别做成一问一答。动图的静止首帧也要能独立说明主题。"
+      "observation": "浅蓝水彩题签、角色答疑和乘车步骤图把一元巴士的报名与领取方式串联。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "external",
+      "style": "路线与清单",
+      "approach": "仅对照",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 16,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 10,
+        "dominantText": {
+          "font-size": "15px",
+          "line-height": "1.8",
+          "letter-spacing": "2px",
+          "text-align": "justify",
+          "color": "#000000"
+        }
+      }
     },
     {
       "id": "W02",
       "source": "W",
       "date": "2026-12-25",
       "title": "国奖琅琊榜丨格物问道，立信于微——孙正",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726096&idx=1&sn=77a0ade24b184dc6b56eec0852f74fa1",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页图文",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726096&idx=1&sn=77a0ade24b184dc6b56eec0852f74fa1&chksm=fa53dd0caf2c33f37a1d27a5b9323a2a9e7a1340fce030ce3c70451dae55ec9567dc109e3105",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "人物访谈",
-      "observation": "孙正的封面左照右字，米色纸纹上压一条紫色奖项栏。内页从栏目引语、学院和人物介绍切入，以“信任”串起发问、辨析、担当三段，图像与引文穿插其间。",
-      "practice": "固定人物照和奖项栏的位置，在简介后提出一个能串起全文的关键词。长段之间用一处原话或一幅现场图换气。",
+      "observation": "紫色小楼和细框引出栏目，人物简介接生活照。三个紫色圆角题签围绕发问、质疑与实践展开，段内只把关键原话加粗。",
+      "practice": "沿用专访系列的栏目头和人物卡。让采访对象的一个真实问题串起小标题，每节挑一张能解释经历的照片。别把整段回答做成引语海报。",
       "related": [
         "W50"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "人物专访",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 5,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "人物简介",
+          "重点原话",
+          "经历与照片"
+        ],
+        "lesson": "第一屏让人记住人物的研究方向。往后整段阅读与快速扫读都能成立，试着只读紫色句子，看能否还原他如何作出选择。"
+      }
     },
     {
       "id": "W03",
       "source": "W",
       "date": "2026-12-24",
       "title": "藏养有度，暖护一冬丨南京大学冬季养生科普与义诊活动圆满收官",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726064&idx=1&sn=84212b1f4151de1722fb6247dec907f8",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726064&idx=1&sn=84212b1f4151de1722fb6247dec907f8&chksm=fac34f1d4ee187391f2dd5b6faddb45c6a61379a8b8e377dcc9d5757555327a2b9880bdc80fc",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "冬季义诊回顾用米色底和黑色书法标题，竹叶、医书聚在右下角，延续了预告的色调。",
-      "practice": "保留同题预告的底色和题字，在左上给“回顾”留出独立位置，用右下角物件提示主题。",
+      "observation": "浅杏底、草叶和暖橙笔触标题承接养生主题。先给合影，再按五个打卡站点交替排动作近景、操作细节和短说明。",
+      "practice": "复用同一套站点标题和图框。每站只保留能看出操作差异的照片，义诊和服务结果单独收束。与 W10 对读。",
       "related": [
         "W10"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 59,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 7,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "暖杏题签",
+          "合影与分站",
+          "操作近景"
+        ],
+        "lesson": "先让大合影交代来的人，再靠局部照片讲手上在做什么。每到一个新站点，读者先看见同样的橙色标记。"
+      }
     },
     {
       "id": "W04",
       "source": "W",
       "date": "2026-12-23",
       "title": "声入旧年丨校歌110年，听见南大2026的回音",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726038&idx=1&sn=fac4e36dd8164e5cc15e822fc4fe8a32",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726038&idx=1&sn=fac4e36dd8164e5cc15e822fc4fe8a32&chksm=fa182a8c5f6dc4022451b2269e1cfa932824154b579d069505c94dc4dbf77391ebfe02b7371b",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "校园叙事",
-      "observation": "校歌 110 年的封面以淡紫色楼景为底，紫色书法字与环绕的五线谱相接。",
-      "practice": "把建筑压低、题字放在干净的天空处，五线谱从字外经过，让“110年”在缩略图中仍能读清。"
+      "observation": "金色题字叠在紫灰色校景上，唱片、五线谱、收录机与磁带串起年代。正文有 9 个微信音频组件，配套图片做出播放和暂停两种状态。",
+      "practice": "从真实音源和年代顺序开始编排，曲目标注与播放入口同处一行。图标必须对应真实可用的声音组件，另留一条静态时间线。",
+      "interaction": {
+        "labels": [
+          "收录机入口",
+          "磁带入仓",
+          "曲目展开"
+        ],
+        "lesson": "入口先给实体感，播放键留在每一行。已有音源由制作人确认，离线只看视觉状态。",
+        "tags": [
+          "点按",
+          "展开",
+          "磁带",
+          "收录机",
+          "揭晓"
+        ],
+        "timing": "点卡槽后，提示在 0.3 秒内淡出，随后用 2 秒向下展开曲目。收录机位置不变，播放键跟曲名一起出现。",
+        "gesture": "点击卡槽",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 1059
+        }
+      },
+      "verified": true,
+      "role": "primary",
+      "style": "声音与记忆",
+      "approach": "自主设计",
+      "motion": "打开收录机。收录机卡槽由提示字换成磁带，下方长出按年代排列的条目。播放和展开是两件事。未测试音视频播放。",
+      "metrics": {
+        "svg": 133,
+        "smil": 78,
+        "directEvents": {
+          "touchstart": 48,
+          "click": 6
+        },
+        "horizontalItems": [],
+        "animatedAssets": 4
+      }
     },
     {
       "id": "W05",
       "source": "W",
       "date": "2026-12-22",
       "title": "南雍星光丨智启场景，AI创未来——AI Agent 设计大赛预热招募",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726019&idx=1&sn=c8de218791415b4fb7d6b344e1841f95",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726019&idx=1&sn=c8de218791415b4fb7d6b344e1841f95&chksm=fa520c52bef2ae0bc7b16741e9ac85d26398b4ac0c33e0981a46de14928bbca43c9f2e784fc4",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动预告",
-      "observation": "AI Agent 设计大赛的封面左侧写标题，右侧是一枚发光的蓝色方块。",
-      "practice": "将英文赛事名和招募动作分成两行，给右侧图形留足宽度，避免光晕压到细小英文。"
+      "observation": "蓝紫渐变分出赛事方向、团队要求、时间轴和两个不同用途的二维码。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "external",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 15,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W06",
       "source": "W",
       "date": "2026-12-21",
       "title": "冬夜有光，奔跑有伴丨苏州校区师生趣味图鉴奋进音乐跑活动圆满收官！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725949&idx=1&sn=3143fede883d8600ed72820344df910d",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725949&idx=1&sn=3143fede883d8600ed72820344df910d&chksm=faf5cb9bcdf5c608f5b63873856ba1d2cae505e2b614c30b82ce3feb7fe023b46ef095a7674e",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "音乐跑封面用手绘小动物和跑道讲比赛，紫色标题横幅固定在上方。",
-      "practice": "先划出顶部题字位置，再让跑道从下半幅延伸。角色沿着跑道排，别遮住活动名称。"
+      "observation": "苏州夜跑以杏黄便笺、紫色胶带和植物角花分段。题卡、跑步和交流照片交错，夜景照片被放进明亮的纸面，段落用小标题换气。",
+      "practice": "多环节回顾可用秀米同系列便笺框，单独画一套题卡图标。照片偏暗时让框底保持清浅，别再叠深色滤镜。",
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 67,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 6,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#473f50"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "便笺开篇",
+          "胶带题签",
+          "夜跑组照"
+        ],
+        "lesson": "杏黄色和浅紫承担分段，夜景照片保留暗部。相片之间透出的亮底色，使读者能在灯光复杂的场景之间歇一口气。"
+      }
     },
     {
       "id": "W07",
       "source": "W",
       "date": "2026-12-19",
       "title": "国创赛蓄势待发，等你入列！志愿者报名与意向确认开启",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725930&idx=1&sn=b9a255c168ab4043f824c5095ad5892d",
-      "evidenceClass": "inner",
-      "evidence": "封面与转载内文",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725930&idx=1&sn=b9a255c168ab4043f824c5095ad5892d&chksm=fa44416fe1d09db9b7fd467282c181e65d0ef8d916173e2edfa4a0891f65f373fd7ca25503d9",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动预告",
-      "observation": "红色海报用人物和大喇叭引出招募。内文明确转载自南大青协，分为五部分，九个岗位处写有上下滑动提示，初次报名和意向确认各有入口。",
-      "practice": "在开场注明转载来源。岗位说明按编号分组，两个入口分别写清适用人群和操作阶段，防止点错。",
-      "attribution": "转载自南大青协"
+      "observation": "暖白底、红金编号和物资示意图后接报名二维码与逐步截图。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "attribution": "转载自南大青协",
+      "verified": true,
+      "role": "external",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 5,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.7",
+          "letter-spacing": "0px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W08",
       "source": "W",
       "date": "2026-12-20",
       "title": "南研万象丨南大园里有什么？测测你会在这里遇见谁～",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725931&idx=1&sn=bd95acb743f2e8df4811b4650f3aaecb",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页图片节点",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725931&idx=1&sn=bd95acb743f2e8df4811b4650f3aaecb&chksm=fa4230c28223bd08eefdbf73a4d6e97927054f279235445143dd6d56538afac168ede87a64d8",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "创意互动",
-      "observation": "奶白暖底配卡通动物，标题直接提问。可见内页有大量图片节点与作者表，仅凭节点无法判断读者如何作答。",
-      "practice": "让封面只问一个问题，首幅图就交代玩法。制作前先确定可用的作答方式，再写与成品一致的提示。"
+      "observation": "淡紫色雪景、巴士和车票把读者带入南大园。角色沿弯曲小路分布，真理旧书阁、奇妙工坊、园中会客厅、续航补给站各有一处场景。",
+      "practice": "先定角色、站点和发言顺序。让每次点按增加一条能推进情节的线索，同一背景尽量复用，结果和后续入口留在旅程末尾。",
+      "interaction": {
+        "labels": [
+          "雪花入口",
+          "故事浮现",
+          "游园须知"
+        ],
+        "lesson": "连续几站先画同一场景的空景和有角色的版本。一次只放一层气泡，下一步提示紧跟画面。",
+        "tags": [
+          "入场",
+          "逐句",
+          "场景",
+          "对话",
+          "揭晓",
+          "展开",
+          "对白",
+          "气泡",
+          "地图",
+          "入场券",
+          "连续点击"
+        ],
+        "timing": "封面雪花所在的画面可点。提示层几乎立即淡出，约 1 秒展开下一段，游园须知成为下一个入口。",
+        "gesture": "点封面雪花",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 499
+        },
+        "routes": [
+          {
+            "name": "游园路线",
+            "labels": [
+              "查看须知",
+              "拿到入场券",
+              "四站路线"
+            ],
+            "note": "在雪花入口点开故事，再点须知换到近景。第三次点取票机，入场券和四站路线逐段出现。路线声明为 10.5 秒，实际读时可以向下滚动。"
+          },
+          {
+            "name": "书阁对白",
+            "labels": [
+              "空书阁",
+              "第一问",
+              "三人对话"
+            ],
+            "note": "点地图里的真理旧书阁，约 0.5 秒展开一间空书阁。连续三次轻点，每次增加一轮对白，透明度转换约 0.2 秒。第三图为三次点按后，书架和下一个地点保持原位。"
+          }
+        ]
+      },
+      "verified": true,
+      "role": "primary",
+      "style": "情境对话",
+      "approach": "自主设计",
+      "motion": "雪花启程。封面巴士留在原位，下方接一片同色雪景，游园须知引出下一次点按。",
+      "metrics": {
+        "svg": 105,
+        "smil": 56,
+        "directEvents": {
+          "click": 50,
+          "touchstart": 3
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "W09",
       "source": "W",
       "date": "2026-12-19",
       "title": "获奖作品展示丨南京大学研究生会在中国研究生媒体联席会议斩获多项荣誉",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725929&idx=1&sn=e4d105850f3280e0ccb6169ffd3634cb",
-      "evidenceClass": "inner",
-      "evidence": "封面、内文与作者自述",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725929&idx=1&sn=e4d105850f3280e0ccb6169ffd3634cb&chksm=fa80d599af6db5a1b9141f8ea8d89eb9c0ad0a90199c5ab602c66e07e8b8907f9bfec719c00b",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "年度回望",
-      "observation": "获奖作品封面采用报纸撕纸拼贴。正文写有左右滑动和点击作品的提示。作者介绍了用手账长图串联读研、毕业与职场经历，以及另一件模拟游戏存档的横屏长图与 SVG 点触设计。",
-      "practice": "总览页给每件作品一张预览和一行题名，进入单件作品后再交代阅读方向。把作者的制作说明与读者操作提示分开放。",
+      "observation": "前半用研会紫框、荣誉照片和证书组交代结果，后半换成奖项标签、作品短介绍和可点封面，奖项清单与作品导览分开。",
+      "practice": "先让读者看清获奖结果，再按作品建立入口。用统一图框，保留作品自己的封面色彩，逐一核对入口指向。",
       "related": [
         "W17"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "紫白公报",
+      "approach": "混合制作",
+      "motion": "同组横滑。1 组，按源码顺序各含 5 项。",
+      "metrics": {
+        "svg": 21,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          5
+        ],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "荣誉概览",
+          "作品简介",
+          "封面入口"
+        ],
+        "lesson": "每到一项，视线都从紫色奖项标签下移到作品介绍，最后停在封面。读者能直接跳到感兴趣的作品。"
+      }
     },
     {
       "id": "W10",
       "source": "W",
       "date": "2026-12-18",
       "title": "活动预告｜“藏养有度，暖护一冬”南京大学冬季养生科普与义诊活动",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=1&sn=11f2ca4d8e7565e8a3a4a36161b49505",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页文字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=1&sn=11f2ca4d8e7565e8a3a4a36161b49505&chksm=fae1c65732ddebd6270d5042384aa6e9d758cb355b781a62cd0fcfb492a45e20a8cffcbc32cc",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "义诊预告和回顾共用暖米色调。正文从冬日情景进入科普问句，再讲香囊制作步骤，末段汇总活动信息。",
-      "practice": "用一句冬日提问带出内容，把手作流程逐步编号，报名时间、地点和入口放在同一个信息区。",
+      "observation": "素纸、竹叶、草绿笔刷和朱红编号围绕冬季养生。药材图格、互动项目、义诊信息依次展开，时间地点从较长的项目说明中独立出来。",
+      "practice": "用秀米浅纸图文框承接说明，自配药材、动作或项目索引。项目多时先列一屏总览，报名和到场信息无需展开。与 W03 对读。",
       "related": [
         "W03"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "报名指南",
+      "approach": "混合制作",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 40,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "药材题图",
+          "图格索引",
+          "项目说明"
+        ],
+        "lesson": "从题图中的药材过渡到分格小图。颜色和剪影便于比较，较难懂的体验方式再交给带编号的文字说明。"
+      }
     },
     {
       "id": "W11",
       "source": "W",
       "date": "2026-12-18",
       "title": "南雍星光丨南研万象·格外有研——前沿科学学院学术人格 AI 创意挑战赛报名开启！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=2&sn=318b45fee072d3211e282d8781de6bcd",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页文字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=2&sn=318b45fee072d3211e282d8781de6bcd&chksm=fa6de1480424204c1071757e2a4c72bc7192c215b62f3803a7b5b7b6447945405591326545b2",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 文末仅列学院来源与责编，版式归属待辨",
       "category": "活动预告",
-      "observation": "学术人格 AI 挑战赛的次图以蓝色为主。正文首尾保留“南雍星光”栏目标识，赛程、组队提交和海报入口分开呈现。",
-      "practice": "先用时间轴列赛程，再分开写组队和提交要求。海报入口靠近提交说明，首尾沿用统一栏目名。"
+      "observation": "蓝色渐变标签和参赛样例引出学术人格挑战赛的作品条件，二维码与海报分列。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "comparison",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 11,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "15px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W12",
       "source": "W",
       "date": "2026-12-18",
       "title": "研职青说｜“政”启新程——公职赛道实习就业经验分享会活动回顾",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=3&sn=aa9b089bf0b119ef6bb00320c26b8d49",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页文字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=3&sn=aa9b089bf0b119ef6bb00320c26b8d49&chksm=fa1e4ae2865a05dbdcc8a6ed05ca998ed1b10e2acafd6d5e0b9511c6e8fdc881681affd94915",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动回顾",
-      "observation": "研职青说次图使用合影，内文标明来源为南大政管研会，按校区分场呈现学员问答。",
-      "practice": "先注明供稿来源和校区，再按“学员提问、嘉宾回答”成对排版，每次换场都重新标出校区。",
+      "observation": "暖棕色细线与斜角标题按两场分享区分，发言照片和经验段落交替。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "attribution": "来源为南大政管研会",
       "related": [
         "W33"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 45,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W13",
       "source": "W",
       "date": "2026-12-17",
       "title": "金陵文脉承千载，南雍朝气竞风华｜这场属于南大师生的冬日趣味之约，太燃了！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725727&idx=1&sn=e8121dcc2b80cd5186214a8fae2d8559",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页文字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725727&idx=1&sn=e8121dcc2b80cd5186214a8fae2d8559&chksm=fa20075742b3fc18ddbf97ae2253f7c50a9a9414879820042b79f34ab6ab1d93587d21b86954",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "运动会封面把蓝色斜体字、人物剪影和校园放在一起。内文按项目交代规则与现场，能见到 10 处左右滑动查看更多的提示。",
-      "practice": "项目名下先用一句话说明规则，再放对应现场图组。每组的阅读提示贴着图片，避免和下一项混淆。",
+      "observation": "蓝色主标题、黄色项目签和小色点形成两级目录。正文有 10 组横滑，单组 2 到 6 项，现场照片和玩法说明相邻。",
+      "practice": "先用一张大场景确定气氛，再给每个项目选代表照片。其他角度收进同组横滑，赛果和项目名常显。对照 W25、W22。",
       "related": [
         "W22",
         "W25"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "混合制作",
+      "motion": "同组横滑。10 组，按源码顺序各含 4、4、4、4、2、4、2、4、6、4 项。",
+      "metrics": {
+        "svg": 19,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4,
+          4,
+          4,
+          4,
+          2,
+          4,
+          2,
+          4,
+          6,
+          4
+        ],
+        "animatedAssets": 5,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "蓝黄题头",
+          "项目分组",
+          "现场照片"
+        ],
+        "lesson": "蓝色给大环节，黄色给具体项目。横滑留在同一项目内，上下读仍能把整场运动会走一遍，读者不会在不同项目间迷路。"
+      }
     },
     {
       "id": "W14",
@@ -291,10 +673,10 @@
       "title": "活动预告｜AI时代，人生不止一种算法，研究生国奖对话会等你来！",
       "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=1&sn=7c613ffbe6fef6f071eea6ef90d05032",
       "evidenceClass": "full",
-      "evidence": "完整 HTML 与动图",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "紫色建筑刊头后，浅薰衣草底上的短问句引出海报和时地信息。嘉宾区连续安排四组揭晓，随后进入同题共聊与报名。供稿、责编分两行，最后接带关注二维码的动图。",
-      "practice": "把悬念留给嘉宾，时间、地点和报名方式始终直接可读。分题靠左，短句居中。先检查静止画面中的字距、留白和阅读顺序，再检查四组揭晓前后图文是否完整。",
+      "observation": "淡紫星球和仿电脑窗口承接科研困惑。时间地点排在人物区之前，四张嘉宾卡同构异色，问题与人物信息分层，报名码单独收尾。",
+      "practice": "先写读者会问的四个具体问题，自制人物卡面。能保留返回和再次查看的局部组件才借用，所有必要会务信息留在外层。",
       "reference": {
         "scope": "W14 的完整 HTML 只计入微信主清单一次。下列记录来自正文结构和本地动图，不代表微信端实机播放或点按结果。",
         "readingOrder": [
@@ -405,6 +787,56 @@
           "在手机上分开试轻点与纵向滚动。检查复位是否符合预期，动效失效时仍应有阅读路径。",
           "分开检查报名与关注两个入口，缩到手机阅读宽度后再确认二维码是否可识别。"
         ]
+      },
+      "short_url": "https://mp.weixin.qq.com/s/wUzwqXgzmjWN8VqfaJXUEg",
+      "interaction": {
+        "labels": [
+          "提出问题",
+          "简介展开",
+          "收起入口"
+        ],
+        "lesson": "只把人物故事放在问题之下，时间地点仍然可见。本地适配后点底部收起，恢复到展开前的页面高度。",
+        "localAdapter": true,
+        "tags": [
+          "嘉宾",
+          "揭晓",
+          "展开",
+          "收起",
+          "折叠",
+          "问答",
+          "点击展开",
+          "展开收起",
+          "复位"
+        ],
+        "timing": "问题卡先用 0.1 秒淡出提示，再用 1 秒展开简介。人物和问题停在原位，下一张卡向下让位。",
+        "gesture": "点开问题",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 315,
+          "restoredAfterClose": true
+        }
+      },
+      "verified": true,
+      "role": "primary",
+      "style": "报名指南",
+      "approach": "混合制作",
+      "motion": "嘉宾揭晓。人物头像和问题保持可见，问题下方露出同色回答，下一张卡被自然下推。",
+      "metrics": {
+        "svg": 44,
+        "smil": 32,
+        "directEvents": {
+          "touchstart": 20,
+          "click": 12
+        },
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#114262"
+        }
       }
     },
     {
@@ -412,605 +844,2183 @@
       "source": "W",
       "date": "2026-12-16",
       "title": "活动回顾丨\"趣动浦园·羽竞南雍\"——首届飞盘趣味运动会圆满举办",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=2&sn=75ec8be3efe9cf609a0848485f65534c",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页文字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=2&sn=75ec8be3efe9cf609a0848485f65534c&chksm=fa85e264693cdc2b86d39426670956baa6a3068fcb4ecb9e248469a9e7d2bb11cb2d759646c6",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动回顾",
-      "observation": "飞盘次图用了蓝绿斜标。正文从天气短引切入，接着介绍配合游戏和赛况，冠亚季军合影分别有图注。",
-      "practice": "把天气交代压在开篇两行，游戏与正式比赛分别起题。获奖合影下逐一标注名次和队名。",
+      "observation": "蓝黄渐变卡片承载飞盘赛项目，动作连拍和队伍合影各有连续区段。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W34"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 8,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2em",
+          "letter-spacing": "1px",
+          "text-align": "left",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W16",
       "source": "W",
       "date": "2026-12-16",
       "title": "南雍星光丨细看万物生长，共赏生命之美——主题艺术作品征集",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=3&sn=9980470444b7eb2c7b8b24c89739b14a",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页文字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=3&sn=9980470444b7eb2c7b8b24c89739b14a&chksm=fad8108b26012b60dc7d71bda06e05d04a0f4b9c5a8ab286db9c6db717e3e77b0e27bf040868",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "公告通知",
-      "observation": "作品征集次图以绿色和四字题为主。内文分列传统创作与 AI 创作，另列格式、评选和奖励，配有左滑看更多图的提示。",
-      "practice": "先分清两种投稿类型，把各自格式直接排在类型下方。共用的评选规则和奖励只写一次。"
+      "observation": "浅蓝边角、自然主题海报与样图引出作品要求，后面另列奖品实物。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "external",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "同组横滑。1 组，按源码顺序各含 8 项。",
+      "metrics": {
+        "svg": 14,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          8
+        ],
+        "animatedAssets": 42,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "2px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W17",
       "source": "W",
       "date": "2026-12-15",
       "title": "喜报！南京大学在2026年中国研究生媒体联席会议上斩获11项大奖！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725653&idx=1&sn=d99448eb939050adb7e16830a443cbf6",
-      "evidenceClass": "inner",
-      "evidence": "封面与内页文字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725653&idx=1&sn=d99448eb939050adb7e16830a443cbf6&chksm=fa8608d9cfd08e08b2ca85cdcc88682daea8fa7886360fd298de472a62bb911b081ddbbc54d6",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "公告通知",
-      "observation": "喜报封面用红金色突出奖项，正文先报关键数据，随后两处写有左右滑动查看更多的提示，再进入交流内容。",
-      "practice": "让“11项”与奖项全称相邻，分组展示获奖作品，最后另起一节交代会议交流。",
+      "observation": "紫色小楼、细框和居中的小箭头贯穿。首段新闻配大会与获奖照片，证书、展位和交流各有位置，两个双图横滑补充现场。",
+      "practice": "若读者只需快速确认结果，优先公报模板，把数量、获奖主体和奖项类别放在开头。作品需要逐个打开时才转用 W09 的图录。",
       "related": [
         "W09"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "紫白公报",
+      "approach": "模板为主",
+      "motion": "同组横滑。2 组，按源码顺序各含 2、2 项。",
+      "metrics": {
+        "svg": 7,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          2,
+          2
+        ],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "结果先行",
+          "证书一览",
+          "展位与交流"
+        ],
+        "lesson": "先交代奖项总量，再将证书集中到一处。最后才把视线移向展位和人，分清了获奖事实和大会现场两个层次。"
+      }
     },
     {
       "id": "W18",
       "source": "W",
       "date": "2026-12-12",
       "title": "系统已接入南大频道：考研人，祝你今夜好眠",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725555&idx=1&sn=72bdc5b83c3aaacc29495573dd61a904",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725555&idx=1&sn=72bdc5b83c3aaacc29495573dd61a904&chksm=fa4591a1bcbf393bb503ccd8cb1e0546f492456837950b283e4e08b4017592ab471ce8d28753",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "校园叙事",
-      "observation": "考研频道的封面把月牙嵌进深紫色像素字之间，楼群沿画面下方排开。",
-      "practice": "只挑一个读者熟悉的字形位置容纳月牙，底部楼群保持低矮，给夜间问候留下完整一行。"
+      "observation": "深蓝夜色、月亮和台灯围绕一条系统通知展开。校内地点、动物和树木配上仿语音条，后续画面把祝福写在浅色气泡中。未见微信音频组件。",
+      "practice": "按接收消息的顺序写短句，每次只交付一段安慰。纯文字揭晓要提示“点开留言”，避免让读者误以为能播放声音。临睡前的页面减少闪动。",
+      "interaction": {
+        "labels": [
+          "等待启动",
+          "进度变化",
+          "完成提示"
+        ],
+        "lesson": "等待的理由来自“睡眠优化”故事。进度结束给明确反馈，避免用假进度阻塞报名或信息查询。",
+        "tags": [
+          "进度",
+          "同步",
+          "系统提示",
+          "反馈"
+        ],
+        "timing": "按钮、百分数和条形进度同时开始，持续约 2.25 秒。数值和状态词都在固定范围内替换。",
+        "gesture": "点击启动",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 0
+        }
+      },
+      "verified": true,
+      "role": "primary",
+      "style": "情境对话",
+      "approach": "自主设计",
+      "motion": "进度反馈。点按启动后，数字、格状进度和按钮文字同步改变，画面的主体始终停在原位。",
+      "metrics": {
+        "svg": 33,
+        "smil": 135,
+        "directEvents": {
+          "touchstart": 94,
+          "click": 38
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "W19",
       "source": "W",
       "date": "2026-12-11",
       "title": "活动回顾丨学法护权·宪润南雍——12·4国家宪法日主题活动顺利落幕",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725556&idx=1&sn=62f9a4ecf6a196e428ff9ad49e5db476",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725556&idx=1&sn=62f9a4ecf6a196e428ff9ad49e5db476&chksm=fa0a036ff0a930ab119d8aa234311763068e6e25a2a0675c1c3d6b3f7811f510e8d680ad8d29",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "宪法日回顾用米色和红绸做底，法槌、天平与活动日期同时出现。",
-      "practice": "让日期紧靠主题词，法槌和天平分布在边角，红绸从下方收住画面，避开数字。",
+      "observation": "红金题头用天平、书和法槌交代主题，红色编号和细框分区。咨询台、互动区与成效展用现场组图证明，末尾回到合影。",
+      "practice": "严肃主题可用同色实拍模板，标题下直接放现场和服务内容。多图只补同一环节的角度，保留可读图注。对照 W37。",
       "related": [
         "W37"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "模板为主",
+      "motion": "同组横滑。1 组，按源码顺序各含 5 项。另有两条从零秒开始的透明度声明。",
+      "metrics": {
+        "svg": 9,
+        "smil": 2,
+        "directEvents": {},
+        "horizontalItems": [
+          5
+        ],
+        "animatedAssets": 6,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "红金开篇",
+          "红色分节",
+          "现场组照"
+        ],
+        "lesson": "首屏用法槌和书交代主题。正文把红色收窄到编号和边线，让咨询现场和成果展示成为真正的视觉中心。"
+      }
     },
     {
       "id": "W20",
       "source": "W",
       "date": "2026-12-11",
       "title": "活动回顾丨“二源觅迹，南雍寻踪”鼓楼定向越野活动顺利收官",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725556&idx=3&sn=83795522c3f22911841e30b8a55b1644",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725556&idx=3&sn=83795522c3f22911841e30b8a55b1644&chksm=faccc82ba0940cc69486dc47b9d62ab8f9cb9b3fa15ef5a20bc60f729ee78415e338d848541e",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "鼓楼定向越野的次图以黄橙手绘图为主，“活动回顾”是缩小后容易识别的信息。",
-      "practice": "给次图留一块连续的暖色区域承托四字状态，完整活动名称交给图旁标题。",
+      "observation": "绿色章名与橙色短签区分站点，叶片和花朵只在题头和转场出现。段落按寻找、闯关、协作推进，组照补足不同队伍的视角。",
+      "practice": "用站点作主标题，把路线压成一条易读的顺序。每个站点放一张队伍行动照，再用一组图收束共同记忆。对照 W32。",
       "related": [
         "W32"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "混合制作",
+      "motion": "同组横滑。1 组，按源码顺序各含 5 项。",
+      "metrics": {
+        "svg": 21,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          5
+        ],
+        "animatedAssets": 6,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "主题与合影",
+          "队伍闯关",
+          "多组视角"
+        ],
+        "lesson": "读到橙色短签就知道换站了。照片先交代场地，再近看闯关动作，多人参与的场面用小组图补全。"
+      }
     },
     {
       "id": "W21",
       "source": "W",
       "date": "2026-12-10",
       "title": "活动总结｜第一期“携来百侣曾游”师生共读会活动回顾——让诗歌在秋天重逢",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=1&sn=51f7167da27cd8231b644b32a6454c9f",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=1&sn=51f7167da27cd8231b644b32a6454c9f&chksm=fa5a6fba582ee9ae6774eb6aedb329e9535ec1387668bbd4d6ead29dea707b5073cb94107784",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动回顾",
-      "observation": "师生共读会回顾用米色、墨绿和手稿剪影，和预告中的日落与落叶形成前后呼应。",
-      "practice": "回顾封面可用手稿等能代表活动内容的物件，在同一位置保留共读会名称，方便认出系列。",
+      "observation": "暖橙水彩边缘和纸框贯穿诗歌共读，会场发言与小组讨论分组呈现。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W45"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "同组横滑。2 组，按源码顺序各含 2、6 项。",
+      "metrics": {
+        "svg": 10,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          2,
+          6
+        ],
+        "animatedAssets": 6,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2em",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W22",
       "source": "W",
       "date": "2026-12-10",
       "title": "金陵文脉承千载，南雍朝气竞风华丨南京大学2026师生趣味运动会倒计时2天，运动集市与惊喜好礼抢先看！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=2&sn=87ed74ee7dbb01a8a9ed712ba7f97bcb",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=2&sn=87ed74ee7dbb01a8a9ed712ba7f97bcb&chksm=fa12178cc287539b78f990e4f687b5fda3199aa52bfdc0bfbe33f1316e4de4d1a74a5c8087d9",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "运动会倒计时采用方图和蓝色斜体字，标题把“倒计时2天”与集市、好礼一起带出。",
-      "practice": "把剩余天数放在方图中心，斜字两端都留边。福利细节写进列表标题，让缩略图保持简洁。",
+      "observation": "蓝色云纹、暖黄小星和圆角题签贯穿。摊位图、玩法插图、实物奖品和两组五项横滑按用途分区，末尾重申到场信息。",
+      "practice": "倒计时稿优先提供摊位位置和亮点。适合自制摊位图，借同系列标题与横滑。地图和领取条件必须看得见，避免照搬首次招募的整篇规则。",
       "related": [
         "W13",
         "W25"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "路线与清单",
+      "approach": "混合制作",
+      "motion": "同组横滑。2 组，按源码顺序各含 5、5 项。",
+      "metrics": {
+        "svg": 7,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          5,
+          5
+        ],
+        "animatedAssets": 14,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "云纹开篇",
+          "摊位图解",
+          "奖品展示"
+        ],
+        "lesson": "已经报名的读者想知道当天去哪儿、能拿到什么。摊位名紧靠玩法插图，奖品图片集中展示，横滑用来容纳同一批选择。"
+      }
     },
     {
       "id": "W23",
       "source": "W",
       "date": "2026-12-10",
       "title": "南雍星光丨马力全开，“羽”动青春——马克思主义学院新老生羽毛球友谊赛精彩回顾",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=3&sn=3fadc21cd31cd5b22aa0102b4ca7e300",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=3&sn=3fadc21cd31cd5b22aa0102b4ca7e300&chksm=faeba7198276a9708e57690cf52cd4389c4408e111687576fe5f30fd75e622995895676f8c23",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 文末仅列学院来源与责编，版式归属待辨",
       "category": "活动回顾",
-      "observation": "羽毛球友谊赛的小幅配图选了团队合照，长标题交代学院和新老生身份。",
-      "practice": "选用队形紧凑的合影，按方形缩略图复查两侧人脸。学院和赛事全称留给标题。"
+      "observation": "浅蓝底、明黄角标和网拍照片分开比赛过程、赛果与各组合影。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "comparison",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 25,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 11,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2em",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3f3f3f"
+        }
+      }
     },
     {
       "id": "W24",
       "source": "W",
       "date": "2026-12-09",
       "title": "2026-2027学年学生常代会、研究生常代会第一次全体会议暨学代会、研代会提案办理报告会顺利召开",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=1&sn=401735593c3ef214b9029fdd7841f2d4",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=1&sn=401735593c3ef214b9029fdd7841f2d4&chksm=fa29bd9b2b3aa5ac3504cd59794e733ec50f5ba7e948627e44172870506cc774b7a2ad8994bd",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "公告通知",
-      "observation": "提案办理报告会封面采用南大紫、白色校名和楼群。在微信多条消息的头图位置，下沿的标题叠层与封面文字相撞。",
-      "practice": "把校名和核心会议名移到中上部，底部留作标题叠层。发布前用真实多条消息预览复查重叠。"
+      "observation": "紫色刊头下是白底长段，楼影、细框和小徽记在议程间分隔，仅用一张醒目的会议现场图定位事件，重要单位和关键词加紫。",
+      "practice": "从议题、议程、报告、落实依次排。优先窄边框和可编辑段落，会议全称、提案主体及处理结论不拆进翻页区。",
+      "verified": true,
+      "role": "primary",
+      "style": "紫白公报",
+      "approach": "模板为主",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 2,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "会议概述",
+          "议程分段",
+          "报告要点"
+        ],
+        "lesson": "机构全称和重要议程占主要位置。章与章之间的小徽记给眼睛一个停顿，读者沿着细框就能找到下一段。"
+      }
     },
     {
       "id": "W25",
       "source": "W",
       "date": "2026-12-09",
       "title": "金陵文脉承千载 南雍朝气竞风华丨南京大学2026年师生趣味运动会即将开幕",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=2&sn=76cc189a51c5924a23eadc893365dcf2",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=2&sn=76cc189a51c5924a23eadc893365dcf2&chksm=fa17b18e0276c4969bd2b24074507ba266c9c3f1b130d8ad75272329d05047c5c1a5d301d456",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "运动会开幕预告用黄底绿字方图，和同一活动后续的蓝字倒计时容易区分。",
-      "practice": "把“开幕”和“倒计时”做成不同阶段的醒目标记，方图只留短题，完整口号放在外部标题。",
+      "observation": "绿色标题和黄色格纹将八大主项目编成图解。每项动作示意紧挨规则，集章、报名与奖励单列，人物姿势比装饰更抢眼。",
+      "practice": "玩法容易混淆时，先为每项画一张动作图，再用秀米统一图文框批量装入。把名额、截止时间和报名码保留为一组。对照 W22、W13。",
       "related": [
         "W13",
         "W22"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "报名指南",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 10,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 11,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "主视觉",
+          "动作拆解",
+          "规则配图"
+        ],
+        "lesson": "先扫一遍黄色小标题，再看每幅画里人物的位置和姿势。只看插图能理解起始动作，才值得把每项规则配成一图。"
+      }
     },
     {
       "id": "W26",
       "source": "W",
       "date": "2026-12-09",
       "title": "美育文化月｜“水韵鎏光”绘画技艺训练营第一期活动预告",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=3&sn=f4137b472f630dd5f3d2f8acd2b46de3",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=3&sn=f4137b472f630dd5f3d2f8acd2b46de3&chksm=fa6f2cbe5db0ac8479d6e132c355843ed871133023064668c677aea5cdb1b8019ce523ab8ce9",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "绘画技艺训练营的封面使用墨绿色画布和白色题字。",
-      "practice": "保留画布质感，在字下减弱纹理。把期次收成一行小字，与训练营主标题拉开层次。"
+      "observation": "青瓷色水纹、竹叶与器物把绘画训练营串成一体。白色正文区中插入釉面与工艺细节图格，再介绍授课人与安排。",
+      "practice": "从实物取样决定底色和纹理，用模板保持讲师、步骤与报名的对齐。只在章节边缘延伸纹样，不让纹理压住署名和二维码。",
+      "verified": true,
+      "role": "primary",
+      "style": "报名指南",
+      "approach": "混合制作",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 17,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "水色题头",
+          "工艺细节",
+          "授课介绍"
+        ],
+        "lesson": "水纹、竹叶和器物在页边交代质感。读到作品细节时让照片占主位，到了教学说明又换回留白充足的纸面。"
+      }
     },
     {
       "id": "W27",
       "source": "W",
       "date": "2026-12-07",
       "title": "大雪节气“图文不符”？赔你一份NJU晒太阳地图",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725327&idx=1&sn=f91b85236dbd302b277c43dee23d5566",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725327&idx=1&sn=f91b85236dbd302b277c43dee23d5566&chksm=faeca3ceeed6cd649df09b0c0fb195a8e90e0db662d09dd5124dc35f6423c23f54ae53eaa301",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "校园叙事",
-      "observation": "晒太阳地图的封面以浅蓝为底，铅笔字旁点了几颗星星，标题先问大雪节气为何“图文不符”。",
-      "practice": "把“晒太阳地图”留作封面可一眼读出的答案，问题写在外部标题，星星只点在字间空处。"
+      "observation": "蓝晒质感与暖黄高光回应“找太阳”。回形针、时间地点条和手绘地图相互照应。四条横向长卷分别由 14、14、15、16 个切片组成。",
+      "practice": "先按地点和光线挑照片，再画连续的行进路线。分片边缘留出接缝，照片标明时段，保留一张无需横滑即可找到地点的总图。",
+      "interaction": {
+        "labels": [
+          "镜头虚焦",
+          "逐渐清晰",
+          "长卷出现"
+        ],
+        "lesson": "把点击和横滑分成前后两个明确阶段。连续长卷按同一水平线切图，接缝处避开文字和人物。",
+        "tags": [
+          "拍照",
+          "对焦",
+          "清晰",
+          "长卷",
+          "横滑",
+          "展开"
+        ],
+        "timing": "前 1 秒用透明度变化模拟对焦，随后用 2 秒展开横卷。横向阅读的提示在画面清晰后才需要。",
+        "gesture": "点手机拍照",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 1548
+        }
+      },
+      "verified": true,
+      "role": "primary",
+      "style": "校园影像",
+      "approach": "自主设计",
+      "motion": "拍照开卷。手机屏幕由模糊变清晰，提示也换成了进入章节的引导。随后读者才需要切换成横向阅读。还有四组连续横滑。",
+      "metrics": {
+        "svg": 14,
+        "smil": 6,
+        "directEvents": {
+          "click": 6
+        },
+        "horizontalItems": [
+          14,
+          14,
+          15,
+          16
+        ],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "W28",
       "source": "W",
       "date": "2026-12-06",
       "title": "美育文化月丨“风有约，恰逢你”多院联合秋日游园会主题活动圆满举行",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725251&idx=1&sn=cc751a21b5a081f161d5c2290b839bff",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725251&idx=1&sn=cc751a21b5a081f161d5c2290b839bff&chksm=fa2fba0ff1a99670bb081eb98d9ff472a4a16555b2c559daeb27c8aaef8a7e6aa6f0601ea36e",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "秋日游园会回顾延续橙黄手绘树木和南瓜，棕色粗题在暖色插图上很醒目。",
-      "practice": "预告与回顾共用一幅季节插图，回顾版只替换时间和完成状态，题字位置保持稳定。",
+      "observation": "麦色笔触标题、叶片和小图标把秋游分成几段。正文三组横滑各含四项，游戏细节与合影穿插，最后以草坪远景收束。",
+      "practice": "照片多而段落结构近似时优先同系列图框。将相似动作收入一组，每段固定一张能说明场所或人物关系的主图。",
       "related": [
         "W41"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "模板为主",
+      "motion": "同组横滑。3 组，按源码顺序各含 4、4、4 项。",
+      "metrics": {
+        "svg": 3,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4,
+          4,
+          4
+        ],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "秋叶边饰",
+          "活动现场",
+          "草坪组照"
+        ],
+        "lesson": "黄叶与笔触把各段连起来。每个游戏用一小组照片延长观看时间，转到下一个游戏时回到同样的叶形标记。"
+      }
     },
     {
       "id": "W29",
       "source": "W",
       "date": "2026-12-05",
       "title": "南大YouthTalk丨“在南大学习，与世界相遇”世界青年说AI主题交流会活动回顾",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725075&idx=1&sn=a194f211d1ddb43df41e5aa160e410b3",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725075&idx=1&sn=a194f211d1ddb43df41e5aa160e410b3&chksm=fa0c99845f3bf43982c2290e72b08c991aa53601a5b784c7df8417b935a27974bd469624b590",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "世界青年说回顾把水彩校园建筑铺在蓝色背景中，AI 芯片与地球分居两侧。",
-      "practice": "用中央留白排交流主题，左右各放一个能指向科技和国际交流的符号，角标交代活动阶段。",
+      "observation": "深蓝横签、黄色序号和浅蓝正文框组成四节。参访与游戏用并排小照，讨论与合影留出整行，段落中用蓝字突出观点。",
+      "practice": "按活动进程复用一个样式，先分清外出参访、互动、讨论和成果，再按照片主次调节尺寸。与 W43 的招募顺序分开。",
       "related": [
         "W43"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 21,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "蓝色总题",
+          "参访合影",
+          "交流与讨论"
+        ],
+        "lesson": "大场景用整行照交代人和地点，近景并列让人比较不同参与者的反应。蓝色段首把多张照片重新拉回活动进度。"
+      }
     },
     {
       "id": "W30",
       "source": "W",
       "date": "2026-12-04",
       "title": "平台公报丨朔风渐紧添暖意，研途守护有回音",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725072&idx=1&sn=e7c432f4e8c97542b882c13a51169d5e",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725072&idx=1&sn=e7c432f4e8c97542b882c13a51169d5e&chksm=fab0030e1928808612f089ffefda47954f0ef20267708b14202b9775c3eb4274dd4adc8b1079",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "公告通知",
-      "observation": "平台公报用了紫色网点、黑边白底线圈本和一条黄色栏目签，标题落在纸页上。",
-      "practice": "把长期不变的栏目名写进短签，每期主题留给白纸中央，网点退到纸页外侧。"
+      "observation": "紫色细框内先给本期清单，再用编号和短标题逐条写诉求与反馈。前后对照照片作证据，尾部另配四步操作指引。",
+      "practice": "为读者保留问题、回复、进展的固定位置。实拍证明和操作截图分开编排，第一屏能查到关心的条目，最后能直接提交新问题。",
+      "verified": true,
+      "role": "primary",
+      "style": "路线与清单",
+      "approach": "混合制作",
+      "motion": "同组横滑。1 组，按源码顺序各含 4 项。",
+      "metrics": {
+        "svg": 6,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4
+        ],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "本期目录",
+          "逐项答复",
+          "提交指引"
+        ],
+        "lesson": "目录先把问题亮出来，编号让问题和回复一一对应。前后照片说明改变，最后再用操作图告诉读者如何继续反馈。"
+      }
     },
     {
       "id": "W31",
       "source": "W",
       "date": "2026-12-03",
       "title": "导学同行，四校区共燃丨南京大学师生体育文化节全攻略！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=1&sn=75e362001ac47508bad0d7c2d158b881",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=1&sn=75e362001ac47508bad0d7c2d158b881&chksm=fa30ca478d3d9925382177cd434c6ce610d7f42211a80ff08cb2c4bb4256bd7aa97e653fd112",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "实用指南",
-      "observation": "师生体育文化节攻略用明黄底，蓝橙文字与角标同时提示活动和攻略属性。",
-      "practice": "把活动名设为主要文字，把“全攻略”放进角标。四校区信息可在标题下另起一行。"
+      "observation": "蓝色校区签、橙色重点和小图标保持四校区同级。地图、赛事海报与对应的校区介绍相邻，各分区按相似顺序阅读。",
+      "practice": "先做四校区导航或地图，再把同样的地点、时间和内容字段放进模板。读者找一个校区即可获得完整行动信息。",
+      "verified": true,
+      "role": "primary",
+      "style": "路线与清单",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 9,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 7,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "总标题",
+          "校区切换",
+          "校区详情"
+        ],
+        "lesson": "不同校区使用相同的题签和重点色。只停在其中一处，读者也应该能读全自己需要的项目与地点。"
+      }
     },
     {
       "id": "W32",
       "source": "W",
       "date": "2026-12-03",
       "title": "二源觅迹，南雍寻踪｜ 一起在鼓楼开启一场穿越百年的“实景寻宝”吧！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=2&sn=4635c1e4535db42bc1db07fa10fd53e3",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=2&sn=4635c1e4535db42bc1db07fa10fd53e3&chksm=fa183330e57e311898ecf76f1b450d4eb028652f2fbdcc1352a0411a4ca9d3864662ec6e6146",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "鼓楼寻宝的次图用绿色、黄色区域和白色字条，完整标题讲的是穿越百年的实景寻宝。",
-      "practice": "白色字条只放“鼓楼寻宝”这样的地点与动作，长故事交给列表标题，缩小时复查字条边缘。",
+      "observation": "枫叶、米黄底与绿字串起实景寻宝。地图、关卡介绍、报名入口、奖品照片依次出现，用不同大小的题签分出主任务和支线。",
+      "practice": "单独绘制能对应真实地点的路线，规则和奖品用同系列白底图框。保留明确的集合点、时长和报名入口。活动回顾另看 W20。",
       "related": [
         "W20"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "路线与清单",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 4,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "红叶开场",
+          "关卡说明",
+          "实物展示"
+        ],
+        "lesson": "一片大红叶引出秋天，后文只保留缩小的叶子和黄绿题签。主线规则与奖励逐次出现，读者先知道做什么，再看到能得到什么。"
+      }
     },
     {
       "id": "W33",
       "source": "W",
       "date": "2026-12-03",
       "title": "研职青说 | 活动预告：公职赛道实习就业经验分享会，与你一同“政”启新程！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=3&sn=7fba1ab996308a79e9fbc1a7fe8db549",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=3&sn=7fba1ab996308a79e9fbc1a7fe8db549&chksm=fa93e2158201b71d63e41499dd8692d6fcba794ee4a89ef0de1106001d7da7da3226e59af794",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动预告",
-      "observation": "研职青说预告次图在浅蓝底上放白框，文字分为两行。",
-      "practice": "第一行排栏目，第二行排公职主题，保留框内边距。长篇报名说明放在次图外。",
+      "observation": "浅蓝卡片用粉绿小签标记两场安排，讲者肖像与履历逐人排列。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W12"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 8,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "15px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W34",
       "source": "W",
       "date": "2026-12-02",
       "title": "趣动浦园，羽竞南雍——南京大学浦口校区体育文化节燃冬来袭！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724995&idx=1&sn=88d420ba6c79a6f303a6c85050930a1b",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724995&idx=1&sn=88d420ba6c79a6f303a6c85050930a1b&chksm=fa3e586818c8318280a33fe6136b25a90859acdcae3cd77624dd9829bf90a01102eb3e6c582b",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 文末仅列学院来源与责编，版式归属待辨",
       "category": "活动预告",
-      "observation": "浦口体育文化节把蓝绿斜字与手绘运动人物并置，字与运动姿态共同带出方向感。",
-      "practice": "让人物朝画面内部运动，斜标题沿同一方向展开，人物头部和主要动作避开字面。",
+      "observation": "湖蓝标题、运动图标和规则编号贯穿，地点、赛制与奖品分别配图。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W15"
-      ]
+      ],
+      "verified": true,
+      "role": "comparison",
+      "style": "路线与清单",
+      "approach": "仅对照",
+      "motion": "有 SVG 动画声明，未逐项验证触发效果。",
+      "metrics": {
+        "svg": 44,
+        "smil": 4,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 14,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#505050"
+        }
+      }
     },
     {
       "id": "W35",
       "source": "W",
       "date": "2026-12-01",
       "title": "南雍星光丨扬帆逐浪 政立潮头——南京大学第三届 “政管杯”公务员面试模拟大赛圆满落幕",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724970&idx=1&sn=81245c9ecadc312c1b1f67248f1e827c",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724970&idx=1&sn=81245c9ecadc312c1b1f67248f1e827c&chksm=fa79898503ee2d40f88f7f9c320d1411cb900fd0d0a386b7534d38c1dba23b0e364da3a53019",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动回顾",
-      "observation": "政管杯决赛回顾选用青蓝网格、蓝色文件夹，标题像被选框圈住。",
-      "practice": "用文件夹标签放赛事名，选框内只留本期结果。下方网格减淡，保留文字清晰度。",
+      "observation": "酒红报头、米白报纸与快报题签分出比赛轮次、评委点评和结果。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W44"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "有 SVG 动画声明，未逐项验证触发效果。",
+      "metrics": {
+        "svg": 133,
+        "smil": 9,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "16px",
+          "line-height": "1.8",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W36",
       "source": "W",
       "date": "2026-12-01",
       "title": "活动回顾丨研究生学术诚信主题讲座顺利举办",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724970&idx=2&sn=48bc51b9af4cf52e4c4414c28f29ca73",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724970&idx=2&sn=48bc51b9af4cf52e4c4414c28f29ca73&chksm=fad082ddf324577e16808869ecb9dcc2dbb63f41a1262a073ede129646c21f982e8ee80af85a",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "学术诚信讲座总结在小方图里采取紫白配色，题字精简到四个字。",
-      "practice": "用四字短题保证列表辨识度，主办单位和完整讲座名称保留在列表长标题里。"
+      "observation": "浅紫方格纸、垂落花枝与克制的编号标题把签署、报告和问答分开，每节用一张圆角现场照片，结束处回到全场合影。",
+      "practice": "素材少时保持每节一个事实加一张照片，简化边框。让照片说明签署和交流如何发生，避免用同一张会场全景重复填充。",
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "模板为主",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 21,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "淡紫开篇",
+          "环节转换",
+          "合影收束"
+        ],
+        "lesson": "圆角照片的大小和花枝题签的位置相近，照片里的变化承担叙事。末尾合影扩大景别，标志流程结束。"
+      }
     },
     {
       "id": "W37",
       "source": "W",
       "date": "2026-11-30",
       "title": "12·4国家宪法日丨学法护权，“宪”在出发",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724957&idx=1&sn=b7fdea70a66c43d1edbc5978cd4bf345",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724957&idx=1&sn=b7fdea70a66c43d1edbc5978cd4bf345&chksm=fa8728016eb1b6686ebc7cbdd186ce15b0a7cfaa343b60c48fb816fee7922ef7281bd5844a4b",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "宪法日预告把读书人物放进蓝色笔记场景，边缘露出胶带。",
-      "practice": "用便签的一角放“12·4”，让人物朝向主题词。胶带压在纸边，避免覆盖日期。",
+      "observation": "天平、法槌和淡蓝线框包住预告信息，红色正式海报单独成块。时间和地点各自醒目，编号解释参与方式与权益内容。",
+      "practice": "根据海报之外的文字重编一屏时间地点，跨校区逐项对齐。大型海报只补充视觉，关键信息应能直接阅读。与 W19 的现场纪实区分。",
       "related": [
         "W19"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "报名指南",
+      "approach": "模板为主",
+      "motion": "同组横滑。1 组，按源码顺序各含 4 项。",
+      "metrics": {
+        "svg": 15,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4
+        ],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#626262"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "法槌题头",
+          "时地分栏",
+          "活动说明"
+        ],
+        "lesson": "红色海报缩小时信息密集，紧接着的浅蓝区把日期、地点等拆开。最需要抄下来的信息，也最值得多留一行。"
+      }
     },
     {
       "id": "W38",
       "source": "W",
       "date": "2026-11-29",
       "title": "冰镜观宇 微子寻踪丨南京大学「天文之夜 Ⅷ」科普活动圆满举行，在冰立方与星空之间解码宇宙",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724942&idx=1&sn=19b0289a92e3a07b256cb8ab3453341c",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724942&idx=1&sn=19b0289a92e3a07b256cb8ab3453341c&chksm=fae422c3880e26cf6b47789ea96227adf25b7511aa3ce90d8dd1258d98c85f111c64068a6b67",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 文末仅列学院来源与责编，版式归属待辨",
       "category": "活动回顾",
-      "observation": "天文之夜封面左侧排金银色标题，右边放漩涡星系。",
-      "practice": "把最亮的星系中心放在题字外侧，左边保留深色区域，期次和活动名放在一起。"
+      "observation": "薄荷色细框、绿色方括号标题和实拍图记录讲座、互动与观测。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "comparison",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 19,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W39",
       "source": "W",
       "date": "2026-11-28",
       "title": "NJUer冬眠可行性研究报告",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724920&idx=1&sn=da56da7a5260fa76f77d19bca4b519e5",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724920&idx=1&sn=da56da7a5260fa76f77d19bca4b519e5&chksm=fa8662240ba2e9316a0b8f1a28b9ec84ff2ff240d2361ff9ef37aa758277997f04bc3d5780fb",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "校园叙事",
-      "observation": "冬眠研究报告用米白底和黑色手写字，窗户、床、电脑把题目带回宿舍日常。",
-      "practice": "用三件熟悉的小物围出标题空间，给“研究报告”保留规整的一行，让题目的趣味自己显出来。"
+      "observation": "冬眠议题被写成一份研究报告。电脑桌面给目录，猫爪、温度计、表格和气泡贯穿，猫咪再次出现引到末段的补充回答。",
+      "practice": "把真实校园体验排成提问、观察、反例和结论，按目录逐段揭晓。幽默图表和正式数据要清楚区分，保留能一次看明白的结论。",
+      "interaction": {
+        "labels": [
+          "小电脑",
+          "正文露出",
+          "进入报告"
+        ],
+        "lesson": "让目录长得像报告，也承担目录功能。第一段点完立刻能看到信息，后续章节不要一口气同时展开。",
+        "tags": [
+          "报告",
+          "模拟界面",
+          "解锁",
+          "展开",
+          "揭晓"
+        ],
+        "timing": "先用 0.5 秒淡出屏幕提示，再用 4 秒逐步展开文图。电脑留在原位，正文从下缘出现。",
+        "gesture": "点查看正文",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 945
+        }
+      },
+      "verified": true,
+      "role": "primary",
+      "style": "模拟界面",
+      "approach": "自主设计",
+      "motion": "电脑开报告。点击屏幕上的“查看正文”，电脑留在上方，第一段插图和文字从下方显现。",
+      "metrics": {
+        "svg": 46,
+        "smil": 23,
+        "directEvents": {
+          "click": 23
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "W40",
       "source": "W",
       "date": "2026-11-27",
       "title": "学术诚信丨这份承诺书，等你郑重签下名字",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724919&idx=1&sn=e9736e94c589444a193e524cb17a904f",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724919&idx=1&sn=e9736e94c589444a193e524cb17a904f&chksm=fa8d50eca767091d3a3b4a0862f57889963700b39b53caeb82c20030b113693af0fadab4ea3f",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "公告通知",
-      "observation": "学术诚信承诺书的封面以紫底托起白纸，放大镜和大引号强调“签下名字”这一动作。",
-      "practice": "白纸上只留承诺主题，把放大镜靠近关键词，给引号与标题之间留出清楚的间距。"
+      "observation": "紫色条形题签分隔承诺条款，正文用白底细框和紫色重点，末尾紫色整幅承诺书与二维码呼应刊头。",
+      "practice": "规则与承诺按原顺序保留全文，每条先给可扫读小标题。签署入口单独留白，避免把正式条款做成选择游戏。",
+      "verified": true,
+      "role": "primary",
+      "style": "紫白公报",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 7,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 7,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "倡议开篇",
+          "分条说明",
+          "签署入口"
+        ],
+        "lesson": "条款用白底和等宽的标题栏留出平稳节奏。最后一整块紫色改变明暗，让人一眼找到要签署的文件。"
+      }
     },
     {
       "id": "W41",
       "source": "W",
       "date": "2026-11-26",
       "title": "美育文化月丨「风有约，恰逢你」多院联合秋日游园会来啦！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724918&idx=1&sn=514eac73478c6b0416a09597088f0b46",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724918&idx=1&sn=514eac73478c6b0416a09597088f0b46&chksm=fad91a170173b4c942b1135d67f7241d4ffd5c0a9bc521407656c08e5abfa35b0a2bc4b640ab",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动预告",
-      "observation": "秋日游园会预告和回顾共用秋树与南瓜插图，区分它们的是时间和邀请、回顾两种动作。",
-      "practice": "把时间与动作写成可以单独替换的一行，固定季节插图和活动名，便于会后沿用。",
+      "observation": "暖白底、橙色小标题和秋叶分隔多个摊位，各自搭配示意图与短说明。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W28"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "路线与清单",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 16,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W42",
       "source": "W",
       "date": "2026-11-26",
       "title": "南雍星光丨学海泛舟——“选题见微，行文有方”论文写作与期刊投稿经验分享会成功举办",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724918&idx=2&sn=356e3def547ed87a961c6c9620c1684c",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724918&idx=2&sn=356e3def547ed87a961c6c9620c1684c&chksm=fa74113759bcd8201ba6eeb7a409f2a2608669afbc6a6909fcff9da89af322b101c51e1c8d36",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动回顾",
-      "observation": "论文写作与期刊投稿分享会的次图选用讲座合照，主题和活动状态由标题说明。",
-      "practice": "截取能看清讲者及在场听众的画面，把长讲座名留在文字区，避免在合影上再叠一层小字。"
+      "observation": "奶油色纸面与花朵分隔符串联讲座和分享，细框内穿插课堂照片。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "external",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 11,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "15px",
+          "line-height": "2",
+          "letter-spacing": "1.5px",
+          "text-align": "justify",
+          "color": "#333333"
+        }
+      }
     },
     {
       "id": "W43",
       "source": "W",
       "date": "2026-11-25",
       "title": "南大YouthTalk丨活动预告：“在南大学习，与世界相遇”——世界青年说AI主题交流会来啦！",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724883&idx=1&sn=00f6bbe1dad9d3743b3b3d270949ca7c",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724883&idx=1&sn=00f6bbe1dad9d3743b3b3d270949ca7c&chksm=fa742e9f45e44894d35e4c384bede0665fac3d2d094ce688449d885aac83424263e961e9e8d3",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "AI 交流预告和回顾沿用水彩地球与校园，主标题位置不变，角标跟着阶段变化。",
-      "practice": "为角标准备同等宽度的“预告”和“回顾”两版，主标题、楼景与地球共用一个模板。",
+      "observation": "多色人物围成标题，暖橙编号、米白底和小路线把校园建筑连成参访顺序，奖品与报名安排随后单独列出。",
+      "practice": "校园走读可自制路线和人物题头，借模板排奖项与报名。地名紧跟图片，读者只扫一遍就能决定是否参加。",
       "related": [
         "W29"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "报名指南",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 12,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "人物围合",
+          "路线节点",
+          "校园影像"
+        ],
+        "lesson": "环形人物把视线聚向标题，橙色序号把读者带向下一个地点。地名、照片和简短说明构成一段完整的行程。"
+      }
     },
     {
       "id": "W44",
       "source": "W",
       "date": "2026-11-25",
       "title": "南雍星光丨九强集结！决赛福利等你来领——南京大学第三届“政管杯”公务员面试模拟大赛决赛预告与观众报名",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724883&idx=2&sn=691618c1a17d04f29c2340b6600b3bc7",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724883&idx=2&sn=691618c1a17d04f29c2340b6600b3bc7&chksm=faa56529431998d4b34797de089cdf186e6eea00da6a2939c4697887470451abde9d2a27599d",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动预告",
-      "observation": "政管杯观众报名用红色方图，两个双字行把缩略图分成上下两层。",
-      "practice": "每行保留一个双字词，按同一中线排列。决赛名额和福利另放在列表标题中。",
+      "observation": "红色分区与九张统一选手肖像卡引出决赛流程、福利和报名。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W35"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 41,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "15px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W45",
       "source": "W",
       "date": "2026-11-23",
       "title": "活动预告丨第一期“携来百侣曾游”师生共读会：让诗歌在秋天重逢",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724721&idx=1&sn=07f1f6b7adf7702fec6712cbfac15281",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724721&idx=1&sn=07f1f6b7adf7702fec6712cbfac15281&chksm=fa9e16772f44b23f7905377460352135acf873d0815f444794cb0fa89f5fdca5fefba227169c",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动预告",
-      "observation": "共读会预告用暖黄水彩日落和落叶呼应“秋天重逢”，回顾则换为墨绿手稿。",
-      "practice": "预告用季节场景发出邀请，回顾换成活动中留下的物件，两版保持同一栏目名。",
+      "observation": "暖黄落叶与卷轴题签承载共读书目、讲者、活动步骤和报名码。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
       "related": [
         "W21"
-      ]
+      ],
+      "verified": true,
+      "role": "external",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "同组横滑。3 组，按源码顺序各含 4、5、3 项。",
+      "metrics": {
+        "svg": 11,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4,
+          5,
+          3
+        ],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W46",
       "source": "W",
       "date": "2026-11-22",
       "title": "讲座预告丨AI时代，怎样做可信的研究？",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724661&idx=1&sn=0e199ec95632565d893d958211ec2d0d",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724661&idx=1&sn=0e199ec95632565d893d958211ec2d0d&chksm=faee1d40efe7f16674eb88b9c002f20a3f42b58b78bcff0a94c4f6a00e472dfd3b79bff0f013",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动预告",
-      "observation": "可信研究讲座预告用深蓝透视光路引向右侧地球，标题直接提出一个问题。",
-      "practice": "把问句排在光路较暗的一侧，控制在两行之内，地球外缘避开问号和题字末端。"
+      "observation": "浅蓝纸面、文具小图标和圆角标题围绕研究诚信问题。主讲人肖像占一大格，时间地点、讲座提纲与报名码分成清晰区段。",
+      "practice": "单嘉宾用短介绍配一张肖像，先写会解决的问题，再给时间地点和报名。资料够简单时不必添加逐张揭晓。",
+      "verified": true,
+      "role": "primary",
+      "style": "报名指南",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 12,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 7,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "问题引入",
+          "讲座提纲",
+          "主讲人"
+        ],
+        "lesson": "题目本身就是听众的问题。正文提纲用编号拆小，人物照留整块空间，将“讲什么”和“谁来讲”分成两次阅读。"
+      }
     },
     {
       "id": "W47",
       "source": "W",
       "date": "2026-11-19",
       "title": "研途新程，奋进起航丨南京大学2026年“研途起航”研究生新生入学教育实践课程圆满收官",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724593&idx=1&sn=204a13890b106cd233b4fb58f5aba8f3",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724593&idx=1&sn=204a13890b106cd233b4fb58f5aba8f3&chksm=fa252a292d4095dd3f120710b28d6fcbb7bdde7e0a506ca29de91eb2d39b10b1f96e125ff50d",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "活动回顾",
-      "observation": "研途起航回顾以黄色银杏和长椅表现校园，标题交代新生入学教育实践课程收官。",
-      "practice": "用银杏与长椅框出空白，题面只留课程简称，年份和完整课程名称交给列表标题。"
+      "observation": "暖黄纸面、橙色章节条与小路标把多学院实践归成三个主题。正文用短色字引出地点和队伍，组照放在段落末集中呈现。",
+      "practice": "跨院系长稿先按主题归并，统一学院名和地点的强调方式。每组照片对应一段叙述，多地点相近时另画小地图。",
+      "verified": true,
+      "role": "primary",
+      "style": "现场图记",
+      "approach": "模板为主",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 3,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1.4px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "橙色篇章",
+          "学院分组",
+          "组照与转场"
+        ],
+        "lesson": "大主题用橙色横签，地点和学院名只在段内点亮。组照把同一主题合在一处，下一道题签再引入新地点。"
+      }
     },
     {
       "id": "W48",
       "source": "W",
       "date": "2026-11-19",
       "title": "南雍星光丨文化自信：南雍国关非遗大讲堂——汉字里的健康密码专题讲座顺利举办",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724593&idx=2&sn=9defd999f50ba59282fe7825ee6bea79",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724593&idx=2&sn=9defd999f50ba59282fe7825ee6bea79&chksm=fafc70dc6b9481b349005e8948d45d4898b8b411d2d9c638bb4191c7bb285c8b4425d281215b",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 微信转载标记与跨账号原文标识均存在",
       "category": "活动回顾",
-      "observation": "非遗大讲堂的方图使用讲座现场全景，文字标题给出“汉字里的健康密码”这一具体议题。",
-      "practice": "保留讲台和观众的空间关系，优先让人看清会场，文字区补齐讲题和主办栏目。"
+      "observation": "青蓝标题、长段文字和连续大图记录讲授、提问与体验环节。",
+      "practice": "保留供稿和来源，不用这篇推断研会本号的美编习惯。",
+      "verified": true,
+      "role": "external",
+      "style": "现场图记",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 11,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.6em",
+          "letter-spacing": "0.578px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "W49",
       "source": "W",
       "date": "2026-11-18",
       "title": "NJU恋秋综合征丨秋色将尽，把美好收进行囊",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724068&idx=1&sn=882e18af2ebf8cfa6bb63816e70dd0c8",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724068&idx=1&sn=882e18af2ebf8cfa6bb63816e70dd0c8&chksm=fafb3277998ef326f0ca53e0066878227aabe1c6666a6c3d7188548d46809cc8a42d439d8b68",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "校园叙事",
-      "observation": "恋秋综合征封面用暖白纸、棕橙手写字和黄色枝叶，副题压在一道白色笔刷上。",
-      "practice": "主标题顺着枝叶的空隙展开，白色笔刷只托住一行副题，边缘保留手绘纹理。"
+      "observation": "橙黄格布上的行李箱和手机通知把秋天串成一次收集。五页带编号的照片拼贴各有标题与便笺，校园、猫和食物都沿用胶带与纸边。",
+      "practice": "为每一页安排一种明确的秋日感受，用通知或行李标签开启一组照片。正文用同一组纸色和裁边，把最后一页留给告别。",
+      "interaction": {
+        "labels": [
+          "手机响起",
+          "新页露出",
+          "三条通知"
+        ],
+        "lesson": "同一件物品把远景接到近景。三条通知各自有热区。本地试点一条可触发事件，未确认所有分支都能顺利阅读。",
+        "tags": [
+          "消息",
+          "选择",
+          "接力",
+          "展开",
+          "侧签",
+          "侧边标签",
+          "切换",
+          "滑出"
+        ],
+        "timing": "行李箱旁的手机引出约 2 秒的下展。读者这时看到的是手持手机和三条通知，后续动作另有计时。",
+        "gesture": "点行李箱旁的手机",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 815,
+          "omittedIncompleteSet": 3
+        },
+        "routes": [
+          {
+            "name": "侧签看照片",
+            "labels": [
+              "页边标签",
+              "梧桐大道",
+              "桂影闲寻"
+            ],
+            "note": "点“翻阅回忆”进入纸页。点左侧标签，照片从页边进入，约 1 秒完成主要位移。后两幅分别从初态点开两个标签。点移动后的侧签能退回纸页，连续换签有时仍是原图，不能把它当成稳定的双向组件。"
+          }
+        ]
+      },
+      "verified": true,
+      "role": "primary",
+      "style": "校园影像",
+      "approach": "自主设计",
+      "motion": "消息接力。点击行李箱旁的手机后，在下方展开一只手持手机，通知行成为下一步选择。",
+      "metrics": {
+        "svg": 85,
+        "smil": 71,
+        "directEvents": {
+          "touchstart": 37,
+          "click": 25
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "W50",
       "source": "W",
       "date": "2026-11-16",
       "title": "国奖琅琊榜 | 问序求真知，择路聚众智——来冠男",
-      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724001&idx=1&sn=cdecbac9e6cd3f4b07bd63311af1b70d",
-      "evidenceClass": "cover",
-      "evidence": "仅题图与标题",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724001&idx=1&sn=cdecbac9e6cd3f4b07bd63311af1b70d&chksm=fa85e25e9a4e21e4ad743d4a2758a12a42eb80f13697e7957975574982f4eec6aa475f1cb17e",
+      "evidenceClass": "full",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
       "category": "人物访谈",
-      "observation": "来冠男的国奖人物封面仍是左侧人物、右侧白字与紫色奖项栏，科技环线和小机器人替换了另一篇人物稿的纸纹背景。",
-      "practice": "沿用系列的人像位置和奖项栏，只替换学科物件与底纹。将两期缩小并排，检查栏目是否仍易辨认。",
+      "observation": "人物简介、紫色描边标题和大段访谈组成栏目。比赛、户外、讲台与合影安排在不同经历之后，段内紫色原话形成第二条阅读路径。",
+      "practice": "延续 W02 的栏目头和照片位置，按研究经历重新拟小标题。每个阶段只保留一句最能说明转折的原话，人物信息保持可复制。",
       "related": [
         "W02"
-      ]
+      ],
+      "verified": true,
+      "role": "primary",
+      "style": "人物专访",
+      "approach": "模板为主",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 3,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      },
+      "sequence": {
+        "labels": [
+          "栏目开篇",
+          "章节题签",
+          "访谈摘句"
+        ],
+        "lesson": "人物简介自成一块，后文题签贴着内容变化出现。成段回答里只拣转折处用紫色，整篇访谈的情绪有起有伏。"
+      }
+    },
+    {
+      "id": "X01",
+      "source": "X",
+      "date": "2026-10-02",
+      "title": "NJU国庆打开方式｜抽一枚邮票，解锁你的专属国庆人格",
+      "category": "创意互动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247720946&idx=1&sn=da827a55cacdc15501749645997852f4",
+      "short_url": "https://mp.weixin.qq.com/s/nOotEC0FodZ_Lgwfw27emQ",
+      "interaction": {
+        "labels": [
+          "四张邮票",
+          "选中一张",
+          "再次点按"
+        ],
+        "lesson": "图片本身就是入口。触发后应保留被选中的邮票，给出可见的下一步，避免一次性透明遮罩。这组画面取自成功的一次本地展开。",
+        "variableResult": true,
+        "tags": [
+          "邮票",
+          "分支",
+          "选择",
+          "揭晓"
+        ],
+        "timing": "成功展开的一次，触摸先引发 0.21 秒的临时隐藏和位移，随后点击让提示淡出 0.2 秒，再用 3 秒下展。另一次只有临时遮罩响应。",
+        "gesture": "点归乡邮票"
+      },
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "primary",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
+      "style": "任务与选择",
+      "approach": "自主设计",
+      "observation": "旅行票据、锯齿邮票、盖章和旧纸色围绕国庆出行。四张邮票把读者带入几种不同过节方式，展开后仍用同一种纸边和手写批注。",
+      "practice": "先确定每种结果真正不同的场景，再设计可抽取的邮票。借局部翻开组件时，把按钮改成邮戳或票角，揭晓态也要能单独读懂。",
+      "motion": "邮票选择。点选归乡邮票后，车票图案完整露出，下面接人格宣言和故事。不同次本地试点出现过仅触发遮罩、未展开正文的情况。",
+      "metrics": {
+        "svg": 74,
+        "smil": 53,
+        "directEvents": {
+          "click": 33,
+          "touchstart": 20
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
+    },
+    {
+      "id": "X02",
+      "source": "X",
+      "date": "2026-10-21",
+      "title": "《诺贝尔奖申请指南》",
+      "category": "创意互动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247723079&idx=1&sn=8f181423e0ebbd63015ab394e0d1d4d7",
+      "short_url": "https://mp.weixin.qq.com/s/ZORjbjHe0qsqDHhqPNolcw",
+      "interaction": {
+        "labels": [
+          "五个页签",
+          "一页打开",
+          "人物露出"
+        ],
+        "lesson": "页签和正文卡用一套紫色阶，长人名要能换行。点末行“返回”，本地适配后的页面回到展开前的高度。",
+        "localAdapter": true,
+        "tags": [
+          "页签",
+          "文件夹",
+          "开合",
+          "展开",
+          "收起",
+          "揭晓",
+          "点击展开",
+          "展开收起",
+          "复位"
+        ],
+        "timing": "学科页签上的提示在约 0.01 秒内消失，随后展开约 2 秒。其他页签向下移动，留在当前分类之后。",
+        "gesture": "点开学科页签",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 381,
+          "restoredAfterClose": true
+        }
+      },
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "primary",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
+      "style": "模拟界面",
+      "approach": "混合制作",
+      "observation": "紫粉像素电脑、文件夹页签、金币和对话框把学术话题改写成申请流程。五类奖项各有选项卡，点开可见人物线描和简短说明。",
+      "practice": "学术趣味稿先定一个熟悉的界面。文件夹负责分类，人物卡负责解释，像素边框只用于控件，学科结论用清晰文字。局部标签可借秀米组件。",
+      "motion": "文件夹展开。点一个学科页签，人物卡从标题下露出。其他页签继续排在下方，读者仍然知道有哪些类别。",
+      "metrics": {
+        "svg": 76,
+        "smil": 43,
+        "directEvents": {
+          "touchstart": 25,
+          "click": 18
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
+    },
+    {
+      "id": "X03",
+      "source": "X",
+      "date": "2026-11-02",
+      "title": "南大秋日副本丨从五个瞬间走进这个秋天",
+      "category": "创意互动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247723720&idx=1&sn=3124510a20bce66e8828689ea22ad15d",
+      "short_url": "https://mp.weixin.qq.com/s/87q2txqDIbCDUnE2IPVDrA",
+      "interaction": {
+        "labels": [
+          "任务夹板",
+          "提示先行",
+          "任务出现"
+        ],
+        "lesson": "先给任务数量和完成条件，每一阶段只突出一个动作。第一项展开后能直接点第二项，第二项中的建筑还可点击换色。",
+        "tags": [
+          "任务",
+          "开启",
+          "展开",
+          "翻页",
+          "缩放",
+          "换景",
+          "换色",
+          "原位",
+          "爬山虎"
+        ],
+        "timing": "入口用 0.1 秒淡出，接着用 2 秒展开任务列表。操作说明在第一张任务条之前出现。",
+        "gesture": "点开启任务",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 468
+        },
+        "routes": [
+          {
+            "name": "任务里的换景",
+            "labels": [
+              "桂花笔记",
+              "爬山虎初绿",
+              "叶色渐红"
+            ],
+            "note": "点第一项出现桂花笔记。继续点第二项，视线移到旧楼，再点楼图，叶色和右侧短句一起变。1500 秒总计时中，仅前 0.0013 的比例用于改变透明度，约 1.95 秒。"
+          }
+        ]
+      },
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "primary",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
+      "style": "任务与选择",
+      "approach": "自主设计",
+      "observation": "橙黄色校园插画接夹板任务卡，读者从“开启任务”进入五个秋日瞬间。进度条、便签和笔记本沿用同色纸面，不同物件负责提示下一步。",
+      "practice": "先把五个瞬间写成可做的动作。每完成一项给予可见反馈，末尾汇成一本笔记。只有顺序本身有意义时才要求按序完成。",
+      "motion": "开启任务。夹板上的开启按钮先给出操作说明，之后任务条沿纸面自上而下出现。后续条目还使用倾斜、缩放和位移组成翻页。",
+      "metrics": {
+        "svg": 62,
+        "smil": 40,
+        "directEvents": {
+          "click": 40
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
+    },
+    {
+      "id": "X04",
+      "source": "X",
+      "date": "2026-04-29",
+      "title": "手搓春天！一键转场彩色南雍~",
+      "category": "校园叙事",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247700337&idx=1&sn=1c8c3c48c4489703dbe4f59a40d8ae62",
+      "short_url": "https://mp.weixin.qq.com/s/bpHi4lhVTXj7nE5YVJ5Prw",
+      "interaction": {
+        "labels": [
+          "掌心配色",
+          "合掌图序",
+          "下方实拍"
+        ],
+        "lesson": "同一色彩从手心过渡到实拍。用真实的明暗、花色和肌理完成转场，避免给整组照片套一层浓色滤镜。",
+        "tags": [
+          "色彩",
+          "同色",
+          "插画",
+          "转场",
+          "揭晓",
+          "展开"
+        ],
+        "timing": "点掌心后，约 0.1 秒隐藏提示，再用 4 秒展开合掌图序和同色照片。",
+        "gesture": "点白绿掌心",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 2354
+        }
+      },
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "primary",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
+      "style": "校园影像",
+      "approach": "自主设计",
+      "observation": "白绿、蓝粉、黄紫、银蓝四组手掌色样串起春天。合掌动作连接水彩花叶和同色实拍，建筑、猫与月亮也按色彩配对。",
+      "practice": "先找画面中构图或颜色能相互接住的图，再设计统一的揭晓动作。保留实拍肌理，手绘集中用在转场和局部轮廓。",
+      "motion": "色彩转场。点白绿掌心，下方露出多张合掌插画，再向下看到绿荫和白花的校园照片。最后一帧展示展开后的下方区域。",
+      "metrics": {
+        "svg": 31,
+        "smil": 12,
+        "directEvents": {
+          "click": 12
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#3e3e3e"
+        }
+      }
+    },
+    {
+      "id": "X05",
+      "source": "X",
+      "date": "2026-06-22",
+      "title": "毕业典礼的早晨，我重开了……",
+      "category": "创意互动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247706268&idx=1&sn=45897b07bf37edea9a19b14d40ba82e0",
+      "short_url": "https://mp.weixin.qq.com/s/riPpOLiaY8htO9-O6YAp1A",
+      "interaction": {
+        "labels": [
+          "楼梯与猫",
+          "纸边揭开",
+          "猫眼出现"
+        ],
+        "lesson": "角色、动作和后果逐一对应。不要照搬看似可点的假选项，只有实际能改变状态的位置才画成按钮。",
+        "tags": [
+          "剧情",
+          "破纸",
+          "转场",
+          "选择",
+          "展开"
+        ],
+        "timing": "点击后，提示用 0.2 秒淡出，接下来 4 秒延伸故事。先是撕纸边缘露出来，随后才看见猫眼和文字。",
+        "gesture": "点后续",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 684
+        }
+      },
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "primary",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
+      "style": "任务与选择",
+      "approach": "自主设计",
+      "observation": "米色纸面、楼梯和橘猫把毕业早晨变成一次重新选择。便签、复选框和人物剪影贯穿多条情节，较暗的过渡页改变故事节奏。",
+      "practice": "先写完各选项、后果和汇合点，再画按钮和背景。逐层检查隐藏的提示文字，去掉复用组件遗留的其他节日文案，避免做出没有结果的选择。",
+      "motion": "剧情后续。在橘猫旁读完选择，点“后续”后，下方露出破纸边缘与一双猫眼，把视角切回故事。",
+      "metrics": {
+        "svg": 148,
+        "smil": 61,
+        "directEvents": {
+          "click": 61
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
+    },
+    {
+      "id": "X06",
+      "source": "X",
+      "date": "2026-08-15",
+      "title": "研0助手丨@2026级NJU研究生新生：这里有一份新手村探索攻略！",
+      "category": "实用指南",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247711378&idx=1&sn=13e8f70ae84f3e8a125e2b1ed75f660a",
+      "short_url": "https://mp.weixin.qq.com/s/tIAhB7qmOoCbMT08wWdxPg",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "primary",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
+      "style": "情境对话",
+      "approach": "混合制作",
+      "observation": "浅紫手账里两位角色用聊天气泡讲新生攻略，系统提示、行李和二维码交替。主体为三张长图，未检出 SVG 动画声明。",
+      "practice": "面对新生先按到校顺序列任务，再用角色提问带出最常见的困惑。沿用对话框组件即可，把会变化的时间、地址和链接保留为可编辑文字。",
+      "motion": "静态对话图序。用气泡和系统提示引导视线，无须逐句点开。",
+      "metrics": {
+        "svg": 2,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2
+      },
+      "sequence": {
+        "labels": [
+          "角色出场",
+          "办事入口",
+          "连续问答"
+        ],
+        "lesson": "左边提问、右边回复，短句之间逐次留白。手指向下滚动就能接着读，多加一步点按反而打断办事顺序。"
+      }
+    },
+    {
+      "id": "X07",
+      "source": "X",
+      "date": "2026-06-16",
+      "title": "身处奥德赛时期的我们，在这里慢慢扎根",
+      "category": "校园叙事",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247705049&idx=1&sn=5ef2cbf8c6474ead79c073da43a68e91",
+      "short_url": "https://mp.weixin.qq.com/s/7_xR9Yeqpmq-iGtjk6hBsw",
+      "interaction": {
+        "labels": [
+          "夹住旧照",
+          "两图交叠",
+          "同景新照"
+        ],
+        "lesson": "先对齐两张照片的构图和外框。本地第二次点同一位置，照片仍是新景。若要反复对照，另做清楚的返回入口并检查。",
+        "tags": [
+          "对比",
+          "换景",
+          "换图",
+          "原位",
+          "淡入",
+          "淡出",
+          "横滑"
+        ],
+        "timing": "点击旧照后，用 2 秒让上层旧图逐渐透明。新图早已对齐在下方，收尾隐藏旧层，画框和文字没有上下移动。",
+        "gesture": "点相框内的照片",
+        "observed": {
+          "viewportCssPx": 375,
+          "pageHeightDeltaPx": 0
+        }
+      },
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "primary",
+      "evidence": "微信原文、素材与离线版面 · 本批主样本，按发布信息和署名核对",
+      "style": "校园影像",
+      "approach": "自主设计",
+      "observation": "青绿纸页、活页夹和手写批注串起三个阶段。校景照片在黑白与彩色之间形成对照，两个三项横滑组补充并列记忆，末尾回到人物与校园。",
+      "practice": "按情绪转折选照片，同一地点优先配成前后两张。保留每章第一句和日期，重要的色彩变化只用在故事转折处。",
+      "motion": "原位换景。点击夹在纸上的校园照，照片在原位渐换。活页夹、题注、纸张和下一张照片都不动。另有两组三项横滑。",
+      "metrics": {
+        "svg": 175,
+        "smil": 120,
+        "directEvents": {
+          "click": 102
+        },
+        "horizontalItems": [
+          3,
+          3
+        ],
+        "animatedAssets": 2
+      }
+    },
+    {
+      "id": "T01",
+      "source": "T",
+      "date": "2026-01-17",
+      "title": "南大YouthTalk丨“印记新年，拓印吉祥”新春拓印活动回顾",
+      "category": "活动回顾",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247687672&idx=1&sn=ac78a069e161fd40eb633192e913cb2b",
+      "short_url": "https://mp.weixin.qq.com/s/INqng3pHLEQIh4e3jY1khg",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "现场图记",
+      "approach": "混合制作",
+      "observation": "红印、米白纸与现场照片呼应拓印动作，两个横滑组容纳步骤与作品。",
+      "practice": "从印章取色做题签，按体验顺序把手上动作和完成品分组。",
+      "motion": "同组横滑。2 组，按源码顺序各含 2、3 项。",
+      "metrics": {
+        "svg": 3,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          2,
+          3
+        ],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "T02",
+      "source": "T",
+      "date": "2026-02-08",
+      "title": "什么？回乡后的NJUer“人设”崩了！",
+      "category": "创意互动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247688701&idx=1&sn=2e3de3f32236a3f9ba865d2ebcaa9556",
+      "short_url": "https://mp.weixin.qq.com/s/sJeqtizajRAgr_KeTak8Dg",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "模拟界面",
+      "approach": "自主设计",
+      "observation": "薄荷绿和粉色搭配热搜界面，人物在校和返乡的画面形成一组组对照。",
+      "practice": "先让一句日常误解成为标题，再用同一角色的下一幕揭晓反差。",
+      "motion": "热搜选题与前后两幕对照。",
+      "metrics": {
+        "svg": 97,
+        "smil": 45,
+        "directEvents": {
+          "click": 45
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
+    },
+    {
+      "id": "T03",
+      "source": "T",
+      "date": "2026-02-15",
+      "title": "马上有戏！超前点播NJUer的新春贺岁片～",
+      "category": "创意互动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247689307&idx=1&sn=2dc698bd34b441a09aff9f57accb9d65",
+      "short_url": "https://mp.weixin.qq.com/s/z-DoSfUohYXoOWXHAweSHg",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "模拟界面",
+      "approach": "自主设计",
+      "observation": "放映机、影院座位、票根和片单将不同的春节故事组织成一次选片。",
+      "practice": "先写好选片、入场、揭晓和退出的顺序，补足每个按钮的对应结果。",
+      "motion": "选片、海报和票根分步呈现。",
+      "metrics": {
+        "svg": 101,
+        "smil": 120,
+        "directEvents": {
+          "touchstart": 54,
+          "click": 39
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "A01",
       "source": "A",
       "date": "2024-12-31",
       "title": "什么？原来你是这样的NJUer！——快来测测你的2024年度形象",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247644704/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247644704&idx=1&sn=47d9a0af7ff7a284e849d39596e98d15",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "创意互动",
-      "observation": "年度形象测试的存档里，正文文字很少，图片之后还能看到 H5 制作署名。",
-      "practice": "首屏留给测试题与入口，在入口旁写明操作方式，把制作名单放在文末。",
-      "original": "https://mp.weixin.qq.com/s/lJatMVfKZ4E0-U2sbrfoEg"
+      "observation": "动物贴纸沿数块不同色纸排列，年度形象的题图连接到站外测试入口。",
+      "practice": "长测试只放清楚的进入说明和示例结果，先确认实际入口可用。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247644704/1",
+      "short_url": "https://mp.weixin.qq.com/s/lJatMVfKZ4E0-U2sbrfoEg",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "任务与选择",
+      "approach": "自主设计",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 2,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "A02",
       "source": "A",
       "date": "2024-12-25",
       "title": "共赴“海上思政课” 逐梦深蓝启新程丨南京大学研究生骨干团队赴中国海洋大学开展“海洋科考认知实践”",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643937/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247643937&idx=1&sn=8290831b96308575acaa3e7d8d6685ed",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "活动回顾",
-      "observation": "海洋科考实践用日期串起行程，先介绍讲座，再把读者带到现场。",
-      "practice": "每个行程节点都先排日期和地点，再用一张现场图接一句当天见闻。",
-      "original": "https://mp.weixin.qq.com/s/2EtG1wVyU8RyM_pcvLRP7A"
+      "observation": "紫框导语后按实践地点交代科考和交流，照片与小图注成组，横滑留给平行场景。",
+      "practice": "跨校实践先给行程顺序，再配每站一张全景与一张细节。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643937/1",
+      "short_url": "https://mp.weixin.qq.com/s/2EtG1wVyU8RyM_pcvLRP7A",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "现场图记",
+      "approach": "模板为主",
+      "motion": "同组横滑。1 组，按源码顺序各含 5 项。",
+      "metrics": {
+        "svg": 5,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          5
+        ],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A03",
       "source": "A",
       "date": "2024-12-23",
       "title": "南雍风华丨快来猜猜这是你南哪个建筑？",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643329/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247643329&idx=1&sn=904ed73ad2b6bbbe18532a805fb0e19c",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "创意互动",
-      "observation": "四校区建筑以局部出题，题后有“点击查看全貌”的提示，下一栋楼重新出题。",
-      "practice": "一题只露一个局部，答案处放全景和校区名。若使用静态版，把提示改成“下方揭晓”。",
-      "original": "https://mp.weixin.qq.com/s/tdnsmVyWcrQvGfsBTijWeA"
+      "observation": "先排建筑局部照片和虚线路径，答案图标出局部在整座楼中的位置，衔接校区题组。",
+      "practice": "同机位特写与全景成对使用，让读者先猜后核对，避免只换色不揭晓。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643329/1",
+      "short_url": "https://mp.weixin.qq.com/s/tdnsmVyWcrQvGfsBTijWeA",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "校园影像",
+      "approach": "自主设计",
+      "motion": "局部照片引出全景，结合点按揭晓和横滑。",
+      "metrics": {
+        "svg": 181,
+        "smil": 230,
+        "directEvents": {
+          "click": 170,
+          "touchstart": 60
+        },
+        "horizontalItems": [
+          3
+        ],
+        "animatedAssets": 19,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.75em",
+          "letter-spacing": "0px",
+          "text-align": "justify",
+          "color": "#775f16"
+        }
+      }
     },
     {
       "id": "A04",
       "source": "A",
       "date": "2024-12-22",
       "title": "南雍风华丨如果用一首歌来形容南京大学",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643165/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247643165&idx=1&sn=0bbd206f21828a6ccce7e8771d3bea9b",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "校园叙事",
-      "observation": "以一首歌形容南大的稿件，存档主要留下图位和摄影署名，可见正文很短。",
-      "practice": "让每组校园图只配一行场景说明，摄影署名按组排列，方便回查拍摄者。",
-      "original": "https://mp.weixin.qq.com/s/RWQovW2jg1zqChtbdLOcyA"
+      "observation": "唱片、电影胶片、绿标和牛皮纸照片把不同校区串成一张歌单。",
+      "practice": "按校区或心境分轨，控制每组照片节奏，封面唱片在结尾复现。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643165/1",
+      "short_url": "https://mp.weixin.qq.com/s/RWQovW2jg1zqChtbdLOcyA",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "声音与记忆",
+      "approach": "自主设计",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 2,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2
+      }
     },
     {
       "id": "A05",
       "source": "A",
       "date": "2024-12-11",
       "title": "青聚南苏丨南京大学四校区研究生冬日交流活动圆满结束！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247641252/2",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247641252&idx=2&sn=7586c8a5f1990c2e00a4bb6ee610ed9d",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "活动回顾",
-      "observation": "四校区冬日交流从几行短诗写起，接着回放半天的相聚，最后写到期待再见。",
-      "practice": "开篇短诗独立成段，按半天的行程换图，结尾用一次告别呼应开场。",
-      "original": "https://mp.weixin.qq.com/s/sDyk0HC4_L5wKHclzy6H9w"
+      "observation": "蓝色纸张上的彩色滴落标题接参观照片与学生交流，局部采用相框叠置。",
+      "practice": "场馆主题允许取一件展品的线条给题头，照片区保持清晰。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247641252/2",
+      "short_url": "https://mp.weixin.qq.com/s/sDyk0HC4_L5wKHclzy6H9w",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "现场图记",
+      "approach": "混合制作",
+      "motion": "同组横滑。1 组，按源码顺序各含 4 项。",
+      "metrics": {
+        "svg": 4,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4
+        ],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "text-align": "center",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A06",
       "source": "A",
       "date": "2024-04-18",
       "title": "学术科技节丨重磅开幕！这场深度访谈会，你想知道的都在这里",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247595331/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247595331&idx=1&sn=8a1e88f7cef19cb1d8a2d0cdcc705540&chksm=fafe3c96371c57d89c93f0408c4056c02eac5414f6c6cd4c16af02cc2391d1ce3b3f54ef05ae",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "活动预告",
-      "observation": "学术科技节开幕信息先给出时间、地点，再介绍四位方向不同的学者，最后落到共同议题。",
-      "practice": "在标题下单列时地，为每位学者保留同样的姓名和研究方向栏，四人之后再排共同问题。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247595331&idx=1&sn=8a1e88f7cef19cb1d8a2d0cdcc705540"
+      "observation": "紫色边框分开开幕与对谈，蓝色讲台照片位于发言段旁，长段内紫字提炼观点。",
+      "practice": "论坛标题按议程安排，每段抓一句观点，让发言人与图片明确对应。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247595331/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "紫白公报",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 8,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A07",
       "source": "A",
       "date": "2024-04-09",
       "title": "浦研活动速递｜浦口校区四月活动一览",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247594556/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247594556&idx=1&sn=faadb469a9bca87e8e8bba86d58f3013&chksm=fae3b19de18b39d2c759806ed5feb341e14b7f3ecac65ecf7e350017a9be59035a70e327cc48",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "实用指南",
-      "observation": "浦口活动小助手用两位数字编号，每一项都有活动名、主办方和时间。",
-      "practice": "让编号与标题并排，主办方和时间各占一行，活动名过长时只在标题列内换行。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247594556&idx=1&sn=faadb469a9bca87e8e8bba86d58f3013"
+      "observation": "浅色框内以固定节奏排列一个月的活动名称、地点和时间。",
+      "practice": "月度预告保留相同字段顺序，日期与报名方式成为视觉锚点。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247594556/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "路线与清单",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 7,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "0.578px",
+          "text-align": "center",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A08",
       "source": "A",
       "date": "2024-03-23",
       "title": "非遗文化体验月丨“墨印千秋”活字印刷体验回顾",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247591918/2",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247591918&idx=2&sn=eb3126afd93658c0daa59fffa1d8a60c&chksm=fa6611e193897d23591a4bf7c3b1deb7dc81940dcf7daff9a726a324659638c39c6a259481d1",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "活动回顾",
-      "observation": "活字印刷回顾的图注区分了材料、操作和讲解，能顺着制作过程往下读。",
-      "practice": "按备料、排字、印制安排图序，图注写清手上的动作。与报名篇配套时沿用同一工艺名称。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247591918&idx=2&sn=eb3126afd93658c0daa59fffa1d8a60c",
+      "observation": "从活动场所转到排字、着墨和成品，照片从多人画面逐步收近到手上工序。",
+      "practice": "工艺体验按材料、动作、成品组图，提取一道真实纹理用于小标题。",
       "related": [
         "A09"
-      ]
+      ],
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247591918/2",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "现场图记",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 11,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#000000"
+        }
+      }
     },
     {
       "id": "A09",
       "source": "A",
       "date": "2024-03-11",
       "title": "活字印刷体验开始报名啦！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247588686/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247588686&idx=1&sn=89435354051559ae95a7f87469903895&chksm=fade396bdaa221f06411a3d82f6b9840050610af91c28a92b7438541aeda58894c6c8a5d53d7",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "活动预告",
-      "observation": "同一场活字印刷体验的报名篇用短句对举，交代工艺由来，再邀请读者参与。",
-      "practice": "将对句独立排在开头，工艺来历压成一段，后接时间与报名方式。回顾篇再展开实际步骤。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247588686&idx=1&sn=89435354051559ae95a7f87469903895",
+      "observation": "竖版活动海报引入印刷体验，场地照片与步骤示意之后集中报名信息。",
+      "practice": "海报负责引起兴趣，读者最需要的到场和准备事项另排。",
       "related": [
         "A08"
-      ]
+      ],
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247588686/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "报名指南",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 4,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#6a005f"
+        }
+      }
     },
     {
       "id": "A10",
@@ -1029,179 +3039,647 @@
       "source": "A",
       "date": "2024-02-17",
       "title": "南研启新｜假如2023是部电影？一起走进南小研的2023年度片单吧～",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247586691/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247586691&idx=1&sn=63285260d32107699ede9b5731877e72&chksm=fa5ab8dd2276e27d2f4ebd576800f8c290532ddb343bf05b07fc575a58de23d000a16885ed42",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "年度回望",
-      "observation": "年度片单先问“假如2023是部电影”，再把个人投稿串成一年的回忆。",
-      "practice": "整篇沿用片单格式，每则依次排片名、投稿者、短评，在换年或换主题时才起大标题。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247586691&idx=1&sn=63285260d32107699ede9b5731877e72",
+      "observation": "片单让章节变成海报，年度故事用电影的命名方式组织，点按声明与成组的海报相邻。",
+      "practice": "从每个故事独有的冲突拟片名。统一片单架构，让内容差异留在主图里。",
       "related": [
         "A20"
-      ]
+      ],
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247586691/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "模拟界面",
+      "approach": "自主设计",
+      "motion": "按海报点开回忆。",
+      "metrics": {
+        "svg": 60,
+        "smil": 20,
+        "directEvents": {
+          "click": 20
+        },
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "0.034em",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A12",
       "source": "A",
       "date": "2024-02-11",
       "title": "南研启新丨过年啦！快来看看NJUer的年夜饭都有什么！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247585278/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247585278&idx=1&sn=756b79c380711bc6e7129f2e0a7f1060&chksm=fa98978544bcfab82682aa7d73b81d601ba4e91e70688f08ddfeffcd34787da6260a7380ac50",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "校园叙事",
-      "observation": "年夜饭照片旁有投稿人的昵称、地域和第一人称讲述，同一道题收进了不同地方的故事。",
-      "practice": "照片下先署昵称和来自哪里，再放投稿者的原话。把三者排在同一个图文单元里。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247585278&idx=1&sn=756b79c380711bc6e7129f2e0a7f1060"
+      "observation": "暖红小题签和大幅年夜饭照片交错，精选拼图在多个家庭间建立联系。",
+      "practice": "先按地域或菜品分组，用一段原话和一张代表菜拼出每家的故事。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247585278/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "校园影像",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 75,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#fff9db"
+        }
+      }
     },
     {
       "id": "A13",
       "source": "A",
       "date": "2024-02-10",
       "title": "南研启新丨NJUer新春联欢晚会，邀您共赏！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247585209/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247585209&idx=1&sn=47d2e75e7920d4bc924750dd01f8c4a4&chksm=fa3cacc018115d1d5f340293769fdfff2d312ec2283b6121ec71d5496d7ab6383b37e05ba895",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "校园叙事",
-      "observation": "线上春晚以编号节目单组织内容，节目间重复栏目名，让读者知道读到了哪一幕。",
-      "practice": "从目录到正文沿用相同节目序号，每次转场复现短栏目名，节目名留在各自标题中。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247585209&idx=1&sn=47d2e75e7920d4bc924750dd01f8c4a4"
+      "observation": "红色节目单列出晚会次序，灯笼题签和夜景照片按表演顺序串起来。",
+      "practice": "先让读者看清节目单，再给各节目分配相近的图注和照片尺度。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247585209/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "声音与记忆",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 2,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A14",
       "source": "A",
       "date": "2024-02-08",
       "title": "南研启新丨快过年啦！南小研只干三件事……",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584949/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584949&idx=1&sn=b692835933ddc23e5eb878f2d8d4928a&chksm=fafbdf5b30bdde897456e949af14ffd8b1efd8e9d693d73cde8ec75e813b4711fcfc928016c4",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "校园叙事",
-      "observation": "春节稿用“三件事”统领全文，每件事再接来自不同地方的口述。",
-      "practice": "开头列出三个动词，正文依次用它们作小标题。口述前单列地域和讲述人，避免声音混在一起。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584949&idx=1&sn=b692835933ddc23e5eb878f2d8d4928a"
+      "observation": "红色纸签把迎春体验归成三件事，食物和置办物件的实拍构成连续过程。",
+      "practice": "把抽象年味写成具体动作，每一件事留下最有辨识度的细节。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584949/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "路线与清单",
+      "approach": "混合制作",
+      "motion": "春节实拍组图中穿插局部变化。",
+      "metrics": {
+        "svg": 16,
+        "smil": 4,
+        "directEvents": {
+          "click": 4
+        },
+        "horizontalItems": [],
+        "animatedAssets": 6,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#d4514d"
+        }
+      }
     },
     {
       "id": "A15",
       "source": "A",
       "date": "2024-02-06",
       "title": "南研启新丨回家过年！我带上了来自NJU的TA……",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584826/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584826&idx=1&sn=de2d41bd8ae8d714b018e1284e976362&chksm=fa8123f3379ce035a5738ab2c614517715e6ef7823a6dd29477f9599759ae78f67d9bf1163d6",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "校园叙事",
-      "observation": "过年带什么回家的悬念引出校园记忆，文后还排了图片式推荐阅读。",
-      "practice": "让第一幅图回答开头的提问，正文结束后留一段空白，再放有明确题名的相关阅读图。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584826&idx=1&sn=de2d41bd8ae8d714b018e1284e976362"
+      "observation": "返乡物件搭配小段自述和红色菱形小标题，图与文字按一人一物的方式往复。",
+      "practice": "把人物原话紧挨物件照片，让同系列的标题位置稳定下来。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584826/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "校园影像",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 7,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A16",
       "source": "A",
       "date": "2024-02-02",
       "title": "南研启新丨叮咚~@南小研，快来查收你的新年壁纸！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584594/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584594&idx=1&sn=5506433a484545d7d094ab3cb16ff202&chksm=fa1f537151bed0c7b52a917a11b7105062f9790f9ef48751f43a0012e8e5bfe2530706d02be2",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "实用指南",
-      "observation": "新年壁纸按风格分组，同组有原图、上机效果和取图路径。",
-      "practice": "各组都按原图、手机效果、保存说明排列，原图旁标注适用尺寸，便于选择。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584594&idx=1&sn=5506433a484545d7d094ab3cb16ff202"
+      "observation": "每组先给完整竖版壁纸，再给手机上的应用示意，红、黄和橙色跨图延续。",
+      "practice": "供读者保存的图片留干净原图，演示和说明放在外面。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584594/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "校园影像",
+      "approach": "自主设计",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 4,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#bc4c46"
+        }
+      }
     },
     {
       "id": "A17",
       "source": "A",
       "date": "2023-12-12",
       "title": "秋冬素拓 户外趣动 | 浦口的同学们！快来查收你的精英训练计划吧~",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247580198/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247580198&idx=1&sn=baa76c0255a9b0a50eff6d685263acc5&chksm=fab5f7735954f66261e4270cf38a436fb7c932479aa96a7d079c5922a4599cd33acad10c0349",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "活动预告",
-      "observation": "户外素拓先叫到浦口同学，再分层说明游戏玩法与规则。",
-      "practice": "首行标明校区和参与对象，用一个动词概括每项玩法，把限制条件紧跟在相应玩法下方。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247580198&idx=1&sn=baa76c0255a9b0a50eff6d685263acc5"
+      "observation": "浅蓝和粉色运动小图标区分活动说明，时间、项目和入口各自成段。",
+      "practice": "用一套项目标签做长清单，地点和报名入口始终直接可读。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247580198/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "报名指南",
+      "approach": "模板为主",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 7,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "0.578px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A18",
       "source": "A",
       "date": "2023-11-12",
       "title": "南雍风华丨ฅ^⌯'ㅅ'⌯^ฅ南哪儿喵喵第一届观察人类大赛开幕啦",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247576837/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247576837&idx=1&sn=b5d4b235959192173da5e5311a82f5c8&chksm=fa51e76dec2f8eef75b20d3a2bf2a30c331b79745cca05840798f6d60b5e2392743472b5f267",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "校园叙事",
-      "observation": "猫咪成了观察人类的主角，日记从白天的见闻一路写到晚安。",
-      "practice": "让时间做段首标记，以同一个观察者的口吻写图注，末段用一句晚安结束这一天。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247576837&idx=1&sn=b5d4b235959192173da5e5311a82f5c8"
+      "observation": "米白纸面和小爪印把实拍校园猫变成观察员。时间地点引入场景，紫色短句留下猫的视角。",
+      "practice": "让观察者说出真实场景里独有的细节，用同一副口吻收尾。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247576837/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "情境对话",
+      "approach": "自主设计",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 68,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#6a005f"
+        }
+      }
     },
     {
       "id": "A19",
       "source": "A",
       "date": "2023-09-27",
       "title": "南雍星光丨南大研会宣传与新媒体中心向各学院和广大同学们征稿啦",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247571498/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247571498&idx=1&sn=4bab1af139653db6ad41e68b67cbce5f&chksm=fac66a44e2100da554281e6aa0b717f68dca60f7b153f9e95b5e3f741b5698a448029de9027c",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "公告通知",
-      "observation": "征稿邀请把投稿内容、封面及媒体文件要求分开说明。",
-      "practice": "用交付清单分列正文、封面和附件，每项就近写格式要求，末尾集中放截止时间与投递地址。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247571498&idx=1&sn=4bab1af139653db6ad41e68b67cbce5f"
+      "observation": "紫色短标题分出征稿对象、材料和联系方式，信息块之间有稳定留白。",
+      "practice": "征集稿先放可提交的东西和提交方式，再展开创作建议。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247571498/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "紫白公报",
+      "approach": "模板为主",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 12,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A20",
       "source": "A",
       "date": "2022-11-11",
       "title": "大会最前沿 ｜研究生会一年工作回顾",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247554397/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247554397&idx=1&sn=a2f5e9cede68d2bfc423ca749263ba76&chksm=faa564ac8eb28c1a513bde3b78c0868bc4b33ee5f5078f17d100962ceada826cc566fd804ac1",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "年度回望",
-      "observation": "年度工作回顾按工作主线展开，文中留有“滑动查看更多”的阅读提示。",
-      "practice": "每条工作主线先展示一项成果与一幅代表图，再放补充图。交互提示须与实际成品的操作方式一致。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247554397&idx=1&sn=a2f5e9cede68d2bfc423ca749263ba76",
+      "observation": "年度工作按部门与主题分段，紫框题头、活动组照和往期图文封面轮换呈现。",
+      "practice": "每章只抓一项进展，配一个可核验结果，照片负责交代现场。",
       "related": [
         "A11",
         "E05"
-      ]
+      ],
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247554397/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "紫白公报",
+      "approach": "混合制作",
+      "motion": "同组横滑。1 组，按源码顺序各含 5 项。",
+      "metrics": {
+        "svg": 48,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          5
+        ],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#6a005f"
+        }
+      }
     },
     {
       "id": "A21",
       "source": "A",
       "date": "2020-08-23",
       "title": "新生指南 | 你心心念念的仙林生活TIPS，快来看看！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247498435/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247498435&idx=1&sn=e0a33ff062e697537be0c9a5e6fa4bcf&chksm=fa28987b3bee622903a669bcd9fabf8e832b7cafba04964dbe5363dc2837c845488f06690368",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "实用指南",
-      "observation": "仙林新生指南按生活场景带出时间、地点，也交代例外情况。",
-      "practice": "以“到哪里办”“什么时候去”组织正文，把特殊时段和例外条件排在常规信息的下一行。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247498435&idx=1&sn=e0a33ff062e697537be0c9a5e6fa4bcf",
+      "observation": "紫色条签把校园地图、表格、食堂照片和办事信息分区，密集长文有查找顺序。",
+      "practice": "先按用户办事场景建索引，把可能过期的表格和时间保留为可改文字。",
       "related": [
         "S20",
         "S32"
-      ]
+      ],
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247498435/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "路线与清单",
+      "approach": "混合制作",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 2,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
     },
     {
       "id": "A22",
       "source": "A",
       "date": "2020-06-05",
       "title": "中国研究生创新实践系列大赛 “华为杯”第十七届中国研究生数学建模竞赛 参赛通知",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247494672/2",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247494672&idx=2&sn=dd5243204ec534183a60d2c30ca7bb1b&chksm=fae74d33ee7776edae0e9400813dd7bb8c27c144e78512baed77bcdd74667d0ece2032c025ac",
+      "evidence": "微信原文、素材与离线版面 · 文末来源为中国研究生数学建模竞赛公众号",
       "category": "公告通知",
-      "observation": "转达建模竞赛通知时，分项编号与关键日期让长篇赛事信息有了检索点。",
-      "practice": "先列关键日期，再按原通知的编号排条件和流程。原始通知链接与发布单位放在一起。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247494672&idx=2&sn=dd5243204ec534183a60d2c30ca7bb1b"
+      "observation": "长篇竞赛通知用紫色小标题和报名信息分区，来源另署竞赛公众号。",
+      "practice": "只作来源对照，不参与研会风格归纳。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247494672/2",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "external",
+      "style": "路线与清单",
+      "approach": "仅对照",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 1,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "1.8px",
+          "text-align": "justify",
+          "color": "#6a005f"
+        }
+      }
     },
     {
       "id": "A23",
       "source": "A",
       "date": "2019-12-19",
       "title": "南京大学小百合使用指南 | 叮！这有一份指南请您查收！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247490446/1",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247490446&idx=1&sn=f8b32ad4e971779cf747dbb4aafdbe45&chksm=faac275f643c8b09f94b305a3003357675d96eae3904ee43a2de7a404ee57910e175995bfef0",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
       "category": "实用指南",
-      "observation": "小百合指南先解释 BBS 是什么，再用截图介绍版块和检索方式。",
-      "practice": "给新读者一行术语解释，随后每一步只配一张对应截图，图注写明要寻找的入口名称。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247490446&idx=1&sn=f8b32ad4e971779cf747dbb4aafdbe45"
+      "observation": "论坛操作说明中，页面截图紧跟文字，局部标记指出读者要看的入口。",
+      "practice": "每步只讲一个操作，截取当前可用界面并遮挡个人信息。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247490446/1",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "style": "路线与清单",
+      "approach": "混合制作",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 0,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "0px",
+          "text-align": "center",
+          "color": "#6a005f"
+        }
+      }
     },
     {
       "id": "A24",
       "source": "A",
       "date": "2016-05-13",
       "title": "这年头的歌手大赛，一言不合就送大奖！",
-      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247491575/4",
-      "evidence": "微信历史存档",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247491575&idx=4&sn=2a4853dd6c087ab9728d7e79894e7b8b&chksm=fa10c392804c7b776a6bd04a022985d37d36ccf3fc26ed863dc33dd6918438ccb2626f5e257a",
+      "evidence": "微信原文、素材与离线版面 · 文末来源为南财研会",
       "category": "活动预告",
-      "observation": "歌手大赛预告用连续的短句引入决赛，时间、地点和交通集中出现。选手按学校列出，评委由图位和短履历逐人介绍。文末单列南财研会为来源，随后署责编。",
-      "practice": "跨校联办先让读者找到到场信息。名单按单位分组，嘉宾卡固定照片与姓名的相对位置。转载来源和本期负责人的署名各占一行，保留作者与编辑的区别。",
-      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247491575&idx=4&sn=2a4853dd6c087ab9728d7e79894e7b8b"
+      "observation": "联校赛事预告用人物图、分校信息和报名区串联，来源署南财研会。",
+      "practice": "只作来源对照，不参与研会风格归纳。",
+      "archiveUrl": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247491575/4",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "external",
+      "style": "报名指南",
+      "approach": "仅对照",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 0,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 1,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.5em",
+          "letter-spacing": "5px",
+          "text-align": "center",
+          "color": "#888888"
+        }
+      }
+    },
+    {
+      "id": "A25",
+      "source": "A",
+      "date": "2024-02-09",
+      "title": "南研启新丨炫酷祝福瀑布向你袭来！请接收新春好运！",
+      "category": "创意互动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247585200&idx=1&sn=70ae46568a8289cdd38625fb7c93e9e7&chksm=fad4b3461852ec5fa09749ada22fe59914dee0736caec7aea7f7c2b300da218a1783db922656",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "任务与选择",
+      "approach": "自主设计",
+      "observation": "暖橙到粉色的成组短句组成祝福瀑布，入口使用魔法棒和连续图片。",
+      "practice": "需要密集祝福时保留一屏清楚的起点和结语，避免大批图层无休止同时运动。",
+      "motion": "按顺序分批显出祝福短句。",
+      "metrics": {
+        "svg": 85,
+        "smil": 83,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 4
+      }
+    },
+    {
+      "id": "A26",
+      "source": "A",
+      "date": "2023-12-09",
+      "title": "能饮一杯无 | 鼓楼篇：最好的朋友在身边",
+      "category": "校园叙事",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247579878&idx=1&sn=b6dc6c30364059d704e924f721a6ff7c&chksm=fa0585217aa4a0f592a93f5c2423ad3dd85cf389cee45f1fafa16e275633911a65d7af16ae4b",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "情境对话",
+      "approach": "混合制作",
+      "observation": "米色纸页和热饮题材贯穿人物故事，照片与提问、手写卡片交替。",
+      "practice": "从一对真实同伴切入，用共同的提问串起不同回答。",
+      "motion": "纵向图文为主，另有多帧素材。没有把首尾动图当作正文点按。",
+      "metrics": {
+        "svg": 7,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "2px",
+          "text-align": "justify",
+          "color": "#707070"
+        }
+      }
+    },
+    {
+      "id": "A27",
+      "source": "A",
+      "date": "2023-12-15",
+      "title": "能饮一杯无 | 鼓楼篇：总有人偷偷温暖你",
+      "category": "校园叙事",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247580224&idx=1&sn=28e8d1dbec2d8439052f0c10ccdac8f8&chksm=faebf80f550a4f92cec98f6039896fbbf354784099a95d552ac202dd4b7cd04c82e4b054a893",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "情境对话",
+      "approach": "混合制作",
+      "observation": "灰蓝底的短问句和暖色现场照片交替，不同受访人的回答各自成段。",
+      "practice": "相同问题保留稳定版位，短答案旁用现场细节补充信息。",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 15,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
+    },
+    {
+      "id": "A28",
+      "source": "A",
+      "date": "2023-12-21",
+      "title": "能饮一杯无丨浦口篇：冬日可爱，岁月安暖",
+      "category": "校园叙事",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247580708&idx=1&sn=441a82979f2018c404c65b144399cb60&chksm=fae40bf25be2c3737250686e772a7df98b6bdc3c12b1820e7d6a418931c2f159925aaa908481",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "情境对话",
+      "approach": "混合制作",
+      "observation": "橘黄色小题签配冬日浦口照片，横滑给同一段经历补上更多角度。",
+      "practice": "同系列可以换校区主色，同时延用人物、地点、回答的顺序。",
+      "motion": "同组横滑。1 组，按源码顺序各含 4 项。",
+      "metrics": {
+        "svg": 8,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4
+        ],
+        "animatedAssets": 4,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#b29366"
+        }
+      }
+    },
+    {
+      "id": "A29",
+      "source": "A",
+      "date": "2024-01-04",
+      "title": "能饮一杯无 | 仙林篇：雪落温柔 情暖冬日",
+      "category": "校园叙事",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247582402&idx=1&sn=5fd4ced67abeaf24900fe2d8c7ff2c90&chksm=fae2272ae15989e0ee18587e45fb8d6f8ce2205f243b23b084f3bf226a9ccf921185b4d0fecb",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "情境对话",
+      "approach": "模板为主",
+      "observation": "雪景与人物合影相间，淡紫问答框中的重点原话用深紫区分。",
+      "practice": "让相近的采访按一句问题展开，首图明确人物关系。",
+      "motion": "纵向顺读。依靠图序、题签与留白控制节奏。",
+      "metrics": {
+        "svg": 37,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [],
+        "animatedAssets": 2,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "1.8",
+          "letter-spacing": "1px",
+          "text-align": "justify",
+          "color": "#3e3e3e"
+        }
+      }
+    },
+    {
+      "id": "A30",
+      "source": "A",
+      "date": "2024-01-11",
+      "title": "能饮一杯无 | 仙林篇第二辑：冬日明媚，暖情四溢",
+      "category": "校园叙事",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247582650&idx=1&sn=ec9956cea0ec22d646c7fe5c55d16767&chksm=fa148d2b57a802cfce5f35a25b8d1d094d38034eef3fddc320a894d19c990a8a59f4bf0d3e1f",
+      "evidenceClass": "full",
+      "verified": true,
+      "role": "history",
+      "evidence": "微信原文、素材与离线版面 · 历史补充，单独比较",
+      "style": "情境对话",
+      "approach": "混合制作",
+      "observation": "延续前期访谈的紫色强调，用物件、餐食和校园照片代替重复的人物照。",
+      "practice": "续篇延续栏目名和题签，为新材料换一组照片景别。",
+      "motion": "同组横滑。1 组，按源码顺序各含 4 项。",
+      "metrics": {
+        "svg": 34,
+        "smil": 0,
+        "directEvents": {},
+        "horizontalItems": [
+          4
+        ],
+        "animatedAssets": 3,
+        "dominantText": {
+          "font-size": "14px",
+          "line-height": "2",
+          "letter-spacing": "1px",
+          "text-align": "center",
+          "color": "#6a005f"
+        }
+      }
     },
     {
       "id": "C01",

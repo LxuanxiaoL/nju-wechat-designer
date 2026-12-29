@@ -1,39 +1,137 @@
-"""Pick reference entries by article type, evidence, id or text. No networking."""
-import json,argparse,re,unicodedata
-from pathlib import Path
+"""Look up local examples by reading task, visual style, action, evidence or id."""
+import argparse
 from collections import Counter
+import json
+from pathlib import Path
+import re
+import unicodedata
+
 
 def norm(s):
-    return unicodedata.normalize("NFKC",s).strip().casefold()
+    return unicodedata.normalize("NFKC", s).strip().casefold()
+
+
+def study(s):
+    # Older campus comparisons carry a plain-text caveat and sometimes a list.
+    for field in ("interaction", "sequence"):
+        if isinstance(s.get(field), dict):
+            return s[field]
+    return {}
+
+
+def actions(s):
+    """Use observed actions, labels and tags. Suggestions are not observed effects."""
+    a = s.get("interaction") if isinstance(s.get("interaction"), dict) else {}
+    m = s.get("metrics", {})
+    words = [*a.get("labels", []), *a.get("tags", [])]
+    if s.get("role") != "primary":
+        words.append(s.get("motion", "").replace("没有把首尾动图当作正文点按。", ""))
+    if a:
+        words.extend(["点按", "点击", a.get("gesture", "")])
+    elif s.get("role") == "primary" and not m.get("horizontalItems"):
+        words.extend(["纵向顺读", "静态图序"])
+    if m.get("smil"):
+        words.append("SVG 动画")
+    if s.get("id") == "W19":
+        words.append("自动 透明度")
+    if s.get("id") == "X06":
+        words.append("静态对话")
+    for path in a.get("routes", []):
+        words.extend([path["name"], *path["labels"]])
+    if m.get("horizontalItems"):
+        words.extend(["横滑", "左右滑动"])
+    if "展开收起" in words:
+        words.extend(["开合", "展开与收起", "收起展开"])
+    return norm(" ".join(words))
+
+
+def find(samples, a):
+    ids = {norm(q) for q in a.terms if re.fullmatch(r'[awscetx]\d{2,3}', norm(q))}
+    keys = [norm(q) for q in a.terms if norm(q) not in ids]
+    priorities = {'primary': 0, 'history': 1}
+    for s in sorted(samples, key=lambda x: priorities.get(x.get("role"), 2)):
+        if a.verified and not s.get("verified"):
+            continue
+        if a.primary and s.get("role") != "primary":
+            continue
+        if not a.include_external and s.get("role") in ("external", "comparison"):
+            continue
+        if ids and norm(s["id"]) not in ids:
+            continue
+        if s["evidence"].startswith(("仅封面", "仅题图")) and not (a.cover or ids):
+            continue
+        if a.source and norm(s["source"]) != norm(a.source):
+            continue
+        if a.category and a.category != s["category"]:
+            continue
+        if a.style and norm(a.style) not in norm(s.get("style", "")):
+            continue
+        if a.motion and norm(a.motion) not in actions(s):
+            continue
+        seq = study(s)
+        text = ' '.join(s.get(k, "") for k in
+                        ("title", "category", "observation", "practice", "date", "evidence", "style", "approach", "motion"))
+        text = norm(" ".join([text, actions(s), *seq.get("labels", []), seq.get("lesson", ""),
+                              seq.get("timing", ""), *(rt['note'] for rt in seq.get('routes', []))]))
+        if all(q in text for q in keys):
+            yield s
+
+
+def show(s):
+    print(s['id'], s['category'], s['date'], s['title'], "〔" + s['evidence'] + "〕")
+    if s.get("style"):
+        print('  美编　' + s["style"] + ' · ' + s["approach"])
+    print('  观察　' + s['observation'])
+    if s.get('motion'):
+        print('  动作　' + s['motion'])
+    seq = study(s)
+    if seq:
+        print('  画面　' + ' → '.join(seq['labels']))
+        if seq.get("timing"):
+            print('  时序　' + seq['timing'])
+        print('  要点　' + seq['lesson'])
+        for path in seq.get('routes', []):
+            print('  续看　' + ' → '.join(path['labels']) + '。' + path['note'])
+    elif isinstance(s.get('interaction'), str):
+        print('  范围　' + s['interaction'])
+    print('  排法　' + s['practice'])
+    short = s.get('short_url')
+    print('  来源　' + (short or s['url']))
+    if short and s.get('url') and s['url'] != short:
+        print('  备用　' + s['url'])
+
 
 def main():
-    d=json.loads((Path(__file__).resolve().parent.parent/'references/samples.json').read_text(encoding='utf-8-sig'))
-    p=argparse.ArgumentParser(description='查询南大研会排版笔记，默认仅显示含内页依据的样本。')
-    p.add_argument("terms",nargs="*",help="关键词之间是且。多个条目编号是或。")
-    p.add_argument("--cover",action="store_true",help="也允许仅有封面与标题的记录")
-    p.add_argument("--category",help="整类筛选，例如 活动回顾")
-    p.add_argument("--limit",type=int,default=5)
-    p.add_argument("--source",help="W 近期，A 历史，C 校内转载，S 搜狐，E 校内及转载对照")
-    p.add_argument("--list",action="store_true",help="列出全部来源和主题计数")
-    a=p.parse_args()
+    catalog = Path(__file__).resolve().parents[1] / 'references/samples.json'
+    d = json.loads(catalog.read_text(encoding='utf-8-sig'))
+    p = argparse.ArgumentParser(description="离线查询南大研会排版笔记，默认排除转载和仅有封面的记录。")
+    p.add_argument("terms", nargs="*", help="关键词之间是且。多个条目编号是或。")
+    p.add_argument("--cover", action="store_true", help="也允许仅有封面与标题的记录")
+    p.add_argument("--category", help="整类筛选，例如 活动回顾")
+    p.add_argument("--limit", type=int, default=5)
+    p.add_argument("--source", help="W 主清单，X 补充创意，T 节日，A 历史，C/S/E 跨平台对照")
+    p.add_argument("--verified", action="store_true", help="只查已核对完整微信原文的案例，含历史参照")
+    p.add_argument("--primary", action="store_true", help="只查本批 39 篇主样本")
+    p.add_argument("--include-external", action="store_true", help="纳入已核查的转载与学院来源对照稿")
+    p.add_argument("--style", help="美编风格关键词，如 校园影像")
+    p.add_argument("--motion", help="动作关键词，如 揭晓、横滑、逐句、换景")
+    p.add_argument("--list", action="store_true", help="列出各来源与当前筛选计数")
+    a = p.parse_args()
+    found = list(find(d["samples"], a))
     if a.list:
-        for g in d["groups"]: print(g["id"],g["label"],g["count"],g["scope"])
-        for k,n in Counter(s["category"] for s in d["samples"]).items():print(k,n)
+        print("资料总表（含对照）")
+        for g in d["groups"]:
+            print(g["id"], g["label"], g["count"], g["scope"])
+        print("当前筛选", len(found), "篇")
+        for attr in ("category", "style"):
+            for name, count in Counter(s[attr] for s in found if s.get(attr)).items():
+                print(name, count)
         return
-    ids=[norm(q) for q in a.terms if re.fullmatch(r'[awsce]\d{2,3}',norm(q))]
-    keys=[norm(q) for q in a.terms if norm(q) not in ids]
-    found=0
-    for s in d["samples"]:
-        if a.source and norm(s["source"])!=norm(a.source):continue
-        if a.category and a.category!=s["category"]:continue
-        if ids and norm(s["id"]) not in ids:continue
-        if s["evidence"].startswith(("仅封面","仅题图")) and not (a.cover or ids):continue
-        if not all(q in norm(' '.join(s[k] for k in ("title","category","observation","practice","date","evidence"))) for q in keys):continue
-        print(s['id'],s['category'],s['date'],s["title"],"〔"+s['evidence']+"〕")
-        print('  观察　'+s['observation']+'\n  排法　'+s['practice'])
-        print('  来源　'+s['url'])
-        found+=1
-        if found>=max(1,a.limit):break
-    if not found:print("未找到相符样本。可用 --list 查看现有类别，或用 --cover 查看封面。")
+    for s in found[:max(1, a.limit)]:
+        show(s)
+    if not found:
+        print("未找到相符样本。用 --list 看类别，用 --include-external 查看排除的对照稿。")
 
-if __name__=="__main__":main()
+
+if __name__ == "__main__":
+    main()

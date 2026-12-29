@@ -442,20 +442,21 @@ async function suite(name,lib,launch={}){
     if(process.env.NJU_QA_DEBUG==='1')console.error(name,err.message?.slice(0,220));
     const reason=launch.channel==='msedge'
       ?'系统 Microsoft Edge 无法启动。请确认已安装稳定版且允许本机自动化测试。不会自动安装其他浏览器。'
-      :'Playwright 引擎不可用，请检查运行环境并执行 --prepare。';
+      :'Playwright 引擎不可用，请检查运行环境并执行 --prepare'+(options.dual?' --dual':'')+'。';
     runs.push({engine:name,width:null,input:'-',status:'unavailable',errors:[{reason}]});
   }finally{if(b)await b.close()}
   return runs;
 }
 (async()=>{
  const mac=options.backend==='safari', win=options.backend==='edge';
- const web=mac ? require('./system_safari.cjs').runSafari({
-   wrapper,assets,widths:options.widths,startRun,inspectPage
- }) : suite('WebKit',webkit);
  const blink=win ? suite('Microsoft Edge',chromium,{channel:'msedge'}) : suite('Chromium',chromium);
- const runs=(await Promise.all([web,blink])).flat();
+ const requested=[blink];
+ if(options.dual===true) requested.push(mac ? require('./system_safari.cjs').runSafari({
+   wrapper,assets,widths:options.widths,startRun,inspectPage
+ }) : suite('WebKit',webkit));
+ const runs=(await Promise.all(requested)).flat();
  const status=['fail','unavailable','partial'].find(v=>runs.some(r=>r.status===v))||'pass';
  stats.mode=options.localPreview?'正文图片与背景内嵌 '+stats.matched+' 处，缺图 '+stats.missingSize+' 处，样式资源缺失 '+stats.styleAssets+' 处。':'本地图片 '+stats.matched+' 张，等比例或估算占位 '+stats.placeholder+' 张。';
- const out={status,scope:options.kind,hash:options.digest,media:stats,runs};
+ const out={status,engines:options.dual?'chromium+webkit':'chromium',scope:options.kind,hash:options.digest,media:stats,runs};
  process.stdout.write(JSON.stringify(out));
-})().catch(e=>{console.error('执行双内核测试时发生异常。');process.exitCode=2});
+})().catch(e=>{console.error('执行浏览器测试时发生异常。');process.exitCode=2});

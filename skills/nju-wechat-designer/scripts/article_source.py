@@ -11,7 +11,7 @@ import plistlib
 import re
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ORIGIN = "https://mp.weixin.qq.com/"
@@ -55,6 +55,96 @@ def resource_url(value):
     return value.split("#", 1)[0]
 
 
+def share_url(value):
+    url = resource_url(value)
+    if allowed(url):
+        path = urlsplit(url).path
+        if re.fullmatch(r"/s/[\w-]{22}/?", path, re.ASCII):
+            return ORIGIN.rstrip("/") + path.rstrip("/")
+    return url
+
+
+def public_key(url):
+    """A share ID or a fully identified public article, never a ticket-bearing URL."""
+    if not allowed(url):
+        return None
+    p = urlsplit(url)
+    if re.fullmatch(r"/s/[\w~-]+/?", p.path, re.ASCII) and not p.query:
+        return p.path.rstrip("/")
+    if p.path not in ("/s", "/mp/appmsg/show", "/mp/appmsg/show/"):
+        return None
+    q = parse_qs(p.query, keep_blank_values=True)
+    fields = ("__biz", "mid", "idx", "sn")
+    # A published checksum belongs to the link but not to the story's identity.
+    # Preserve the supplied query for retrieval. Never infer or manufacture this field.
+    if "chksm" in q:
+        marks = q.pop("chksm")
+        if len(marks) != 1 or not re.fullmatch(r"[0-9a-fA-F]{76}", marks[0]):
+            return None
+    if set(q) != set(fields) or any(len(v) != 1 for v in q.values()):
+        return None
+    vals = tuple(q[k][0] for k in fields)
+    rules = (r"[\w+/=-]+", r"\d+", r"\d+", r"[a-fA-F0-9]{32}")
+    if all(re.fullmatch(rule, value, re.ASCII) for rule, value in zip(rules, vals)):
+        return ":".join(vals)
+    return None
+
+
+def source_signals(text, long_url, content):
+    """Conservative source hints. A byline alone never establishes attribution."""
+    def field(name):
+        matches = set(re.findall(r"""(?m)^[ \t]*var[ \t]+""" + name +
+                                 r"""[ \t]*=[ \t]*["']([A-Za-z0-9+/_=%-]{0,125})["']""", text))
+        return matches.pop() if len(matches) == 1 else ""
+
+    status, flag = field("copyright_stat"), field("reprint_type")
+    origin = unquote(field("source_encode_biz"))
+    key = public_key(long_url)
+    other = bool(key and ":" in key and origin and origin != key.split(":")[0]
+                 and field("source_mid").isdigit())
+    credits = [line[:145] for line in content.splitlines()[-60:]
+               if re.match(r"^(?:(?:本文|本篇)?(?:转载自|转自|转载于)|(?:来源|供稿|出品|图文来源)\s*[丨|｜:：])", line)]
+    if other and status == "2" and flag.isdigit() and int(flag):
+        hint = "reprint"
+    elif other or status == "2" or any(re.search(r"转载|转自|公众号", s) for s in credits):
+        hint = "review"
+    elif status == "1":
+        hint = "original_mark"
+    else:
+        hint = "unspecified"
+    return {"hint": hint, "other_account": other, "credits": credits,
+            "copyright_stat": status if status in ("0", "1", "2") else None,
+            "reprint_type": flag if flag.isdigit() and len(flag) <= 3 else None}
+
+
+def article_links(text, meta):
+    """Read the document's own share metadata. Do not follow links in body copy."""
+    short = None
+    candidate = meta.get("og:url", "")
+    explicit = resource_url(candidate)
+    supplied = explicit if public_key(explicit) and "?" in explicit else None
+    if not candidate or supplied:
+        match = re.search(r"""\bvar\s+msg_link\s*=\s*["'](https://mp\.weixin\.qq\.com/s/[\w-]{22})["']""",
+                          text, re.ASCII)
+        candidate = match[1] if match else ""
+    match = re.fullmatch(r"https://mp\.weixin\.qq\.com/s/([\w-]{22})/?(?:[?#].*)?", candidate, re.ASCII)
+    if match:
+        short = ORIGIN + "s/" + match[1]
+    if supplied:
+        return short, supplied
+    values = []
+    for name, pattern in (("biz", r"[\w/+=-]{1,100}"), ("mid", r"\d+"),
+                          ("idx", r"\d+"), ("sn", r"[0-9a-fA-F]{32}")):
+        declared = set(re.findall(r"""\bvar\s+""" + name + r"""\s*=\s*["'](""" +
+                                  pattern + r""")["']""", text, re.ASCII))
+        if len(declared) != 1:
+            return short, None
+        values.append(declared.pop())
+    biz, mid, idx, sn = values
+    url = f"{ORIGIN}s?__biz={biz.replace('+', '%2B')}&mid={mid}&idx={idx}&sn={sn}"
+    return short, url if public_key(url) else None
+
+
 class LimitedRedirect(HTTPRedirectHandler):
     def __init__(self, image, sheet=False):
         super().__init__()
@@ -62,9 +152,26 @@ class LimitedRedirect(HTTPRedirectHandler):
         self.sheet = sheet
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not allowed(urljoin(req.full_url, newurl), image=self.image, sheet=self.sheet):
+        target = urljoin(req.full_url, newurl)
+        if not self.image and not self.sheet and verification_target(target):
+            fp.close()
+            raise VerificationRequired("微信要求人工验证。可显式使用 --manual-verify，或提供已保存的文章。")
+        if not allowed(target, image=self.image, sheet=self.sheet):
             raise ValueError("重定向超出当前读取范围，已停止。")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class VerificationRequired(ValueError):
+    """Only a recognized public-article checkpoint may offer a manual handoff."""
+
+
+def verification_target(target):
+    try:
+        p = urlsplit(target)
+    except ValueError:
+        return False
+    return (p.scheme == "https" and p.netloc.lower() == "mp.weixin.qq.com"
+            and p.path == "/mp/wappoc_appmsgcaptcha")
 
 
 def fetch(url, *, image=False, sheet=False):

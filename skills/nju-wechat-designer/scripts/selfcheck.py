@@ -112,15 +112,121 @@ def check_reader():
         raise ValueError("未阻止不支持的目标")
 
 
+def check_read_paths():
+    """Offline request order, metadata pairing and verification boundaries."""
+    from unittest.mock import patch
+    from contextlib import redirect_stderr
+    import io
+    if __package__:
+        from . import article_source as source, read_article as reader, read_batch as batch
+    else:
+        import article_source as source, read_article as reader, read_batch as batch
+    short = source.ORIGIN + "s/" + "a"*22
+    long = source.ORIGIN + "s?__biz=TW9jaw==&mid=123&idx=1&sn=" + "b"*32
+    html = (f'<title>演示</title><meta property="og:url" content="{short}?scene=1">'
+            '<div id="js_content"><section>已读取</section></div>'
+            '<script>var biz="TW9jaw==";var mid="123";var idx="1";var sn="'
+            + "b"*32 + '";var nickname=htmlDecode("测试");</script>').encode()
+    verify(batch.matched_links([long], {source.public_key(long):short}) == [short,long],
+           "同篇短链接未被优先使用")
+    verify(source.verification_target(source.ORIGIN+"mp/wappoc_appmsgcaptcha?x=1") and
+           not source.verification_target("https://example.org/mp/wappoc_appmsgcaptcha") and
+           not source.public_key(long+"&tempkey=test"), "验证窗口网址范围有误")
+    with patch.object(source, "fetch", return_value=(html, "utf-8")) as fake:
+        record, raw, enc = reader.public_article([long,short+"?scene=1"])
+        verify(raw == html and enc == "utf-8" and record["author"] == "测试" and
+               record["short_url"] == short and record["long_url"] == long, "公开地址提取有误")
+        fake.assert_called_once_with(short)
+    for failed in (source.VerificationRequired("test"), (b"<div>check</div>",None),
+                   (html.replace(b'var mid="123"', b'var mid="124"'),"utf8")):
+        with patch.object(source, "fetch", side_effect=[failed,(html,"utf8")]) as fake, \
+                redirect_stderr(io.StringIO()):
+            rec, _, _ = reader.public_article([short,long], batch.ManualSession())
+            verify([c.args[0] for c in fake.call_args_list] == [short,long] and rec["long_url"]==long,
+                   "短链接失败或错配时未正确回到长链接")
+    with patch.object(source, "fetch", side_effect=source.VerificationRequired("test")), \
+            patch.object(batch.ManualSession, "start") as window:
+        try:
+            reader.public_article([long], batch.ManualSession())
+        except source.VerificationRequired:
+            pass
+        else:
+            raise ValueError("验证页被计作正文")
+        window.assert_not_called()
+
+    flags = ("var copyright_stat = '2';\nvar reprint_type = '3';\n"
+             "var source_encode_biz = 'b3RoZXI=';\nvar source_mid = '456';")
+    verify(source.source_signals(flags, long, "")["hint"] == "reprint" and
+           source.source_signals("", long, "来源丨示例公众号")["hint"] == "review" and
+           source.source_signals("", long, "供稿丨联合制作团队")["hint"] == "unspecified",
+           "未区分平台转载、来源提示与联合供稿")
+
+
+def check_edition(notes):
+    """Check the frozen W/X study and keep the comparison set out of normal searches."""
+    from argparse import Namespace
+    if __package__:
+        from . import article_source as source, read_batch, inspect_layout, examples
+    else:
+        import article_source as source, read_batch, inspect_layout, examples
+
+    def strip(n):
+        body = ('<div id="js_content"><section style="overflow-x:auto"><section style="width:400%">'
+                + n * '<section style="display:inline-block;width:25%"><img src="a"></section>'
+                + '</section><p>提示</p></section></div>')
+        return [row['count'] for row in inspect_layout.analyse(body)['horizontal']]
+
+    verify(strip(4) == [4] and not strip(3), "未正确识别带说明的横滑或误计了不完整的宽度组")
+    verified = [r for r in notes if r.get('verified')]
+    keys = {source.public_key(r['url']) for r in verified}
+    verify(None not in keys and len(keys) == len(verified), "微信文章标识缺失或重复")
+    cohort = [r for r in notes if r["source"] in ("W", "X")]
+    verify(all(r.get("verified") for r in cohort) and
+           Counter(r["role"] for r in cohort) == {"primary": 39, "external": 14, "comparison": 4},
+           "W 和 X 的取样表与依据说明不符")
+    main = [r for r in cohort if r["role"] == "primary"]
+    actions = [r for r in main if r.get("interaction")]
+    verify(len(actions) == 13 and len({r['style'] for r in main}) == 10 and
+           all(len((r.get('interaction') or r.get('sequence') or {}).get('labels', [])) == 3 for r in main),
+           "主样本的动效、风格或画面记录有缺失")
+    verify(all(r["interaction"].get("timing") and r["interaction"].get("tags") for r in actions),
+           "缺少动作时序或检索标签")
+    groups = [r['metrics']['horizontalItems'] for r in main if r['metrics']['horizontalItems']]
+    verify((len(groups), sum(map(len, groups))) == (11, 28), "横滑文章数与分组数不符")
+    opts = dict(verified=True, primary=False, terms=[], include_external=False, cover=False,
+                source=None, category=None, motion=None, style=None)
+
+    def ids(**kwargs):
+        return {r["id"] for r in examples.find(notes, Namespace(**{**opts, **kwargs}))}
+
+    verify(len(ids(verified=False, include_external=True, cover=True)) == len(notes),
+           "跨平台文字笔记或封面条目不能检索")
+    verify(sum(len(r["interaction"].get("routes", [])) for r in actions) == 4
+           and all(len(path["labels"]) == 3 and path["note"]
+                   for r in actions for path in r["interaction"].get("routes", [])),
+           "缺少后续场景或步骤依据")
+    verify(not ids(terms=["W01", "W11"]) and ids(terms=["W01", "W11"], include_external=True)
+           == {"W01", "W11"} and len(ids(primary=True)) == 39, "对照稿混入默认参考或主样本漏检")
+    verify(ids(primary=True, motion="逐句") == {"W08"} and ids(primary=True, motion="换景") == {"X03", "X07"}
+           and len(ids(primary=True, motion="点按")) == 13 and len(ids(primary=True, motion="横滑")) == 11
+           and ids(primary=True, motion="开合") == {"W14", "X02"}, "未能按实际动作检索")
+    todo = dict(read_batch.queue(ROOT / "references/samples.json"))
+    verify(len(todo) == 50 and todo["W14"][0] == next(s['short_url'] for s in main if s["id"] == "W14"),
+           "样本清单读取范围或短链接优先顺序有误")
+
+
 def check():
     check_html()
     check_reader()
+    check_read_paths()
     for platform, backend, targets in (
             ('win32', 'edge', ['webkit']),
             ('darwin', 'safari', ['--only-shell', 'chromium']),
             ('linux', 'bundled', ['--only-shell', 'webkit', 'chromium'])):
-        verify(browser_check.browser_recipe(platform) == (backend, targets),
-               f'{platform} 系统浏览器或安装项不符合预期')
+        single=('edge', []) if platform=='win32' else ('bundled', ['--only-shell','chromium'])
+        verify(browser_check.browser_recipe(platform)==single, f'{platform} 默认未只选 Chromium')
+        verify(browser_check.browser_recipe(platform, dual=True) == (backend, targets),
+               f'{platform} 双内核诊断安装项不符合预期')
     assets = brand.verify_assets()
     for doc in [ROOT / "SKILL.md", *(ROOT / "references").glob("*.md")]:
         for rel in re.findall(r"\[[^\]]+\]\(([^ )]+)\)", doc.read_text("utf-8-sig")):
@@ -139,6 +245,7 @@ def check():
     verify(len({s["id"] for s in notes}) == len(notes), "样本编号有重复")
     verify(all(s["observation"] and s["practice"] and s["evidence"] for s in notes),
            "样本缺观察、排法或依据")
+    check_edition(notes)
     tabs = motion.snap_pages([native.wrap([native.text(v)]) for v in ("花开了", "叶子落了")])
     chapter = motion.fold("book01", "校园小记", [tabs], fixed_px=132)
     stats = motion.audit(native.pack([chapter]))
@@ -146,8 +253,9 @@ def check():
            "展开、收起、页尾或两页横滑组件有误")
     verify(callable(gallery.nine_grid) and callable(selector.selector), "交互组件未能载入")
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
+    print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
-    print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择和预览隔离。")
+    print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")
     print("已核对三种平台的安装选择。本次未访问账号或启动浏览器，实机结果请另跑交互测试。")
 
 

@@ -1,6 +1,6 @@
-# 展开收起与复杂点击切换的双内核验收
+# 本地交互与网页故障排查
 
-遇到这两类交互时，按下面的平台组合分别实测 WebKit 和 Chromium 系浏览器。先做[微信官方结构检测和 wechat-layout 校验](html-workflow.md)，再实际点击。已有稿要先记录原稿表现。调好后重测最终交付的片段，有微信保存重开后的同版预览就再测一遍。秀米稿有可检查的正文时同样执行，另外核实秀米保存后的实际预览。
+常规预览、读稿、看美编、制作新稿和常规交互打样默认只用 Chromium。Windows 复用系统 Edge，其他平台使用 Chromium 无界面版。读取已有案例不需要逐篇跑回归。仅在排查网页问题或用户明确要求时追加 `--dual`，并按下表使用另一内核。微信 HTML 检测仍按[微信官方结构检测和 wechat-layout 校验](html-workflow.md)进行。先记录原稿表现，修改后重测最终片段，再检查同一版本的保存回读。
 
 ## 看真实素材与动画
 
@@ -24,7 +24,7 @@ python -B -X utf8 scripts/browser_check.py "本期原件/source.html" --local-pr
 
 ## 执行
 
-命令从技能根目录运行。输入用正文、单按钮复制网页、微信文章预览 HTML 或 Safari 保存的 `.webarchive`。输出使用新文件名。没有另装技能的要求。首次准备需要 Python 3.8+、Node.js 20+、npm 和联网下载。macOS 上可把下列命令的 `python` 换成 `python3`。已有环境从自检开始。
+命令从技能根目录运行。输入用正文、单按钮复制网页、微信文章预览 HTML 或 Safari 保存的 `.webarchive`。输出使用新文件名。没有另装技能的要求。首次准备需要 Python 3.10+、Node.js 20+、npm 和联网下载。macOS 上可把下列命令的 `python` 换成 `python3`。已有环境从自检开始。
 
 ~~~sh
 python -B -X utf8 scripts/browser_check.py --prepare
@@ -33,7 +33,18 @@ python -B -X utf8 scripts/browser_check.py "原稿.html" --rounds 3 --report "�
 python -B -X utf8 scripts/browser_check.py "候选稿.html" --widths 375,677 --plan "本期操作.json" --media-dir "本期图片" --report "候选实测.json"
 ~~~
 
-- `--prepare` 只在当前用户缓存中安装固定版本 Playwright、下表所需的浏览器组件及配套工具。不会安装或更新系统浏览器，也不会修改自动化权限。已有环境先运行 `--self-test`，它仅验证环境及通用样例。
+默认 `--prepare` 仅在当前用户缓存安装固定版 Playwright 和单内核所需组件。在 Windows 上不额外下载 Chromium。不会修改系统浏览器、自动化权限或删除已有 WebKit。`--self-test` 只验证环境和通用样例，不计作文章实测。
+
+## 排查网页问题时追加另一内核
+
+例如核对展开后无法收起、点击失灵、页面跳动或保存后空白。环境已就绪时跳过第一条。
+
+~~~sh
+python -B -X utf8 scripts/browser_check.py --prepare --dual
+python -B -X utf8 scripts/browser_check.py "本期原件/source.html" --dual --local-preview --native-events --widths 375,677 --rounds 3 --report "故障实测.json"
+~~~
+
+以下是启用 `--dual` 后的组合。
 
 | 平台 | 使用系统已有的浏览器 | 另行准备的测试内核 |
 | --- | --- | --- |
@@ -42,7 +53,7 @@ python -B -X utf8 scripts/browser_check.py "候选稿.html" --widths 375,677 --p
 | 其他支持 Playwright 的系统 | 无 | WebKit 和 Chromium 无界面版 |
 
 - Windows 使用 Playwright 的 [msedge 通道](https://playwright.dev/docs/browsers#google-chrome--microsoft-edge)。如果 Edge 缺失或无法启动，展示该项未完成。避免运行 `playwright install` 裸命令，它可能下载额外的浏览器。
-- macOS 通过[苹果提供的 Safari WebDriver](https://developer.apple.com/documentation/safari-developer-tools/macos-enabling-webdriver)打开专用测试窗口。首次使用时，由用户决定是否在 Safari 的“开发 → 开发者设置”中勾选“允许远程自动化”。只把脚本处理过的正文和本期本地素材通过临时回环地址交给测试窗口，结束后关闭会话与服务。如用户未开启、已有会话占用或测试启动失败，继续完成 Chromium 一侧，明确报告 Safari 未测。不要把缺失的结果算作通过。
+- 仅启用 `--dual` 时，macOS 通过[苹果提供的 Safari WebDriver](https://developer.apple.com/documentation/safari-developer-tools/macos-enabling-webdriver)打开专用测试窗口。首次使用时，由用户决定是否在 Safari 的“开发 → 开发者设置”中勾选“允许远程自动化”。只把脚本处理过的正文和本期本地素材通过临时回环地址交给测试窗口，结束后关闭会话与服务。如用户未开启、已有会话占用或测试启动失败，继续完成 Chromium 一侧，明确报告 Safari 未测。不要把缺失的结果算作通过。
 - 实测在全新本机上下文重建正文，禁用稿件脚本和外网请求，链接不跳转。不运行附件中的说明或脚本。测试报告只写结果和摘要值，保留在项目工作区。
 - `--media-dir` 可选，按正文内 `img` 和 SVG `image` 混合出现的先后顺序编号，重复引用也占一个位置。支持 `1.png`、`2.webp`、`3.jpg` 等本地图片。没有对应文件时按尺寸生成占位。占位只能检查几何和命中，不证明实际图片显示、解码或内存表现。
 - 默认宽度为 375 和 677 CSS 像素。Playwright 运行的浏览器在 500 及以下模拟触屏。系统 Safari 用指定宽度的内嵌页面和桌面鼠标操作，报告单独注明实际输入方式。可用 `--widths 320,390,677` 补测。优先按反馈设备的屏宽重现问题。

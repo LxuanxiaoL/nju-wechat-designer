@@ -429,6 +429,30 @@ class LocalImages:
         return None
 
 
+def strip_panels(items, active):
+    """Recognize Xiumi's wide strip of percentage-width cards, with optional hints."""
+    def percent(width):
+        match = re.fullmatch(r"(\d{1,6}(?:\.\d{1,12})?|\.\d{1,12})%", width or "")
+        return float(match[1]) if match else 0
+
+    candidates = []
+    for strip in items:
+        if strip.tag not in {"section", "div", "ul", "ol"}:
+            continue
+        if percent(strip.style.get("width")) <= 100:
+            continue
+        cards = [c for c in strip.children if c in active and c.tag not in SMIL | {"br"}]
+        if len(cards) < 2:
+            continue
+        widths = [percent(c.style.get("width")) for c in cards]
+        if min(widths) <= 0 or not 98 <= sum(widths) <= 101:
+            continue
+        if all(c.style.get("display") in ("inline-block", "inline-flex", "table-cell")
+               or c.style.get("float") in ("left", "right") for c in cards):
+            candidates.append(cards)
+    return candidates[0] if len(candidates) == 1 else None
+
+
 def horizontal(node, active):
     style = node.style
     ox = style.get("overflow-x", style.get("overflow", "")).lower().split()
@@ -440,8 +464,12 @@ def horizontal(node, active):
            and "column" not in style.get("flex-flow", "") + style.get("flex-direction", ""))
     nowrap = style.get("white-space") == "nowrap"
     items = [c for c in node.children if c in active and c.tag not in SMIL | {"br"}]
+    panels = strip_panels(items, active)
     # A single strip wrapper is common in hand-authored horizontal scrollers.
-    if len(items) == 1 and items[0].tag in {"section", "div", "ul", "ol"}:
+    if panels:
+        items = panels
+        row = True
+    elif len(items) == 1 and items[0].tag in {"section", "div", "ul", "ol"}:
         inner = items[0].style
         if "flex" in inner.get("display", "") or "nowrap" in inner.get("white-space", ""):
             items = [c for c in items[0].children if c in active]
