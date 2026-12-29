@@ -4,7 +4,7 @@
 
 ## 1. 让 AI 帮你安装
 
-在支持 Skills 的 Codex 中，复制下面整段话发给 AI 即可。**使用私有仓库时，你登录的 GitHub 账号需要有读取权限。** 请在本机完成 GitHub 登录，不要把密码、验证码或访问令牌发到对话里。
+在支持 Skills 的 Codex 中，**复制下面整段话发给 AI 即可**。这是公开仓库，正常下载无需登录 GitHub，也无需提供访问令牌。
 
 ```text
 请使用 $skill-installer 从下面的 GitHub 目录安装 nju-wechat-designer。
@@ -13,7 +13,7 @@ https://github.com/LxuanxiaoL/nju-wechat-designer/tree/main/skills/nju-wechat-de
 安装参数为
 --repo LxuanxiaoL/nju-wechat-designer --path skills/nju-wechat-designer --ref main
 
-若直接下载失败，请使用本机已有的 GitHub 权限和 --method git 安装。
+若直接下载失败，请使用 --method git 从公开仓库安装。
 如果已经安装过，请先检查版本与本地修改，保留我的自定义内容。
 安装完成后，进入安装目录运行 python -B -X utf8 scripts/selfcheck.py，
 macOS 可用 python3。请告诉我安装位置、自检结果和还缺哪些依赖。
@@ -89,7 +89,7 @@ python -B -X utf8 scripts/browser_check.py --self-test
 python -B -X utf8 scripts/browser_check.py "../本期原件/source.html" --local-preview --widths 390,700 --rounds 3
 ```
 
-- **找不到仓库或出现 404**　确认 GitHub 账号有仓库访问权限，且本机 Git 使用相同账号。
+- **下载失败或提示找不到技能**　确认分支为 `main`，路径为 `skills/nju-wechat-designer`。如果无法直接下载，可改用 `--method git` 或手动下载 ZIP。
 - **提示目录已存在**　安装器会保护已有文件。请让 AI 比较本地版本和远端 `main`，确认差异后再更新。
 - **看到了验证页或临时链接失效**　改用已保存的文章 HTML、配套资源目录或 Safari 的 `.webarchive` 文件。
 - **本地能点击，微信里表现不同**　用 `--native-events` 复测原始触摸事件，再对照同一版微信存稿。查看 `preview.json` 以确认哪些事件经过本地适配。
