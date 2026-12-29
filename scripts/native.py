@@ -1,0 +1,285 @@
+"""Build editable Xiumi v5 clipboard components, offline. Stdlib, Python 3.10+."""
+from __future__ import annotations
+import argparse, html, json, re, secrets, string
+from math import isfinite as _finite
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qsl
+from html.parser import HTMLParser
+
+MIME="application/xiumi-comps; category=paper.comp"
+BOX={"marginTop":"0","marginBottom":"0","marginLeft":"0","marginRight":"0"}
+GROUP={"display":"flex","flexDirection":"row","flexWrap":"nowrap","justifyContent":"flex-start","textAlign":"left"}
+COL={"width":"100%","maxWidth":"100%","minWidth":"0%","flex":"0 0 auto","height":"auto","verticalAlign":"top","alignSelf":"flex-start"}
+
+def valid_url(raw, *, image=False):
+    if not isinstance(raw,str) or re.search(r"""[<>"'\\\x00-\x20]""",raw):
+        raise ValueError("链接缺失或含有非法字符")
+    u=urlsplit(raw)
+    if u.scheme!="https" or not u.hostname or u.username or u.password or u.port not in (443,None):
+        raise ValueError("请提供公开 https 正文链接或已上传的图片地址")
+    if image and not (u.hostname=="img.xiumi.us" or u.hostname.endswith(".xiumi.us")):
+        raise ValueError("图片请先上传到秀米图库，填写界面显示的秀米图片地址")
+    for k,v in parse_qsl(u.query,keep_blank_values=True):
+        if re.search(r"token|ticket|session|auth|secret|password|signature|key$|^code$|^pass|^uin|^cookie",k,re.I):
+            raise ValueError("请移除登录态或带签名参数的链接")
+    return raw
+
+def comp(tpl,menu,style=None,**constraint):
+    uid='comp-'+''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(16))
+    return {"constraint":{"opMenu":{menu:True},"pose":{"resize":"h"},**constraint},
+            "pose":{"position":"static","width":None,"height":None},
+            "style":{**BOX,**(style or {})},"tplId":"paper-cp:"+tpl,"_$uuid":uid}
+
+def text(lines,style=None,box=None,link=None):
+    if isinstance(lines,str): lines=lines.split("\n")
+    if not isinstance(lines,list) or not lines or not all(isinstance(x,str) for x in lines):
+        raise ValueError("text.lines 须为字符串或非空的字符串列表")
+    def para(s):
+        t=html.escape(s,quote=False) or '<br>'
+        if link: t='<a href="'+html.escape(valid_url(link),quote=True)+'" style="color:inherit;text-decoration:none;">'+t+'</a>'
+        return '<p>'+t+'</p>'
+    return {"_comp":comp("header/1-txt-normal","text-merged",box),
+            "txt1":{"type":"text","text":''.join(map(para,lines)),
+                    "style":{"textAlign":"justify","lineHeight":1.9,"fontSize":"15px","letterSpacing":"1px",
+                             "color":"#484943",**(style or {})},"constraint":{}}}
+
+def picture(src,style=None,box=None,link=None):
+    p={"_comp":comp("image/img-autowidth","crop-image-merged",{"textAlign":"center","lineHeight":"0",**(box or {})}),
+       "img1":{"type":"image","src":valid_url(src,image=True),"style":{"width":"100%",**(style or {})},"constraint":{}}}
+    if link: p["_comp"]["link"]=[{"href":valid_url(link)}]
+    return p
+
+def _items(items,field):
+    if not isinstance(items,list) or not items:
+        raise ValueError(f"{field} 须为非空列表")
+    return items
+
+def _components(items,field):
+    for i,item in enumerate(_items(items,field)):
+        if not isinstance(item,dict) or not isinstance(item.get("_comp"),dict) or not item["_comp"].get("tplId"):
+            raise ValueError(f"{field}[{i}] 须为已生成的原生组件")
+
+def _widths(styles):
+    if not any("width" in s for s in styles): return
+    total=0.0
+    for i,s in enumerate(styles):
+        width=s.get("width")
+        if not isinstance(width,str) or not re.fullmatch(r"(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)%",width.strip()):
+            raise ValueError(f"columnStyles[{i}].width 须为百分比，指定列宽时请填写每一列")
+        value=float(width.strip()[:-1])
+        if not 0<value<=100: raise ValueError(f"columnStyles[{i}].width 须大于 0% 且不超过 100%")
+        total+=value
+    # pct() rounds thirds to six decimal places.
+    if abs(total-100)>0.00001: raise ValueError(f"columnStyles 列宽须合计 100%，当前为 {total:.8g}%")
+
+def row(columns,styles=None,box=None):
+    _items(columns,"row.columns")
+    n=len(columns)
+    if n>3: raise ValueError("row.columns 每行需要 1 至 3 个非空列")
+    for i,col in enumerate(columns): _components(col,f"row.columns[{i}]")
+    if styles is None: styles=[{} for _ in columns]
+    if not isinstance(styles,list) or len(styles)!=n or not all(isinstance(s,dict) for s in styles):
+        raise ValueError("columnStyles 须为与 columns 等长的样式对象列表")
+    _widths(styles)
+    return _make_row(columns,styles,box)
+
+def _make_row(columns,styles,box):
+    n=len(columns)
+    p={"_comp":comp(f"layout/row1-r1c{n}","group-cell-merged",{**GROUP,**(box or {})})}
+    for k,(items,style) in enumerate(zip(columns,styles),1):
+        p["col"+str(k)]={"type":"group","constraint":{"childLayout":"static"},
+                         "style":{**COL,"width":pct(100/n),**style},"items":items}
+    return p
+
+def wrap(items,style=None,box=None):
+    _components(items,"group.items")
+    if style is not None and not isinstance(style,dict): raise ValueError("group.style 须为样式对象")
+    return _make_row([items],[style or {}],box)
+
+def slides(pages,box=None,style=None):
+    _components(pages,"slides.pages")
+    if len(pages)<2: raise ValueError("slides.pages 横滑区至少需要两页")
+    if any(n["_comp"]["tplId"].endswith("/horizontal") or n.get('col1',{}).get('style',{}).get('scrollSnapType')
+           for n in walk(pages)):
+        raise ValueError("slides.pages 横滑内不能再嵌套横滑")
+    p={"_comp":comp("layout/horizontal","group-cell-merged",box,outCompEditType="horizontalLayoutTplSet"),
+       "col1":{"type":"group","constraint":{"childLayout":"static","childAlign":"top","orientation":"horizontal"},
+               "items":pages,"style":style or {}}}
+    return p
+
+def pct(v):
+    return f"{v:.6f}".rstrip('0').rstrip('.')+'%'
+
+def crop(src,size,rect,link=None):
+    iw,ih=size
+    x,y,w,h=rect
+    if min(iw,ih,w,h)<=0 or min(x,y)<0 or x+w>iw+0.0001 or y+h>ih+0.0001:
+        raise ValueError(f"裁切超出原图 {size} {rect}")
+    bounds={"marginLeft":pct(-100*x/w),"marginRight":pct(-100*(iw-x-w)/w),
+            "marginTop":pct(-100*y/w),"marginBottom":pct(-100*(ih-y-h)/w)}
+    # The anchor wrapping a linked image can cap it at the frame width.
+    # Enlarge the inner column first and clip only the outside frame.
+    width=pct(100*iw/w)
+    frame=wrap([picture(src,link=link)],{**bounds,"lineHeight":0,"padding":"0",
+        "width":width,"maxWidth":width,"minWidth":width,"backgroundColor":"transparent"})
+    return wrap([frame],{"overflow":"hidden","lineHeight":"0"})
+
+def pack(items):
+    _components(items,"blocks")
+    return {"version":5,"deskVersion":5,"type":"paper","category":"comp","pageRuntimeKey":-1,
+            "_comp":{"style":None},"slices":items}
+
+def walk(items):
+    for node in items:
+        yield node
+        for k,cell in node.items():
+            if k.startswith("col"):
+                yield from walk(cell["items"])
+
+class Clean(HTMLParser):
+    def __init__(self): super().__init__(); self.lines=[]; self.links=[]
+    def handle_data(self,data): self.lines.append(data)
+    def handle_starttag(self,tag,attrs):
+        if tag=="a": self.links.append(valid_url(dict(attrs).get("href")))
+
+def inventory(data):
+    texts=[]; images=[]; links=[]; slidesizes=[]; ids=set()
+    for n in walk(data['slices']):
+        uid=n['_comp']['_$uuid']
+        if uid in ids: raise ValueError("发现重复组件，复用内容请重新创建该组件")
+        ids.add(uid)
+        if 'txt1' in n:
+            z=Clean();z.feed(n['txt1']['text']);z.close()
+            texts+=z.lines; links+=z.links
+        if 'img1' in n:
+            images.append(valid_url(n['img1']['src'],image=True))
+            for item in n['_comp'].get('link',[]): links.append(valid_url(item['href']))
+        if n['_comp']['tplId'].endswith("/horizontal") or n.get('col1',{}).get('style',{}).get('scrollSnapType'):
+            slidesizes.append(len(n['col1']['items']))
+    return {"parts":len(data['slices']),"components":len(ids),"text":texts,"images":images,"links":links,"pages":slidesizes}
+
+def proof(data,title='图文'):
+    meta=inventory(data)
+    encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
+    info='　'.join((f"{meta['parts']} 个顶层版块",f"{len(meta['images'])} 个图片组件",f"{sum('editableSVG' in n for n in walk(data['slices']))} 个 SVG 组件",f"{len(meta['pages'])} 组横滑",f"{len(set(meta['links']))} 个链接"))
+    return f'''<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=referrer content=no-referrer><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+<title>{html.escape(title)} · 秀米原生组件</title><style>*{{box-sizing:border-box}}body{{font:16px/1.9 system-ui,sans-serif;background:#fcf7ee;color:#3a4943;margin:10vh auto;max-width:760px;padding:22px}}
+small{{letter-spacing:3px;color:#ab5341}}h1{{font-family:serif;font-weight:600}}details{{background:#fffefa;border:1px solid #dbd4bd;padding:20px;margin:20px 0}}summary{{cursor:pointer;font-weight:600}}
+pre{{max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 monospace}}code{{overflow-wrap:anywhere}}</style><small>南大研会　/　秀米校对页</small><h1>{html.escape(title)}</h1>
+<p>{info}</p><details><summary>查看原生组件数据</summary><pre>{encoded}</pre></details>
+<p>这是为图文编辑器准备的本地校对页。请核对上方的版块和素材数量。组件需要通过秀米专用剪贴板格式传入，直接复制普通文本会显示代码。</p><code>{MIME}</code></html>'''
+
+def write_proof(p,data,title):
+    p=Path(p)
+    with p.open("x",encoding="utf-8") as f: f.write(proof(data,title))
+    return p
+
+
+
+# Public JSON input contains text and layout decisions, never arbitrary markup.
+STYLE_KEYS=set("""
+fontFamily fontSize fontWeight fontStyle lineHeight letterSpacing textAlign textIndent color
+textDecoration backgroundColor marginTop marginBottom marginRight marginLeft margin padding
+paddingTop paddingBottom paddingRight paddingLeft border borderRadius borderStyle borderWidth
+borderColor borderTop borderBottom borderLeft borderRight borderTopColor borderRightColor
+borderBottomColor borderLeftColor borderTopStyle borderRightStyle borderBottomStyle borderLeftStyle
+borderTopWidth borderRightWidth borderBottomWidth borderLeftWidth borderTopLeftRadius borderTopRightRadius
+borderBottomLeftRadius borderBottomRightRadius width minWidth maxWidth height minHeight maxHeight
+justifyContent alignItems alignSelf flex verticalAlign overflow boxSizing wordBreak
+""".split())
+def styles(d):
+    if not isinstance(d,dict) or not d.keys()<=STYLE_KEYS: raise ValueError("样式字段无效，请参阅 STYLE_KEYS")
+    for k,v in d.items():
+        if type(v) not in (str,int,float) or (isinstance(v,float) and not _finite(v)) or len(str(v))>190 or re.search(r"[;{}<>\\:\n\r]|url\s*\(|expression\s*\(|@|/\*|var\s*\(",str(v),re.I):
+            raise ValueError("请使用单项字面样式值 "+k)
+    return d
+
+_FIELDS={"text":{"lines"},"picture":{"src"},"crop":{"size","rect","src"},
+         "group":{"items"},"row":{"columns"},"slides":{"pages"}}
+_MAX_LEVEL=32
+
+def _checked(path,fn,*args):
+    try: return fn(*args)
+    except ValueError as err: raise ValueError(f"{path} {err}") from err
+
+def _blocks(items,path,level,in_slide):
+    return [_convert(b,f"{path}[{i}]",level,in_slide) for i,b in enumerate(_items(items,path))]
+
+def _convert(b,path,level,in_slide):
+    if level>_MAX_LEVEL: raise ValueError(f"{path} 版块嵌套不能超过 {_MAX_LEVEL} 层")
+    if isinstance(b,str): b={"type":"text","lines":b}
+    if not isinstance(b,dict): raise ValueError(f"{path} 须为纯文字或包含 type 的对象")
+    t=b.get("type")
+    if not isinstance(t,str) or t not in _FIELDS:
+        raise ValueError(f"{path}.type 请选择 text、picture、crop、group、row 或 slides")
+    allowed={"type"} if t=="crop" else {"type","box","style"}
+    if t=="row": allowed={"type","box","columnStyles"}
+    if t in ("text","picture","crop"): allowed.add("link")
+    missing=_FIELDS[t]-set(b)
+    extra=set(b)-allowed-_FIELDS[t]
+    if missing: raise ValueError(f"{path} 的 {t} 缺少字段 {', '.join(sorted(missing))}")
+    if extra: raise ValueError(f"{path} 的 {t} 不支持字段 {', '.join(sorted(map(str,extra)))}")
+    s=_checked(path+".style",styles,b.get("style",{}))
+    a=_checked(path+".box",styles,b.get("box",{}))
+    link=b.get("link")
+    if "link" in b: _checked(path+".link",valid_url,link)
+    if t=="text":
+        lines=b["lines"]
+        # The Python builder may use a blank cell for spacing. A JSON text block needs copy.
+        parts=[lines] if isinstance(lines,str) else lines
+        if not isinstance(parts,list) or not all(isinstance(x,str) for x in parts) or not any(x.strip() for x in parts):
+            raise ValueError(f"{path}.lines 须为文字或字符串列表，至少包含一行非空文字")
+        return text(lines,s,a,link)
+    if t=="picture": return _checked(path+".src",picture,b["src"],s,a,link)
+    if t=="crop":
+        for name,count in (("size",2),("rect",4)):
+            values=b[name]
+            if not isinstance(values,list) or len(values)!=count or not all(
+                type(x) in (int,float) and len(str(x))<=190 and _finite(x) for x in values
+            ):
+                raise ValueError(f"{path}.{name} 须为含 {count} 个有限数值的列表")
+        return _checked(path,crop,b["src"],b["size"],b["rect"],link)
+    if t=="group": return wrap(_blocks(b["items"],path+".items",level+1,in_slide),s,a)
+    if t=="row":
+        cols=_items(b["columns"],path+".columns")
+        if len(cols)>3: raise ValueError(f"{path}.columns 每行需要 1 至 3 个非空列")
+        cs=None
+        if "columnStyles" in b:
+            values=_items(b["columnStyles"],path+".columnStyles")
+            if len(values)!=len(cols): raise ValueError(f"{path}.columnStyles 须与 columns 等长")
+            cs=[_checked(f"{path}.columnStyles[{i}]",styles,x) for i,x in enumerate(values)]
+        columns=[_blocks(c,f"{path}.columns[{i}]",level+1,in_slide) for i,c in enumerate(cols)]
+        return _checked(path,row,columns,cs,a)
+    if in_slide: raise ValueError(f"{path} 横滑内不能再嵌套横滑")
+    pages=_items(b["pages"],path+".pages")
+    if len(pages)<2: raise ValueError(f"{path}.pages 横滑区至少需要两页")
+    return slides([wrap(_blocks(p,f"{path}.pages[{i}]",level+1,True)) for i,p in enumerate(pages)],a,s)
+
+def convert(b):
+    return _convert(b,"block",1,False)
+
+def build(plan):
+    if not isinstance(plan,dict) or set(plan)-{"title","blocks"}:
+        raise ValueError("输入文件只含 title 和 blocks，标题、摘要、封面需在编辑器单独设置")
+    if "title" in plan and not isinstance(plan["title"],str): raise ValueError("title 须为字符串")
+    return pack(_blocks(plan.get("blocks"),"blocks",1,False))
+
+def main():
+    parser=argparse.ArgumentParser(description="制作秀米可编辑组件本地校对页，无网络访问。")
+    parser.add_argument("plan",type=Path,help="UTF-8 JSON，见 references/native.md")
+    parser.add_argument("-o","--output",required=True,type=Path,help="尚不存在的本地 .html 校对页")
+    args=parser.parse_args()
+    try:
+        if args.output.suffix.lower()!='.html': raise ValueError("请输出 .html 校对页")
+        plan=json.loads(args.plan.read_text(encoding="utf-8-sig"))
+        data=build(plan); meta=inventory(data)
+        write_proof(args.output,data,plan.get('title') or '图文校样')
+        print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
+    except RecursionError:
+        parser.error(f"输入嵌套过深，版块最多允许 {_MAX_LEVEL} 层")
+    except (OSError,KeyError,TypeError,ValueError) as err:
+        parser.error(str(err))
+
+if __name__=="__main__":
+    main()

@@ -1,0 +1,3 @@
+# Keep the distributed files byte-identical on Windows and macOS.
+* -text
+*.gif binary

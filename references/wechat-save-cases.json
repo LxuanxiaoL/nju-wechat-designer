@@ -1,0 +1,52 @@
+{
+  "pairs": [
+    {
+      "key": "mobile",
+      "title": "定页点按版",
+      "tested": 2,
+      "lost": 2,
+      "label": "组合平移样式",
+      "detail": "两条 translate(calc(…)) 样式均消失，其中一条未用 clamp。25 条路径动画和一条平移动画保留。"
+    },
+    {
+      "key": "page5",
+      "title": "分层切换版",
+      "tested": 26,
+      "lost": 1,
+      "label": "平移与缩放样式",
+      "detail": "容器上的 translateY(calc(…)) 消失，25 条组合缩放样式和 50 条宽高动画保留。"
+    },
+    {
+      "key": "fxh",
+      "title": "镜像点按版",
+      "tested": 26,
+      "lost": 0,
+      "label": "SVG 变换属性",
+      "detail": "一组镜像和 25 条路径平移的属性值逐一相同。另有一条 CSS 镜像样式也保留，未计入属性数。"
+    },
+    {
+      "key": "rg",
+      "title": "触控锁定版",
+      "tested": 1,
+      "lost": 1,
+      "label": "触控开关动画",
+      "detail": "唯一一条控制 pointer-events 的动画消失。静态触控样式和 25 条路径动画保留。"
+    },
+    {
+      "key": "bclean",
+      "title": "分块展开版",
+      "tested": 268,
+      "lost": 0,
+      "label": "点击调整宽度动画",
+      "detail": "268 条宽度动画的属性逐一相同。289 个 SVG 和 288 条路径均保留。"
+    },
+    {
+      "key": "tap",
+      "title": "早期点按版",
+      "tested": 238,
+      "lost": 78,
+      "label": "负下边距简写",
+      "detail": "负下边距为整数百分比的 78 条 margin 简写消失，小数百分比的 160 条均保留。"
+    }
+  ]
+}

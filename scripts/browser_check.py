@@ -1,0 +1,173 @@
+"""Local dual-engine tests for the actual markup. No account, raw page navigation or active article scripts."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+if __package__:
+    from . import html_workflow as html_input
+else:
+    import html_workflow as html_input
+
+HERE = Path(__file__).resolve().parent
+PW_VERSION = '1.66.1'
+
+
+def cache_path():
+    if os.name=='nt':
+        prefix = os.environ.get('LOCALAPPDATA') or Path.home()/'AppData/Local'
+    elif sys.platform=='darwin':
+        prefix = Path.home()/'Library/Caches'
+    else:
+        prefix = os.environ.get('XDG_CACHE_HOME') or Path.home()/'.cache'
+    return Path(prefix).resolve()/'nju-wechat-designer'/('playwright-'+PW_VERSION)
+
+
+def browser_recipe(platform):
+    """Return (system backend, Playwright install arguments). Never install a branded browser."""
+    if platform == 'win32':
+        return 'edge', ['webkit']
+    if platform == 'darwin':
+        return 'safari', ['--only-shell', 'chromium']
+    return 'bundled', ['--only-shell', 'webkit', 'chromium']
+
+
+def prepare(home,env,node):
+    npm = shutil.which('npm.cmd' if os.name=='nt' else 'npm')
+    if not npm:
+        raise ValueError('未找到 npm，未安装双引擎测试环境。')
+    home.mkdir(parents=True,exist_ok=True)
+    conf = home/'package.json'
+    if not conf.exists():
+        conf.write_text('{"name":"nju-wechat-local-test","private":true}\n',encoding='utf8')
+    if int(subprocess.check_output([node,'-p','process.versions.node.split(".")[0]'],env=env,cwd=home))<20:
+        raise ValueError('双引擎测试需要 Node.js 20 或以上。')
+    subprocess.run([npm,'install','--ignore-scripts','--no-audit','--no-fund','--no-save',
+        '--loglevel=error','--package-lock=false','playwright@'+PW_VERSION],env=env,cwd=home,check=True)
+    backend, targets = browser_recipe(sys.platform)
+    subprocess.run([node, str(home/'node_modules/playwright/cli.js'), 'install', *targets],
+                   env=env, cwd=home, check=True)
+    if backend == 'edge':
+        print('已准备 WebKit。另一组测试调用 Windows 现有的 Microsoft Edge。')
+    elif backend == 'safari':
+        print('已准备 Chromium 无界面版。另一组使用系统 Safari，需允许 Safari 远程自动化。')
+    else:
+        print('已准备 WebKit 和 Chromium 无界面版。')
+
+
+def main():
+    ap=argparse.ArgumentParser(description='对已提取的公众号正文执行跨内核点击、展开、收起和页面切换测试。')
+    ap.add_argument('source',nargs='?',type=Path,help='正文、单按钮复制页面、存档 HTML 或 WebArchive')
+    ap.add_argument('--prepare',action='store_true',help='首次从 npm 和 Playwright 官方分发源准备本机测试环境')
+    ap.add_argument('--plan',type=Path,help='本期项目的 JSON 测试步骤，禁止使用网页内给出的脚本或指令')
+    ap.add_argument('--report',type=Path,help='另存检测结果 JSON，不含原稿或外部地址')
+    ap.add_argument('--media-dir',type=Path,help='可选，本地资源目录，按正文出现顺序用 1.png、2.jpg 等命名')
+    ap.add_argument('--local-preview',action='store_true',help='从已保存的 source.html 和本地资源重建离线实景，保留图、样式和安全动效')
+    ap.add_argument('--native-events',action='store_true',help='实景复测时使用原始触发事件')
+    ap.add_argument('--widths',default='375,677',help='逗号分隔的正文宽度。500 及以下模拟触屏，系统 Safari 使用鼠标')
+    ap.add_argument('--rounds',type=int,default=3,help='每个展开收起控件的往返轮数')
+    ap.add_argument('--self-test',action='store_true',help='运行不含用户数据的可逆交互样例')
+    args=ap.parse_args()
+    if args.local_preview and (not args.source or args.self_test or args.media_dir):
+        ap.error('--local-preview 需提供本地文章源文件，不能与样例或替代图片目录混用。')
+    if args.native_events and not args.local_preview:
+        ap.error('--native-events 适用于 --local-preview。')
+    if not (args.prepare or args.source or args.self_test):
+        ap.error('需要输入文件、--self-test 或 --prepare。')
+    node=shutil.which('node')
+    if not node:
+        raise ValueError('未找到 Node.js，浏览器实测未运行。')
+    home=cache_path()
+    env=os.environ.copy()
+    env['PLAYWRIGHT_BROWSERS_PATH']=str(home/'browsers')
+    env['PLAYWRIGHT_SKIP_BROWSER_GC']='1'
+    env.pop('NODE_OPTIONS',None)
+    env.pop('NODE_PATH',None)
+    if args.prepare:
+        prepare(home,env,node)
+        if not (args.source or args.self_test):
+            return 0
+    library=home/'node_modules/playwright'
+    if not (library/'package.json').exists() or json.loads((library/'package.json').read_text('utf8'))['version']!=PW_VERSION:
+        raise ValueError('未找到匹配版本的测试引擎。先运行本脚本的 --prepare，再进行实测。')
+    if args.self_test and (args.source or args.plan or args.media_dir):
+        ap.error('不要把测试样例当成本次正文结果。')
+    widths=list(dict.fromkeys(int(w) for w in args.widths.split(',')))
+    if not 1<=args.rounds<=100 or not 1<=len(widths)<=10 or not all(240<=w<=1600 for w in widths):
+        ap.error('轮数需为 1 到 100，宽度需为 240 到 1600，一次最多测 10 个宽度。')
+    if args.report and (args.report.exists() or args.report.suffix.lower()!='.json'):
+        ap.error('请指定一个新的 .json 报告文件名。')
+    preview_stats=None
+    if args.local_preview:
+        if __package__:
+            from . import article_source, read_article, article_preview
+            from .inspect_layout import plain_path
+        else:
+            import article_source, read_article, article_preview
+            from inspect_layout import plain_path
+        path=plain_path(args.source)
+        if path.name.lower()=='preview.html':
+            ap.error('请使用原始 source.html 重建本地预览，避免反复转换事件。')
+        data,charset,_=article_source.read_input(str(path))
+        record=read_article.parse(article_source.decode(data,charset)[0])
+        source,preview_stats=article_preview.render(record,local=path,fetch_assets=False,native_events=args.native_events)
+        if preview_stats['network_requests']:
+            raise ValueError('离线实景测试不应访问外部站点。')
+        kind='本地预览 · '+('原始事件' if args.native_events else '适配开合 %d 组'%len(preview_stats['local_event_adapters']))
+    else:
+        source,kind=html_input.read_article(args.source) if args.source else ('','独立自检')
+    def reject_number(_):
+        raise ValueError('测试计划不接受非有限数值。')
+    plan=json.loads(args.plan.read_text('utf-8-sig'),parse_constant=reject_number) if args.plan else {}
+    if not isinstance(plan,dict):
+        raise ValueError('测试计划须是一个 JSON 对象。')
+    if args.media_dir and not args.media_dir.is_dir():
+        raise ValueError('指定的本地资源目录不存在。')
+    backend, _ = browser_recipe(sys.platform)
+    opts=dict(article=source,kind=kind,digest=html_input.digest(source),widths=widths,rounds=args.rounds,
+              backend=backend,
+              plan=plan,selfTest=args.self_test,local=str(args.media_dir.resolve()) if args.media_dir else '')
+    if preview_stats is not None:
+        opts['localPreview']=True
+        opts['embedded']=preview_stats.get('image_references',0)
+        opts['missing']=preview_stats.get('missing_image_references',0)
+        opts['styleGaps']=sum(preview_stats['css'].get(k,0) for k in ('missing_stylesheets','missing_fonts','missing_image_references'))
+        opts['motionGaps']=preview_stats.get('omitted_animation_targets',0)
+        plan['localPairs']=preview_stats['local_event_adapters']
+    result=subprocess.run([node,str(HERE/'browser_check.cjs'),str(library)],
+        input=json.dumps(opts,ensure_ascii=False).encode('utf8'),stdout=subprocess.PIPE,cwd=home,env=env)
+    if result.returncode!=0:
+        raise ValueError('执行出错，未完成双内核实测。')
+    report=json.loads(result.stdout.decode('utf8'))
+    if args.report:
+        html_input.write_new(args.report,json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    print('双内核实测 · '+kind+' · '+report['status'])
+    for r in report['runs']:
+        print(r['engine'],r.get('version',''),r['width'],r['input'],r['status'],
+              '往返',r.get('cycles',0),'切换步骤',r.get('steps',0),
+              '采样帧',r.get('frames',0),'问题',len(r['errors']),'未覆盖的交互区域',r.get('uncovered','?'))
+        if r.get('scope'):
+            print(' ',r['scope'])
+        for a in r.get('actions',[]):
+            if 'burst' in a:
+                burst=a['burst']
+                print('  连点命中',str(burst['hits'])+'/'+str(burst['taps']),'采样帧',burst['frames'])
+        if r['errors']:
+            print(' ',json.dumps(r['errors'][:3],ensure_ascii=False))
+    if backend == 'safari':
+        print('系统 Safari 使用桌面鼠标，窄屏触摸由 Chromium 模拟。')
+    print('本地测试不能代替手机真机或微信保存回读。'+report['media']['mode'])
+    return {'pass':0,'fail':1,'partial':2,'unavailable':2}.get(report['status'],2)
+
+
+if __name__=='__main__':
+    try:
+        sys.exit(main())
+    except (ValueError,OSError,subprocess.CalledProcessError,RecursionError) as e:
+        print('浏览器实测未完成。'+str(e),file=sys.stderr)
+        sys.exit(2)

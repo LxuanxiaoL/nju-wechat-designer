@@ -1,0 +1,149 @@
+"""南大研会原版刊头、当期署名和关注尾图。仅在本地校验并组装秀米组件。"""
+from __future__ import annotations
+
+import hashlib
+import re
+import stat
+import struct
+import unicodedata
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+if __package__:
+    from . import native
+else:
+    import native
+
+
+_ASSET_DIR = Path(__file__).resolve().parent.parent / "assets"
+_ASSETS = {
+    "opening": ("nju-opening.gif", b"GIF89a", 896, 320,
+                "aebc815d71668155ba3ef690d36e615a566225f85e10d90647712eb63e9fad3f"),
+    "follow": ("nju-follow.gif", b"GIF87a", 900, 666,
+               "ec5144c9c4a5976ed76708d27cb3bf2265af8c7697372bd747307df386614b20"),
+}
+_REQUIRED = ("美编", "责编", "审核")
+_PENDING = "待确认"
+_DUMMY = re.compile(
+    r"(?:张三|李四|王五|赵六|某某|某某某|某同学|[\u4e00-\u9fff]?(?:某某|[x×]{2,})|"
+    r"姓名\d*|名字|某人|占位(?:符)?|示例(?:姓名)?|待定|待填(?:写)?|待补(?:充)?|"
+    r"未知|未提供|未填写|暂无|无|tbd|todo|n/?a|placeholder|name|test|example)", re.I)
+
+
+def verify_assets():
+    """核对技能随附的原始 GIF。任一文件不匹配时停止，不访问上传地址。"""
+    result = {}
+    for role, (name, signature, width, height, expected) in _ASSETS.items():
+        path = _ASSET_DIR / name
+        try:
+            for p, check in ((_ASSET_DIR, stat.S_ISDIR), (path, stat.S_ISREG)):
+                info = p.lstat()
+                if not check(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                    raise ValueError(f"{name} 只能从技能随附的普通本地文件读取")
+            with path.open("rb") as stream:
+                header = stream.read(10)
+                if len(header) != 10 or header[:6] != signature:
+                    raise ValueError(f"{name} GIF 签名不匹配")
+                if struct.unpack("<HH", header[6:]) != (width, height):
+                    raise ValueError(f"{name} GIF 画布尺寸不匹配")
+                digest = hashlib.sha256(header)
+                for block in iter(lambda: stream.read(65536), b""):
+                    digest.update(block)
+        except OSError:
+            raise ValueError(f"无法读取随附的 {name}，请检查本地素材") from None
+        if digest.hexdigest() != expected:
+            raise ValueError(f"{name} SHA-256 与随附原件不符，请检查是否被替换或转码")
+        result[role] = {"name": name, "width": width, "height": height, "sha256": expected}
+    return result
+
+
+def _one_line(value, label):
+    if (not isinstance(value, str) or not value.strip()
+            or any(unicodedata.category(c) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in value)
+            or re.search(r"[丨|｜<>]|://", value)):
+        raise ValueError(f"{label} 须为单行纯文字，不能包含网址、标签或署名分隔符")
+    return value.strip()
+
+
+def _credit_lines(credits, allow_pending):
+    if not isinstance(credits, dict) or type(allow_pending) is not bool:
+        raise ValueError("credits 须为有序字典，allow_pending 须为布尔值")
+    missing = [role for role in _REQUIRED if role not in credits]
+    if missing:
+        raise ValueError("须逐项提供本期岗位：" + "、".join(missing))
+    lines = []
+    for role, value in credits.items():
+        if (_one_line(role, "岗位") != role or not any(c.isalpha() for c in role)
+                or _DUMMY.fullmatch(role) or role == _PENDING):
+            raise ValueError("请填写本期实际岗位，不要使用占位文字或首尾空格")
+        if value is None or (isinstance(value, str) and value.strip() in ("", _PENDING)):
+            if not allow_pending:
+                raise ValueError(f"{role} 缺少已确认署名。只有获准的试排稿可使用待确认")
+            lines.append(role + "丨" + _PENDING)
+            continue
+        names = value if isinstance(value, list) else [value]
+        if not names:
+            raise ValueError(f"{role} 署名列表不能为空")
+        checked = []
+        for raw in names:
+            name = _one_line(raw, role)
+            norm = unicodedata.normalize("NFKC", name)
+            tokens = [norm, *re.split(r"[、,;/\s]+", norm)]
+            if (not any(c.isalpha() for c in norm) or _PENDING in norm or norm == role
+                    or any(_DUMMY.fullmatch(t) for t in tokens)
+                    or re.search(r"占位|示例|请填|待补|待填|姓名$", norm)):
+                raise ValueError(f"{role} 含占位内容，请使用当期确认的个人或单位署名")
+            checked.append(name)
+        lines.append(role + "丨" + "、".join(checked))
+    return lines
+
+
+def _image_key(url, *, body=False):
+    parsed = urlsplit(url if body else native.valid_url(url, image=True))
+    path = unquote(parsed.path)
+    if not body and (parsed.fragment or "@" in parsed.netloc or not path.strip("/") or ".." in path.split("/")):
+        raise ValueError("请使用当前秀米图库中不带预览片段的完整图片地址")
+    return parsed.hostname, path
+
+
+def _masthead_or_tail(url):
+    return native.picture(url, box={"marginTop": "10px", "marginBottom": "10px"})
+
+
+def _footline(follow, lines):
+    common = {"textAlign": "center", "letterSpacing": "1px", "lineHeight": 2,
+              "fontFamily": "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif"}
+
+    def gold():
+        return native.text("　", {**common, "fontSize": "1px", "lineHeight": 1},
+                           {"height": "2px", "backgroundColor": "#ebd089", "overflow": "hidden"})
+
+    name = native.text("南大研会", {**common, "fontSize": "16px", "fontWeight": "bold", "color": "#6a005f"})
+    title = native.row([[gold()], [name], [gold()]],
+                       [{"width": w, "alignSelf": "center", "verticalAlign": "middle"}
+                        for w in ("32%", "36%", "32%")],
+                       {"alignItems": "center", "padding": "15px 4% 10px"})
+    roles = native.text(lines, {**common, "fontSize": "12px", "color": "#3e3e3e"})
+    return native.wrap([title, roles, _masthead_or_tail(follow)],
+                       {"backgroundColor": "#ffffff", "padding": "4px 0 0"})
+
+
+def apply_brand(parts, opening, follow, credits, *, allow_pending=False):
+    """接收未加首尾的正文组件列表，按字典顺序排署名。返回新列表，原正文不变。"""
+    lines = _credit_lines(credits, allow_pending)
+    assets = {_image_key(opening), _image_key(follow)}
+    if len(assets) != 2:
+        raise ValueError("刊头和关注尾图必须是两份不同的已上传文件")
+    body = native.inventory(native.pack(parts))
+    if any(_image_key(src, body=True) in assets for src in body["images"]):
+        raise ValueError("正文已含刊头或关注尾图，请从未套用首尾的原正文重新生成")
+    if "南大研会" in body["text"] and all(
+            any(line.startswith(role + "丨") for line in body["text"]) for role in _REQUIRED):
+        raise ValueError("正文已有南大研会落款及分工，请核实并移除旧署名后再套用")
+    verify_assets()
+    return [_masthead_or_tail(opening), *parts, _footline(follow, lines)]
+
+
+if __name__ == "__main__":
+    for item in verify_assets().values():
+        print(f"{item['name']}　{item['width']} × {item['height']}　GIF 签名、尺寸及 SHA-256 核对通过")

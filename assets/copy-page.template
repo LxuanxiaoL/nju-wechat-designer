@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>公众号图文 · 复制</title>
+<style>
+html,body{margin:0;background:#fff}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+button{appearance:none;border:0;border-radius:10px;background:#67508c;color:#fff;min-width:156px;padding:14px 32px;font:600 17px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;touch-action:manipulation}
+button:hover{background:#583e7e}button:active{background:#493369}button:focus-visible{outline:3px solid #c8badd;outline-offset:4px}
+p{font:14px/1.8 "Microsoft YaHei",sans-serif;color:#514b5b;text-align:center;max-width:32em;margin:18px 22px}kbd{font:inherit;font-weight:600}
+</style>
+<script>
+'use strict';
+const article=__ARTICLE_JSON__;
+document.addEventListener('DOMContentLoaded',()=>{
+ const button=document.querySelector('button');
+ let reset,working=false;
+ function manual(){
+   let ready=false;
+   function put(event){
+      if(!event.clipboardData)return;
+      event.preventDefault();
+      event.clipboardData.setData('text/html',article);
+      ready=true;
+   }
+   document.addEventListener('copy',put,{once:true});
+   try{return document.execCommand('copy')&&ready}
+   catch(e){return false}
+   finally{document.removeEventListener('copy',put)}
+ }
+ button.addEventListener('click',async()=>{
+    if(working)return;
+    working=true;
+    clearTimeout(reset);
+    let ok=false;
+    try{
+       await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([article],{type:'text/html'})})]);
+       ok=true;
+    }catch(e){ok=manual()}
+    button.textContent=ok?'已复制':'复制失败，重试';
+    working=false;
+    reset=setTimeout(()=>{button.textContent='复制'},ok?1700:3100);
+ });
+});
+</script>
+</head>
+<body><button type="button" aria-live="polite">复制</button><p>点击复制，在微信公众平台的正文编辑区按 <kbd>Ctrl + V</kbd>（Mac 用 <kbd>⌘ + V</kbd>）。<br>等图片载入后保存草稿，重开并用手机预览。</p></body>
+</html>

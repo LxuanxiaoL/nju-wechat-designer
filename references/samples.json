@@ -1,0 +1,2156 @@
+{
+  "title": "南大研会推文编排研究册",
+  "method": "逐篇区分可见材料与排版建议。微信主清单含 1 份完整 HTML、12 条有限内页和 37 条题图与标题。W14 的动画时间来自文件和源码，未做微信端点按实测。其余四组共 82 条存档和对照资料。E 组单列校内署名、采访方、转载与多平台发布线索，不能作为微信原版计数。年度报告的秀米样本单独统计。本册不收录推文全文、原图或二维码地址。",
+  "technicalSample": {
+    "title": "原始秀米样本",
+    "scope": "这是 132 条阅读笔记之外的独立技术样本。核查范围是这份年度报告的秀米源码和预览，未在微信原文中实测。",
+    "sourceClues": {
+      "horizontalGroups": 4,
+      "pagesPerGroup": 3,
+      "mainTextInImages": true,
+      "imageReferences": 32,
+      "svgElements": 28,
+      "outerSvgElements": 26,
+      "animationDeclarations": 126,
+      "transforms": 94,
+      "widthChanges": 16,
+      "sets": 16,
+      "namedTriggers": 49,
+      "linkedAreas": 29,
+      "expandExampleSeconds": 0.24,
+      "scaleExampleSeconds": 0.31
+    },
+    "preview": "已在秀米预览中试过章节展开、横向滑动和页面切换，未逐个访问外链。",
+    "limit": "这些源码线索只描述这份样本。声明数量不代表可见动作次数，也不能据此推断其他推文采用相同结构。"
+  },
+  "groups": [
+    {
+      "id": "W",
+      "label": "微信主清单",
+      "count": 50,
+      "span": "2026.11 — 12",
+      "scope": "清单保持原顺序。W14 有完整 HTML，可查正文结构、动图帧和揭晓动效声明。12 条只见部分内页，其中 W01 看到了连续画面。另 37 条只见题图与标题。"
+    },
+    {
+      "id": "A",
+      "label": "微信历史存档",
+      "count": 24,
+      "span": "2016 — 2024",
+      "scope": "依据历史存档中可见的文字、图注与图片位置。部分图片仅留占位。操作提示按存档记录，未实测交互效果。"
+    },
+    {
+      "id": "C",
+      "label": "校内转载",
+      "count": 3,
+      "span": "2015 — 2017",
+      "scope": "南京大学校友网两篇、和平学网站一篇，均标明来自“南大研会”微信平台。日期和正文图位依校内转载页记录，未据此推断微信原版的视觉或交互效果。"
+    },
+    {
+      "id": "S",
+      "label": "搜狐同名渠道",
+      "count": 35,
+      "span": "2017 — 2020",
+      "scope": "由“南大研会”搜狐号刊发，单列为跨平台对照。仅据搜狐页面研究内容组织与图文次序，不能据此还原微信原生版式。"
+    },
+    {
+      "id": "E",
+      "label": "校内及转载对照",
+      "count": 20,
+      "span": "2014 — 2021",
+      "scope": "19 篇来自南大校团委，1 篇来自新浪新闻。按来源署名和发布线索区分。日期、图位和操作提示只对应所读页面，未核实微信原版或动效。",
+      "levels": [
+        {
+          "id": "joint",
+          "label": "两号并列来源",
+          "count": 1,
+          "scope": "转载页列出了南大研会和另一个公众号。"
+        },
+        {
+          "id": "distribution",
+          "label": "微信发布线索",
+          "count": 3,
+          "scope": "一页为多平台刊发的书单合辑，两页的说明中明确要求读者去南大研会历史消息查找该活动文章。"
+        },
+        {
+          "id": "signed",
+          "label": "研会署名",
+          "count": 3,
+          "scope": "校团委保存的稿件直接署名南大研会，未确认公众号是否原样刊发。"
+        },
+        {
+          "id": "interview",
+          "label": "研会提问",
+          "count": 11,
+          "scope": "两篇问答写出提问方全称，九篇在正文内写明简称对应南大研会。"
+        },
+        {
+          "id": "series",
+          "label": "同系列专题",
+          "count": 2,
+          "scope": "纳入系列总表的两篇报道，分别为一篇整理式专访和一篇讲座纪要。未单独标注微信出处。"
+        }
+      ],
+      "seriesSources": [
+        {
+          "title": "〖研会〗“南大首届校园恋爱公开课”开课啦！",
+          "date": "2014-11-12",
+          "url": "https://tuanwei.nju.edu.cn/32/1e/c26265a406046/page.htm",
+          "scope": "公开课开课预告将南大研会官方微信和其他平台列为活动信息渠道。仅能证明系列的发布计划。"
+        },
+        {
+          "title": "〖研会〗“恋爱公开课”第二讲总结：名家诊评精华总结",
+          "date": "2014-12-19",
+          "url": "https://tuanwei.nju.edu.cn/32/9d/c26265a406173/page.htm",
+          "scope": "专题汇总逐人列出九名受访者和各自主题，又将主要内容整理为二十问。末段确认共推送十三期。"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "W01",
+      "source": "W",
+      "date": "2026-12-25",
+      "title": "1元就出发！“小蓝鲸”一元返乡巴士来啦！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726097&idx=1&sn=70d6c37ccba98ce7878e9e3a2a1a4992",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页连续画面",
+      "category": "实用指南",
+      "observation": "返乡巴士封面用天蓝底白字，围巾小孩与猫点出冬天。连续查看时，同一位置的紫色会徽与两个人物换成了紫底白色北大楼，浅蓝水彩题图中的纸飞机也有移动。正文用淡蓝圆角问答框、笔刷分题和粗紫字标重点。可见图片与视频入口，未播放视频。",
+      "practice": "把“1元”和返乡巴士放在首屏，时间、站点、报名分别做成一问一答。动图的静止首帧也要能独立说明主题。"
+    },
+    {
+      "id": "W02",
+      "source": "W",
+      "date": "2026-12-25",
+      "title": "国奖琅琊榜丨格物问道，立信于微——孙正",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726096&idx=1&sn=77a0ade24b184dc6b56eec0852f74fa1",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页图文",
+      "category": "人物访谈",
+      "observation": "孙正的封面左照右字，米色纸纹上压一条紫色奖项栏。内页从栏目引语、学院和人物介绍切入，以“信任”串起发问、辨析、担当三段，图像与引文穿插其间。",
+      "practice": "固定人物照和奖项栏的位置，在简介后提出一个能串起全文的关键词。长段之间用一处原话或一幅现场图换气。",
+      "related": [
+        "W50"
+      ]
+    },
+    {
+      "id": "W03",
+      "source": "W",
+      "date": "2026-12-24",
+      "title": "藏养有度，暖护一冬丨南京大学冬季养生科普与义诊活动圆满收官",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726064&idx=1&sn=84212b1f4151de1722fb6247dec907f8",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "冬季义诊回顾用米色底和黑色书法标题，竹叶、医书聚在右下角，延续了预告的色调。",
+      "practice": "保留同题预告的底色和题字，在左上给“回顾”留出独立位置，用右下角物件提示主题。",
+      "related": [
+        "W10"
+      ]
+    },
+    {
+      "id": "W04",
+      "source": "W",
+      "date": "2026-12-23",
+      "title": "声入旧年丨校歌110年，听见南大2026的回音",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726038&idx=1&sn=fac4e36dd8164e5cc15e822fc4fe8a32",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "校园叙事",
+      "observation": "校歌 110 年的封面以淡紫色楼景为底，紫色书法字与环绕的五线谱相接。",
+      "practice": "把建筑压低、题字放在干净的天空处，五线谱从字外经过，让“110年”在缩略图中仍能读清。"
+    },
+    {
+      "id": "W05",
+      "source": "W",
+      "date": "2026-12-22",
+      "title": "南雍星光丨智启场景，AI创未来——AI Agent 设计大赛预热招募",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247726019&idx=1&sn=c8de218791415b4fb7d6b344e1841f95",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "AI Agent 设计大赛的封面左侧写标题，右侧是一枚发光的蓝色方块。",
+      "practice": "将英文赛事名和招募动作分成两行，给右侧图形留足宽度，避免光晕压到细小英文。"
+    },
+    {
+      "id": "W06",
+      "source": "W",
+      "date": "2026-12-21",
+      "title": "冬夜有光，奔跑有伴丨苏州校区师生趣味图鉴奋进音乐跑活动圆满收官！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725949&idx=1&sn=3143fede883d8600ed72820344df910d",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "音乐跑封面用手绘小动物和跑道讲比赛，紫色标题横幅固定在上方。",
+      "practice": "先划出顶部题字位置，再让跑道从下半幅延伸。角色沿着跑道排，别遮住活动名称。"
+    },
+    {
+      "id": "W07",
+      "source": "W",
+      "date": "2026-12-19",
+      "title": "国创赛蓄势待发，等你入列！志愿者报名与意向确认开启",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725930&idx=1&sn=b9a255c168ab4043f824c5095ad5892d",
+      "evidenceClass": "inner",
+      "evidence": "封面与转载内文",
+      "category": "活动预告",
+      "observation": "红色海报用人物和大喇叭引出招募。内文明确转载自南大青协，分为五部分，九个岗位处写有上下滑动提示，初次报名和意向确认各有入口。",
+      "practice": "在开场注明转载来源。岗位说明按编号分组，两个入口分别写清适用人群和操作阶段，防止点错。",
+      "attribution": "转载自南大青协"
+    },
+    {
+      "id": "W08",
+      "source": "W",
+      "date": "2026-12-20",
+      "title": "南研万象丨南大园里有什么？测测你会在这里遇见谁～",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725931&idx=1&sn=bd95acb743f2e8df4811b4650f3aaecb",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页图片节点",
+      "category": "创意互动",
+      "observation": "奶白暖底配卡通动物，标题直接提问。可见内页有大量图片节点与作者表，仅凭节点无法判断读者如何作答。",
+      "practice": "让封面只问一个问题，首幅图就交代玩法。制作前先确定可用的作答方式，再写与成品一致的提示。"
+    },
+    {
+      "id": "W09",
+      "source": "W",
+      "date": "2026-12-19",
+      "title": "获奖作品展示丨南京大学研究生会在中国研究生媒体联席会议斩获多项荣誉",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725929&idx=1&sn=e4d105850f3280e0ccb6169ffd3634cb",
+      "evidenceClass": "inner",
+      "evidence": "封面、内文与作者自述",
+      "category": "年度回望",
+      "observation": "获奖作品封面采用报纸撕纸拼贴。正文写有左右滑动和点击作品的提示。作者介绍了用手账长图串联读研、毕业与职场经历，以及另一件模拟游戏存档的横屏长图与 SVG 点触设计。",
+      "practice": "总览页给每件作品一张预览和一行题名，进入单件作品后再交代阅读方向。把作者的制作说明与读者操作提示分开放。",
+      "related": [
+        "W17"
+      ]
+    },
+    {
+      "id": "W10",
+      "source": "W",
+      "date": "2026-12-18",
+      "title": "活动预告｜“藏养有度，暖护一冬”南京大学冬季养生科普与义诊活动",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=1&sn=11f2ca4d8e7565e8a3a4a36161b49505",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页文字",
+      "category": "活动预告",
+      "observation": "义诊预告和回顾共用暖米色调。正文从冬日情景进入科普问句，再讲香囊制作步骤，末段汇总活动信息。",
+      "practice": "用一句冬日提问带出内容，把手作流程逐步编号，报名时间、地点和入口放在同一个信息区。",
+      "related": [
+        "W03"
+      ]
+    },
+    {
+      "id": "W11",
+      "source": "W",
+      "date": "2026-12-18",
+      "title": "南雍星光丨南研万象·格外有研——前沿科学学院学术人格 AI 创意挑战赛报名开启！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=2&sn=318b45fee072d3211e282d8781de6bcd",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页文字",
+      "category": "活动预告",
+      "observation": "学术人格 AI 挑战赛的次图以蓝色为主。正文首尾保留“南雍星光”栏目标识，赛程、组队提交和海报入口分开呈现。",
+      "practice": "先用时间轴列赛程，再分开写组队和提交要求。海报入口靠近提交说明，首尾沿用统一栏目名。"
+    },
+    {
+      "id": "W12",
+      "source": "W",
+      "date": "2026-12-18",
+      "title": "研职青说｜“政”启新程——公职赛道实习就业经验分享会活动回顾",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725736&idx=3&sn=aa9b089bf0b119ef6bb00320c26b8d49",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页文字",
+      "category": "活动回顾",
+      "observation": "研职青说次图使用合影，内文标明来源为南大政管研会，按校区分场呈现学员问答。",
+      "practice": "先注明供稿来源和校区，再按“学员提问、嘉宾回答”成对排版，每次换场都重新标出校区。",
+      "attribution": "来源为南大政管研会",
+      "related": [
+        "W33"
+      ]
+    },
+    {
+      "id": "W13",
+      "source": "W",
+      "date": "2026-12-17",
+      "title": "金陵文脉承千载，南雍朝气竞风华｜这场属于南大师生的冬日趣味之约，太燃了！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725727&idx=1&sn=e8121dcc2b80cd5186214a8fae2d8559",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页文字",
+      "category": "活动回顾",
+      "observation": "运动会封面把蓝色斜体字、人物剪影和校园放在一起。内文按项目交代规则与现场，能见到 10 处左右滑动查看更多的提示。",
+      "practice": "项目名下先用一句话说明规则，再放对应现场图组。每组的阅读提示贴着图片，避免和下一项混淆。",
+      "related": [
+        "W22",
+        "W25"
+      ]
+    },
+    {
+      "id": "W14",
+      "source": "W",
+      "date": "2026-12-16",
+      "title": "活动预告｜AI时代，人生不止一种算法，研究生国奖对话会等你来！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=1&sn=7c613ffbe6fef6f071eea6ef90d05032",
+      "evidenceClass": "full",
+      "evidence": "完整 HTML 与动图",
+      "category": "活动预告",
+      "observation": "紫色建筑刊头后，浅薰衣草底上的短问句引出海报和时地信息。嘉宾区连续安排四组揭晓，随后进入同题共聊与报名。供稿、责编分两行，最后接带关注二维码的动图。",
+      "practice": "把悬念留给嘉宾，时间、地点和报名方式始终直接可读。分题靠左，短句居中。先检查静止画面中的字距、留白和阅读顺序，再检查四组揭晓前后图文是否完整。",
+      "reference": {
+        "scope": "W14 的完整 HTML 只计入微信主清单一次。下列记录来自正文结构和本地动图，不代表微信端实机播放或点按结果。",
+        "readingOrder": [
+          "紫色动态刊头、分行标题与短问句",
+          "活动海报、时间与地点",
+          "四组嘉宾揭晓",
+          "活动看点与同题共聊",
+          "现场问题与扫码报名",
+          "两行署名与关注尾图"
+        ],
+        "palette": {
+          "headerFirstFrame": "#740061",
+          "firstFrameSharePercent": 87.9,
+          "paper": [
+            "#F6F7FF",
+            "#F6F2FF"
+          ],
+          "text": "#114262",
+          "headingGradient": [
+            "#4158D0",
+            "#C850C0",
+            "#FFCC70"
+          ],
+          "gradientStopsPercent": [
+            0,
+            46,
+            100
+          ],
+          "gradientDegrees": 43
+        },
+        "typography": {
+          "bodyPx": 14,
+          "headingPx": 22,
+          "creditsPx": 12,
+          "lineHeight": 2,
+          "letterSpacingPx": 1
+        },
+        "gif": {
+          "header": {
+            "width": 896,
+            "height": 320,
+            "frames": 77,
+            "durationSeconds": 7.7
+          },
+          "strip": {
+            "width": 300,
+            "height": 8,
+            "frames": 30
+          },
+          "inset": {
+            "width": 400,
+            "height": 342,
+            "frames": 60
+          },
+          "footer": {
+            "width": 900,
+            "height": 666,
+            "frames": 297,
+            "durationSeconds": 10.7,
+            "followPrompt": "扫码关注南大研会",
+            "qrPresent": true
+          }
+        },
+        "qrCheck": {
+          "offlineDecode": true,
+          "weChatDomain": true,
+          "differentFromRegistration": true,
+          "accountVerified": false,
+          "scope": "离线解码显示，尾图二维码指向微信域名，与报名表入口不同。未核验具体微信账号身份。"
+        },
+        "composition": {
+          "imageReferences": 51,
+          "imageTags": 34,
+          "cssImageReferences": 17,
+          "svgElements": 44,
+          "outerSvgElements": 20,
+          "smilDeclarations": 32,
+          "opacity": 8,
+          "width": 8,
+          "translate": 12,
+          "visibility": 4,
+          "namedTriggers": 0
+        },
+        "reveal": {
+          "groups": 4,
+          "declarationsPerGroup": 8,
+          "widthInitialPercent": 100,
+          "widthTargetsPercent": [
+            191.91,
+            199.48,
+            206.79,
+            185.12
+          ],
+          "click": "点击后，遮盖层用 0.1 秒淡出。延迟 0.1 秒后，宽度从 100% 开始变化，持续 1 秒。",
+          "touchstart": "触摸开始时，宽度用 1 秒回到 100%，随后用 0.1 秒恢复不透明。另有 0.21 秒的临时隐藏与平移声明。",
+          "qualification": "宽度数值描述 SVG 容器。两条时序分别由 click 和 touchstart 触发，实际揭晓和复位顺序仍需在微信中验证。"
+        },
+        "credits": {
+          "roles": [
+            "供稿",
+            "责编"
+          ],
+          "separator": "丨"
+        },
+        "editorialTests": [
+          "先看静止画面。活动名和时地信息要清楚，渐变与星球装饰让开字面。",
+          "逐一检查四组揭晓。揭晓前能辨认入口，揭晓后人物和说明都完整，上下内容不跳位。",
+          "在手机上分开试轻点与纵向滚动。检查复位是否符合预期，动效失效时仍应有阅读路径。",
+          "分开检查报名与关注两个入口，缩到手机阅读宽度后再确认二维码是否可识别。"
+        ]
+      }
+    },
+    {
+      "id": "W15",
+      "source": "W",
+      "date": "2026-12-16",
+      "title": "活动回顾丨\"趣动浦园·羽竞南雍\"——首届飞盘趣味运动会圆满举办",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=2&sn=75ec8be3efe9cf609a0848485f65534c",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页文字",
+      "category": "活动回顾",
+      "observation": "飞盘次图用了蓝绿斜标。正文从天气短引切入，接着介绍配合游戏和赛况，冠亚季军合影分别有图注。",
+      "practice": "把天气交代压在开篇两行，游戏与正式比赛分别起题。获奖合影下逐一标注名次和队名。",
+      "related": [
+        "W34"
+      ]
+    },
+    {
+      "id": "W16",
+      "source": "W",
+      "date": "2026-12-16",
+      "title": "南雍星光丨细看万物生长，共赏生命之美——主题艺术作品征集",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725715&idx=3&sn=9980470444b7eb2c7b8b24c89739b14a",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页文字",
+      "category": "公告通知",
+      "observation": "作品征集次图以绿色和四字题为主。内文分列传统创作与 AI 创作，另列格式、评选和奖励，配有左滑看更多图的提示。",
+      "practice": "先分清两种投稿类型，把各自格式直接排在类型下方。共用的评选规则和奖励只写一次。"
+    },
+    {
+      "id": "W17",
+      "source": "W",
+      "date": "2026-12-15",
+      "title": "喜报！南京大学在2026年中国研究生媒体联席会议上斩获11项大奖！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725653&idx=1&sn=d99448eb939050adb7e16830a443cbf6",
+      "evidenceClass": "inner",
+      "evidence": "封面与内页文字",
+      "category": "公告通知",
+      "observation": "喜报封面用红金色突出奖项，正文先报关键数据，随后两处写有左右滑动查看更多的提示，再进入交流内容。",
+      "practice": "让“11项”与奖项全称相邻，分组展示获奖作品，最后另起一节交代会议交流。",
+      "related": [
+        "W09"
+      ]
+    },
+    {
+      "id": "W18",
+      "source": "W",
+      "date": "2026-12-12",
+      "title": "系统已接入南大频道：考研人，祝你今夜好眠",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725555&idx=1&sn=72bdc5b83c3aaacc29495573dd61a904",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "校园叙事",
+      "observation": "考研频道的封面把月牙嵌进深紫色像素字之间，楼群沿画面下方排开。",
+      "practice": "只挑一个读者熟悉的字形位置容纳月牙，底部楼群保持低矮，给夜间问候留下完整一行。"
+    },
+    {
+      "id": "W19",
+      "source": "W",
+      "date": "2026-12-11",
+      "title": "活动回顾丨学法护权·宪润南雍——12·4国家宪法日主题活动顺利落幕",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725556&idx=1&sn=62f9a4ecf6a196e428ff9ad49e5db476",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "宪法日回顾用米色和红绸做底，法槌、天平与活动日期同时出现。",
+      "practice": "让日期紧靠主题词，法槌和天平分布在边角，红绸从下方收住画面，避开数字。",
+      "related": [
+        "W37"
+      ]
+    },
+    {
+      "id": "W20",
+      "source": "W",
+      "date": "2026-12-11",
+      "title": "活动回顾丨“二源觅迹，南雍寻踪”鼓楼定向越野活动顺利收官",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725556&idx=3&sn=83795522c3f22911841e30b8a55b1644",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "鼓楼定向越野的次图以黄橙手绘图为主，“活动回顾”是缩小后容易识别的信息。",
+      "practice": "给次图留一块连续的暖色区域承托四字状态，完整活动名称交给图旁标题。",
+      "related": [
+        "W32"
+      ]
+    },
+    {
+      "id": "W21",
+      "source": "W",
+      "date": "2026-12-10",
+      "title": "活动总结｜第一期“携来百侣曾游”师生共读会活动回顾——让诗歌在秋天重逢",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=1&sn=51f7167da27cd8231b644b32a6454c9f",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "师生共读会回顾用米色、墨绿和手稿剪影，和预告中的日落与落叶形成前后呼应。",
+      "practice": "回顾封面可用手稿等能代表活动内容的物件，在同一位置保留共读会名称，方便认出系列。",
+      "related": [
+        "W45"
+      ]
+    },
+    {
+      "id": "W22",
+      "source": "W",
+      "date": "2026-12-10",
+      "title": "金陵文脉承千载，南雍朝气竞风华丨南京大学2026师生趣味运动会倒计时2天，运动集市与惊喜好礼抢先看！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=2&sn=87ed74ee7dbb01a8a9ed712ba7f97bcb",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "运动会倒计时采用方图和蓝色斜体字，标题把“倒计时2天”与集市、好礼一起带出。",
+      "practice": "把剩余天数放在方图中心，斜字两端都留边。福利细节写进列表标题，让缩略图保持简洁。",
+      "related": [
+        "W13",
+        "W25"
+      ]
+    },
+    {
+      "id": "W23",
+      "source": "W",
+      "date": "2026-12-10",
+      "title": "南雍星光丨马力全开，“羽”动青春——马克思主义学院新老生羽毛球友谊赛精彩回顾",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725485&idx=3&sn=3fadc21cd31cd5b22aa0102b4ca7e300",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "羽毛球友谊赛的小幅配图选了团队合照，长标题交代学院和新老生身份。",
+      "practice": "选用队形紧凑的合影，按方形缩略图复查两侧人脸。学院和赛事全称留给标题。"
+    },
+    {
+      "id": "W24",
+      "source": "W",
+      "date": "2026-12-09",
+      "title": "2026-2027学年学生常代会、研究生常代会第一次全体会议暨学代会、研代会提案办理报告会顺利召开",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=1&sn=401735593c3ef214b9029fdd7841f2d4",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "公告通知",
+      "observation": "提案办理报告会封面采用南大紫、白色校名和楼群。在微信多条消息的头图位置，下沿的标题叠层与封面文字相撞。",
+      "practice": "把校名和核心会议名移到中上部，底部留作标题叠层。发布前用真实多条消息预览复查重叠。"
+    },
+    {
+      "id": "W25",
+      "source": "W",
+      "date": "2026-12-09",
+      "title": "金陵文脉承千载 南雍朝气竞风华丨南京大学2026年师生趣味运动会即将开幕",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=2&sn=76cc189a51c5924a23eadc893365dcf2",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "运动会开幕预告用黄底绿字方图，和同一活动后续的蓝字倒计时容易区分。",
+      "practice": "把“开幕”和“倒计时”做成不同阶段的醒目标记，方图只留短题，完整口号放在外部标题。",
+      "related": [
+        "W13",
+        "W22"
+      ]
+    },
+    {
+      "id": "W26",
+      "source": "W",
+      "date": "2026-12-09",
+      "title": "美育文化月｜“水韵鎏光”绘画技艺训练营第一期活动预告",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725371&idx=3&sn=f4137b472f630dd5f3d2f8acd2b46de3",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "绘画技艺训练营的封面使用墨绿色画布和白色题字。",
+      "practice": "保留画布质感，在字下减弱纹理。把期次收成一行小字，与训练营主标题拉开层次。"
+    },
+    {
+      "id": "W27",
+      "source": "W",
+      "date": "2026-12-07",
+      "title": "大雪节气“图文不符”？赔你一份NJU晒太阳地图",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725327&idx=1&sn=f91b85236dbd302b277c43dee23d5566",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "校园叙事",
+      "observation": "晒太阳地图的封面以浅蓝为底，铅笔字旁点了几颗星星，标题先问大雪节气为何“图文不符”。",
+      "practice": "把“晒太阳地图”留作封面可一眼读出的答案，问题写在外部标题，星星只点在字间空处。"
+    },
+    {
+      "id": "W28",
+      "source": "W",
+      "date": "2026-12-06",
+      "title": "美育文化月丨“风有约，恰逢你”多院联合秋日游园会主题活动圆满举行",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725251&idx=1&sn=cc751a21b5a081f161d5c2290b839bff",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "秋日游园会回顾延续橙黄手绘树木和南瓜，棕色粗题在暖色插图上很醒目。",
+      "practice": "预告与回顾共用一幅季节插图，回顾版只替换时间和完成状态，题字位置保持稳定。",
+      "related": [
+        "W41"
+      ]
+    },
+    {
+      "id": "W29",
+      "source": "W",
+      "date": "2026-12-05",
+      "title": "南大YouthTalk丨“在南大学习，与世界相遇”世界青年说AI主题交流会活动回顾",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725075&idx=1&sn=a194f211d1ddb43df41e5aa160e410b3",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "世界青年说回顾把水彩校园建筑铺在蓝色背景中，AI 芯片与地球分居两侧。",
+      "practice": "用中央留白排交流主题，左右各放一个能指向科技和国际交流的符号，角标交代活动阶段。",
+      "related": [
+        "W43"
+      ]
+    },
+    {
+      "id": "W30",
+      "source": "W",
+      "date": "2026-12-04",
+      "title": "平台公报丨朔风渐紧添暖意，研途守护有回音",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725072&idx=1&sn=e7c432f4e8c97542b882c13a51169d5e",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "公告通知",
+      "observation": "平台公报用了紫色网点、黑边白底线圈本和一条黄色栏目签，标题落在纸页上。",
+      "practice": "把长期不变的栏目名写进短签，每期主题留给白纸中央，网点退到纸页外侧。"
+    },
+    {
+      "id": "W31",
+      "source": "W",
+      "date": "2026-12-03",
+      "title": "导学同行，四校区共燃丨南京大学师生体育文化节全攻略！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=1&sn=75e362001ac47508bad0d7c2d158b881",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "实用指南",
+      "observation": "师生体育文化节攻略用明黄底，蓝橙文字与角标同时提示活动和攻略属性。",
+      "practice": "把活动名设为主要文字，把“全攻略”放进角标。四校区信息可在标题下另起一行。"
+    },
+    {
+      "id": "W32",
+      "source": "W",
+      "date": "2026-12-03",
+      "title": "二源觅迹，南雍寻踪｜ 一起在鼓楼开启一场穿越百年的“实景寻宝”吧！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=2&sn=4635c1e4535db42bc1db07fa10fd53e3",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "鼓楼寻宝的次图用绿色、黄色区域和白色字条，完整标题讲的是穿越百年的实景寻宝。",
+      "practice": "白色字条只放“鼓楼寻宝”这样的地点与动作，长故事交给列表标题，缩小时复查字条边缘。",
+      "related": [
+        "W20"
+      ]
+    },
+    {
+      "id": "W33",
+      "source": "W",
+      "date": "2026-12-03",
+      "title": "研职青说 | 活动预告：公职赛道实习就业经验分享会，与你一同“政”启新程！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247725051&idx=3&sn=7fba1ab996308a79e9fbc1a7fe8db549",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "研职青说预告次图在浅蓝底上放白框，文字分为两行。",
+      "practice": "第一行排栏目，第二行排公职主题，保留框内边距。长篇报名说明放在次图外。",
+      "related": [
+        "W12"
+      ]
+    },
+    {
+      "id": "W34",
+      "source": "W",
+      "date": "2026-12-02",
+      "title": "趣动浦园，羽竞南雍——南京大学浦口校区体育文化节燃冬来袭！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724995&idx=1&sn=88d420ba6c79a6f303a6c85050930a1b",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "浦口体育文化节把蓝绿斜字与手绘运动人物并置，字与运动姿态共同带出方向感。",
+      "practice": "让人物朝画面内部运动，斜标题沿同一方向展开，人物头部和主要动作避开字面。",
+      "related": [
+        "W15"
+      ]
+    },
+    {
+      "id": "W35",
+      "source": "W",
+      "date": "2026-12-01",
+      "title": "南雍星光丨扬帆逐浪 政立潮头——南京大学第三届 “政管杯”公务员面试模拟大赛圆满落幕",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724970&idx=1&sn=81245c9ecadc312c1b1f67248f1e827c",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "政管杯决赛回顾选用青蓝网格、蓝色文件夹，标题像被选框圈住。",
+      "practice": "用文件夹标签放赛事名，选框内只留本期结果。下方网格减淡，保留文字清晰度。",
+      "related": [
+        "W44"
+      ]
+    },
+    {
+      "id": "W36",
+      "source": "W",
+      "date": "2026-12-01",
+      "title": "活动回顾丨研究生学术诚信主题讲座顺利举办",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724970&idx=2&sn=48bc51b9af4cf52e4c4414c28f29ca73",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "学术诚信讲座总结在小方图里采取紫白配色，题字精简到四个字。",
+      "practice": "用四字短题保证列表辨识度，主办单位和完整讲座名称保留在列表长标题里。"
+    },
+    {
+      "id": "W37",
+      "source": "W",
+      "date": "2026-11-30",
+      "title": "12·4国家宪法日丨学法护权，“宪”在出发",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724957&idx=1&sn=b7fdea70a66c43d1edbc5978cd4bf345",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "宪法日预告把读书人物放进蓝色笔记场景，边缘露出胶带。",
+      "practice": "用便签的一角放“12·4”，让人物朝向主题词。胶带压在纸边，避免覆盖日期。",
+      "related": [
+        "W19"
+      ]
+    },
+    {
+      "id": "W38",
+      "source": "W",
+      "date": "2026-11-29",
+      "title": "冰镜观宇 微子寻踪丨南京大学「天文之夜 Ⅷ」科普活动圆满举行，在冰立方与星空之间解码宇宙",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724942&idx=1&sn=19b0289a92e3a07b256cb8ab3453341c",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "天文之夜封面左侧排金银色标题，右边放漩涡星系。",
+      "practice": "把最亮的星系中心放在题字外侧，左边保留深色区域，期次和活动名放在一起。"
+    },
+    {
+      "id": "W39",
+      "source": "W",
+      "date": "2026-11-28",
+      "title": "NJUer冬眠可行性研究报告",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724920&idx=1&sn=da56da7a5260fa76f77d19bca4b519e5",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "校园叙事",
+      "observation": "冬眠研究报告用米白底和黑色手写字，窗户、床、电脑把题目带回宿舍日常。",
+      "practice": "用三件熟悉的小物围出标题空间，给“研究报告”保留规整的一行，让题目的趣味自己显出来。"
+    },
+    {
+      "id": "W40",
+      "source": "W",
+      "date": "2026-11-27",
+      "title": "学术诚信丨这份承诺书，等你郑重签下名字",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724919&idx=1&sn=e9736e94c589444a193e524cb17a904f",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "公告通知",
+      "observation": "学术诚信承诺书的封面以紫底托起白纸，放大镜和大引号强调“签下名字”这一动作。",
+      "practice": "白纸上只留承诺主题，把放大镜靠近关键词，给引号与标题之间留出清楚的间距。"
+    },
+    {
+      "id": "W41",
+      "source": "W",
+      "date": "2026-11-26",
+      "title": "美育文化月丨「风有约，恰逢你」多院联合秋日游园会来啦！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724918&idx=1&sn=514eac73478c6b0416a09597088f0b46",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "秋日游园会预告和回顾共用秋树与南瓜插图，区分它们的是时间和邀请、回顾两种动作。",
+      "practice": "把时间与动作写成可以单独替换的一行，固定季节插图和活动名，便于会后沿用。",
+      "related": [
+        "W28"
+      ]
+    },
+    {
+      "id": "W42",
+      "source": "W",
+      "date": "2026-11-26",
+      "title": "南雍星光丨学海泛舟——“选题见微，行文有方”论文写作与期刊投稿经验分享会成功举办",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724918&idx=2&sn=356e3def547ed87a961c6c9620c1684c",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "论文写作与期刊投稿分享会的次图选用讲座合照，主题和活动状态由标题说明。",
+      "practice": "截取能看清讲者及在场听众的画面，把长讲座名留在文字区，避免在合影上再叠一层小字。"
+    },
+    {
+      "id": "W43",
+      "source": "W",
+      "date": "2026-11-25",
+      "title": "南大YouthTalk丨活动预告：“在南大学习，与世界相遇”——世界青年说AI主题交流会来啦！",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724883&idx=1&sn=00f6bbe1dad9d3743b3b3d270949ca7c",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "AI 交流预告和回顾沿用水彩地球与校园，主标题位置不变，角标跟着阶段变化。",
+      "practice": "为角标准备同等宽度的“预告”和“回顾”两版，主标题、楼景与地球共用一个模板。",
+      "related": [
+        "W29"
+      ]
+    },
+    {
+      "id": "W44",
+      "source": "W",
+      "date": "2026-11-25",
+      "title": "南雍星光丨九强集结！决赛福利等你来领——南京大学第三届“政管杯”公务员面试模拟大赛决赛预告与观众报名",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724883&idx=2&sn=691618c1a17d04f29c2340b6600b3bc7",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "政管杯观众报名用红色方图，两个双字行把缩略图分成上下两层。",
+      "practice": "每行保留一个双字词，按同一中线排列。决赛名额和福利另放在列表标题中。",
+      "related": [
+        "W35"
+      ]
+    },
+    {
+      "id": "W45",
+      "source": "W",
+      "date": "2026-11-23",
+      "title": "活动预告丨第一期“携来百侣曾游”师生共读会：让诗歌在秋天重逢",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724721&idx=1&sn=07f1f6b7adf7702fec6712cbfac15281",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "共读会预告用暖黄水彩日落和落叶呼应“秋天重逢”，回顾则换为墨绿手稿。",
+      "practice": "预告用季节场景发出邀请，回顾换成活动中留下的物件，两版保持同一栏目名。",
+      "related": [
+        "W21"
+      ]
+    },
+    {
+      "id": "W46",
+      "source": "W",
+      "date": "2026-11-22",
+      "title": "讲座预告丨AI时代，怎样做可信的研究？",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724661&idx=1&sn=0e199ec95632565d893d958211ec2d0d",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动预告",
+      "observation": "可信研究讲座预告用深蓝透视光路引向右侧地球，标题直接提出一个问题。",
+      "practice": "把问句排在光路较暗的一侧，控制在两行之内，地球外缘避开问号和题字末端。"
+    },
+    {
+      "id": "W47",
+      "source": "W",
+      "date": "2026-11-19",
+      "title": "研途新程，奋进起航丨南京大学2026年“研途起航”研究生新生入学教育实践课程圆满收官",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724593&idx=1&sn=204a13890b106cd233b4fb58f5aba8f3",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "研途起航回顾以黄色银杏和长椅表现校园，标题交代新生入学教育实践课程收官。",
+      "practice": "用银杏与长椅框出空白，题面只留课程简称，年份和完整课程名称交给列表标题。"
+    },
+    {
+      "id": "W48",
+      "source": "W",
+      "date": "2026-11-19",
+      "title": "南雍星光丨文化自信：南雍国关非遗大讲堂——汉字里的健康密码专题讲座顺利举办",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724593&idx=2&sn=9defd999f50ba59282fe7825ee6bea79",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "活动回顾",
+      "observation": "非遗大讲堂的方图使用讲座现场全景，文字标题给出“汉字里的健康密码”这一具体议题。",
+      "practice": "保留讲台和观众的空间关系，优先让人看清会场，文字区补齐讲题和主办栏目。"
+    },
+    {
+      "id": "W49",
+      "source": "W",
+      "date": "2026-11-18",
+      "title": "NJU恋秋综合征丨秋色将尽，把美好收进行囊",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724068&idx=1&sn=882e18af2ebf8cfa6bb63816e70dd0c8",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "校园叙事",
+      "observation": "恋秋综合征封面用暖白纸、棕橙手写字和黄色枝叶，副题压在一道白色笔刷上。",
+      "practice": "主标题顺着枝叶的空隙展开，白色笔刷只托住一行副题，边缘保留手绘纹理。"
+    },
+    {
+      "id": "W50",
+      "source": "W",
+      "date": "2026-11-16",
+      "title": "国奖琅琊榜 | 问序求真知，择路聚众智——来冠男",
+      "url": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247724001&idx=1&sn=cdecbac9e6cd3f4b07bd63311af1b70d",
+      "evidenceClass": "cover",
+      "evidence": "仅题图与标题",
+      "category": "人物访谈",
+      "observation": "来冠男的国奖人物封面仍是左侧人物、右侧白字与紫色奖项栏，科技环线和小机器人替换了另一篇人物稿的纸纹背景。",
+      "practice": "沿用系列的人像位置和奖项栏，只替换学科物件与底纹。将两期缩小并排，检查栏目是否仍易辨认。",
+      "related": [
+        "W02"
+      ]
+    },
+    {
+      "id": "A01",
+      "source": "A",
+      "date": "2024-12-31",
+      "title": "什么？原来你是这样的NJUer！——快来测测你的2024年度形象",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247644704/1",
+      "evidence": "微信历史存档",
+      "category": "创意互动",
+      "observation": "年度形象测试的存档里，正文文字很少，图片之后还能看到 H5 制作署名。",
+      "practice": "首屏留给测试题与入口，在入口旁写明操作方式，把制作名单放在文末。",
+      "original": "https://mp.weixin.qq.com/s/lJatMVfKZ4E0-U2sbrfoEg"
+    },
+    {
+      "id": "A02",
+      "source": "A",
+      "date": "2024-12-25",
+      "title": "共赴“海上思政课” 逐梦深蓝启新程丨南京大学研究生骨干团队赴中国海洋大学开展“海洋科考认知实践”",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643937/1",
+      "evidence": "微信历史存档",
+      "category": "活动回顾",
+      "observation": "海洋科考实践用日期串起行程，先介绍讲座，再把读者带到现场。",
+      "practice": "每个行程节点都先排日期和地点，再用一张现场图接一句当天见闻。",
+      "original": "https://mp.weixin.qq.com/s/2EtG1wVyU8RyM_pcvLRP7A"
+    },
+    {
+      "id": "A03",
+      "source": "A",
+      "date": "2024-12-23",
+      "title": "南雍风华丨快来猜猜这是你南哪个建筑？",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643329/1",
+      "evidence": "微信历史存档",
+      "category": "创意互动",
+      "observation": "四校区建筑以局部出题，题后有“点击查看全貌”的提示，下一栋楼重新出题。",
+      "practice": "一题只露一个局部，答案处放全景和校区名。若使用静态版，把提示改成“下方揭晓”。",
+      "original": "https://mp.weixin.qq.com/s/tdnsmVyWcrQvGfsBTijWeA"
+    },
+    {
+      "id": "A04",
+      "source": "A",
+      "date": "2024-12-22",
+      "title": "南雍风华丨如果用一首歌来形容南京大学",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247643165/1",
+      "evidence": "微信历史存档",
+      "category": "校园叙事",
+      "observation": "以一首歌形容南大的稿件，存档主要留下图位和摄影署名，可见正文很短。",
+      "practice": "让每组校园图只配一行场景说明，摄影署名按组排列，方便回查拍摄者。",
+      "original": "https://mp.weixin.qq.com/s/RWQovW2jg1zqChtbdLOcyA"
+    },
+    {
+      "id": "A05",
+      "source": "A",
+      "date": "2024-12-11",
+      "title": "青聚南苏丨南京大学四校区研究生冬日交流活动圆满结束！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247641252/2",
+      "evidence": "微信历史存档",
+      "category": "活动回顾",
+      "observation": "四校区冬日交流从几行短诗写起，接着回放半天的相聚，最后写到期待再见。",
+      "practice": "开篇短诗独立成段，按半天的行程换图，结尾用一次告别呼应开场。",
+      "original": "https://mp.weixin.qq.com/s/sDyk0HC4_L5wKHclzy6H9w"
+    },
+    {
+      "id": "A06",
+      "source": "A",
+      "date": "2024-04-18",
+      "title": "学术科技节丨重磅开幕！这场深度访谈会，你想知道的都在这里",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247595331/1",
+      "evidence": "微信历史存档",
+      "category": "活动预告",
+      "observation": "学术科技节开幕信息先给出时间、地点，再介绍四位方向不同的学者，最后落到共同议题。",
+      "practice": "在标题下单列时地，为每位学者保留同样的姓名和研究方向栏，四人之后再排共同问题。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247595331&idx=1&sn=8a1e88f7cef19cb1d8a2d0cdcc705540"
+    },
+    {
+      "id": "A07",
+      "source": "A",
+      "date": "2024-04-09",
+      "title": "浦研活动速递｜浦口校区四月活动一览",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247594556/1",
+      "evidence": "微信历史存档",
+      "category": "实用指南",
+      "observation": "浦口活动小助手用两位数字编号，每一项都有活动名、主办方和时间。",
+      "practice": "让编号与标题并排，主办方和时间各占一行，活动名过长时只在标题列内换行。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247594556&idx=1&sn=faadb469a9bca87e8e8bba86d58f3013"
+    },
+    {
+      "id": "A08",
+      "source": "A",
+      "date": "2024-03-23",
+      "title": "非遗文化体验月丨“墨印千秋”活字印刷体验回顾",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247591918/2",
+      "evidence": "微信历史存档",
+      "category": "活动回顾",
+      "observation": "活字印刷回顾的图注区分了材料、操作和讲解，能顺着制作过程往下读。",
+      "practice": "按备料、排字、印制安排图序，图注写清手上的动作。与报名篇配套时沿用同一工艺名称。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247591918&idx=2&sn=eb3126afd93658c0daa59fffa1d8a60c",
+      "related": [
+        "A09"
+      ]
+    },
+    {
+      "id": "A09",
+      "source": "A",
+      "date": "2024-03-11",
+      "title": "活字印刷体验开始报名啦！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247588686/1",
+      "evidence": "微信历史存档",
+      "category": "活动预告",
+      "observation": "同一场活字印刷体验的报名篇用短句对举，交代工艺由来，再邀请读者参与。",
+      "practice": "将对句独立排在开头，工艺来历压成一段，后接时间与报名方式。回顾篇再展开实际步骤。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247588686&idx=1&sn=89435354051559ae95a7f87469903895",
+      "related": [
+        "A08"
+      ]
+    },
+    {
+      "id": "A10",
+      "source": "A",
+      "date": "2024-02-22",
+      "title": "南研启新丨 返校核对清单，看这一篇就够啦！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247586870/1",
+      "evidence": "微信历史存档",
+      "category": "实用指南",
+      "observation": "返校核对清单用年份和 NJUer 点明对象，再逐项列出返校物件。",
+      "practice": "把年份和适用人群放在页眉。每行只列一件物品，左侧留出可对照核查的方框。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247586870&idx=1&sn=014e4bb40bbe4829d111c8244cd34489"
+    },
+    {
+      "id": "A11",
+      "source": "A",
+      "date": "2024-02-17",
+      "title": "南研启新｜假如2023是部电影？一起走进南小研的2023年度片单吧～",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247586691/1",
+      "evidence": "微信历史存档",
+      "category": "年度回望",
+      "observation": "年度片单先问“假如2023是部电影”，再把个人投稿串成一年的回忆。",
+      "practice": "整篇沿用片单格式，每则依次排片名、投稿者、短评，在换年或换主题时才起大标题。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247586691&idx=1&sn=63285260d32107699ede9b5731877e72",
+      "related": [
+        "A20"
+      ]
+    },
+    {
+      "id": "A12",
+      "source": "A",
+      "date": "2024-02-11",
+      "title": "南研启新丨过年啦！快来看看NJUer的年夜饭都有什么！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247585278/1",
+      "evidence": "微信历史存档",
+      "category": "校园叙事",
+      "observation": "年夜饭照片旁有投稿人的昵称、地域和第一人称讲述，同一道题收进了不同地方的故事。",
+      "practice": "照片下先署昵称和来自哪里，再放投稿者的原话。把三者排在同一个图文单元里。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247585278&idx=1&sn=756b79c380711bc6e7129f2e0a7f1060"
+    },
+    {
+      "id": "A13",
+      "source": "A",
+      "date": "2024-02-10",
+      "title": "南研启新丨NJUer新春联欢晚会，邀您共赏！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247585209/1",
+      "evidence": "微信历史存档",
+      "category": "校园叙事",
+      "observation": "线上春晚以编号节目单组织内容，节目间重复栏目名，让读者知道读到了哪一幕。",
+      "practice": "从目录到正文沿用相同节目序号，每次转场复现短栏目名，节目名留在各自标题中。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247585209&idx=1&sn=47d2e75e7920d4bc924750dd01f8c4a4"
+    },
+    {
+      "id": "A14",
+      "source": "A",
+      "date": "2024-02-08",
+      "title": "南研启新丨快过年啦！南小研只干三件事……",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584949/1",
+      "evidence": "微信历史存档",
+      "category": "校园叙事",
+      "observation": "春节稿用“三件事”统领全文，每件事再接来自不同地方的口述。",
+      "practice": "开头列出三个动词，正文依次用它们作小标题。口述前单列地域和讲述人，避免声音混在一起。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584949&idx=1&sn=b692835933ddc23e5eb878f2d8d4928a"
+    },
+    {
+      "id": "A15",
+      "source": "A",
+      "date": "2024-02-06",
+      "title": "南研启新丨回家过年！我带上了来自NJU的TA……",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584826/1",
+      "evidence": "微信历史存档",
+      "category": "校园叙事",
+      "observation": "过年带什么回家的悬念引出校园记忆，文后还排了图片式推荐阅读。",
+      "practice": "让第一幅图回答开头的提问，正文结束后留一段空白，再放有明确题名的相关阅读图。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584826&idx=1&sn=de2d41bd8ae8d714b018e1284e976362"
+    },
+    {
+      "id": "A16",
+      "source": "A",
+      "date": "2024-02-02",
+      "title": "南研启新丨叮咚~@南小研，快来查收你的新年壁纸！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247584594/1",
+      "evidence": "微信历史存档",
+      "category": "实用指南",
+      "observation": "新年壁纸按风格分组，同组有原图、上机效果和取图路径。",
+      "practice": "各组都按原图、手机效果、保存说明排列，原图旁标注适用尺寸，便于选择。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247584594&idx=1&sn=5506433a484545d7d094ab3cb16ff202"
+    },
+    {
+      "id": "A17",
+      "source": "A",
+      "date": "2023-12-12",
+      "title": "秋冬素拓 户外趣动 | 浦口的同学们！快来查收你的精英训练计划吧~",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247580198/1",
+      "evidence": "微信历史存档",
+      "category": "活动预告",
+      "observation": "户外素拓先叫到浦口同学，再分层说明游戏玩法与规则。",
+      "practice": "首行标明校区和参与对象，用一个动词概括每项玩法，把限制条件紧跟在相应玩法下方。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247580198&idx=1&sn=baa76c0255a9b0a50eff6d685263acc5"
+    },
+    {
+      "id": "A18",
+      "source": "A",
+      "date": "2023-11-12",
+      "title": "南雍风华丨ฅ^⌯'ㅅ'⌯^ฅ南哪儿喵喵第一届观察人类大赛开幕啦",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247576837/1",
+      "evidence": "微信历史存档",
+      "category": "校园叙事",
+      "observation": "猫咪成了观察人类的主角，日记从白天的见闻一路写到晚安。",
+      "practice": "让时间做段首标记，以同一个观察者的口吻写图注，末段用一句晚安结束这一天。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247576837&idx=1&sn=b5d4b235959192173da5e5311a82f5c8"
+    },
+    {
+      "id": "A19",
+      "source": "A",
+      "date": "2023-09-27",
+      "title": "南雍星光丨南大研会宣传与新媒体中心向各学院和广大同学们征稿啦",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247571498/1",
+      "evidence": "微信历史存档",
+      "category": "公告通知",
+      "observation": "征稿邀请把投稿内容、封面及媒体文件要求分开说明。",
+      "practice": "用交付清单分列正文、封面和附件，每项就近写格式要求，末尾集中放截止时间与投递地址。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247571498&idx=1&sn=4bab1af139653db6ad41e68b67cbce5f"
+    },
+    {
+      "id": "A20",
+      "source": "A",
+      "date": "2022-11-11",
+      "title": "大会最前沿 ｜研究生会一年工作回顾",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247554397/1",
+      "evidence": "微信历史存档",
+      "category": "年度回望",
+      "observation": "年度工作回顾按工作主线展开，文中留有“滑动查看更多”的阅读提示。",
+      "practice": "每条工作主线先展示一项成果与一幅代表图，再放补充图。交互提示须与实际成品的操作方式一致。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247554397&idx=1&sn=a2f5e9cede68d2bfc423ca749263ba76",
+      "related": [
+        "A11",
+        "E05"
+      ]
+    },
+    {
+      "id": "A21",
+      "source": "A",
+      "date": "2020-08-23",
+      "title": "新生指南 | 你心心念念的仙林生活TIPS，快来看看！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247498435/1",
+      "evidence": "微信历史存档",
+      "category": "实用指南",
+      "observation": "仙林新生指南按生活场景带出时间、地点，也交代例外情况。",
+      "practice": "以“到哪里办”“什么时候去”组织正文，把特殊时段和例外条件排在常规信息的下一行。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247498435&idx=1&sn=e0a33ff062e697537be0c9a5e6fa4bcf",
+      "related": [
+        "S20",
+        "S32"
+      ]
+    },
+    {
+      "id": "A22",
+      "source": "A",
+      "date": "2020-06-05",
+      "title": "中国研究生创新实践系列大赛 “华为杯”第十七届中国研究生数学建模竞赛 参赛通知",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247494672/2",
+      "evidence": "微信历史存档",
+      "category": "公告通知",
+      "observation": "转达建模竞赛通知时，分项编号与关键日期让长篇赛事信息有了检索点。",
+      "practice": "先列关键日期，再按原通知的编号排条件和流程。原始通知链接与发布单位放在一起。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247494672&idx=2&sn=dd5243204ec534183a60d2c30ca7bb1b"
+    },
+    {
+      "id": "A23",
+      "source": "A",
+      "date": "2019-12-19",
+      "title": "南京大学小百合使用指南 | 叮！这有一份指南请您查收！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247490446/1",
+      "evidence": "微信历史存档",
+      "category": "实用指南",
+      "observation": "小百合指南先解释 BBS 是什么，再用截图介绍版块和检索方式。",
+      "practice": "给新读者一行术语解释，随后每一步只配一张对应截图，图注写明要寻找的入口名称。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247490446&idx=1&sn=f8b32ad4e971779cf747dbb4aafdbe45"
+    },
+    {
+      "id": "A24",
+      "source": "A",
+      "date": "2016-05-13",
+      "title": "这年头的歌手大赛，一言不合就送大奖！",
+      "url": "https://freewechat.com/a/MzU1MTYxNDcxMw%3D%3D/2247491575/4",
+      "evidence": "微信历史存档",
+      "category": "活动预告",
+      "observation": "歌手大赛预告用连续的短句引入决赛，时间、地点和交通集中出现。选手按学校列出，评委由图位和短履历逐人介绍。文末单列南财研会为来源，随后署责编。",
+      "practice": "跨校联办先让读者找到到场信息。名单按单位分组，嘉宾卡固定照片与姓名的相对位置。转载来源和本期负责人的署名各占一行，保留作者与编辑的区别。",
+      "original": "https://mp.weixin.qq.com/s?__biz=MzU1MTYxNDcxMw==&mid=2247491575&idx=4&sn=2a4853dd6c087ab9728d7e79894e7b8b"
+    },
+    {
+      "id": "C01",
+      "source": "C",
+      "date": "2017-06-04",
+      "title": "咖啡私房话 | 这位儒商，跨的界有点儿大",
+      "url": "https://alumni.nju.edu.cn/af/7e/c21703a438142/pagem.htm",
+      "category": "人物访谈",
+      "evidence": "南京大学站内转载正文与来源声明",
+      "site": "南京大学校友网",
+      "attribution": "来源：微信公众号“南大研会”",
+      "observation": "先从仙林校区的一间咖啡馆写到捐赠者，用三段导语和一处图位引出人物。接着用四个数字分题串起读书、择业、职场心态和创业，最后回到阅读与书店。",
+      "practice": "长篇人物稿可以从校园里一个读者熟悉的地点起笔。每个分题用一个独立观点带出人物经历，最后回到开头物件，来源和采编分工另起一段。",
+      "sequence": [
+        "地点与人物的三段导语，接一处图位。",
+        "第 1 节按先后列出三点读书建议，末尾一处图位。",
+        "第 2 节从择业观点转到首份工作，中间和节末各一处图位。",
+        "第 3 节谈职场心态，末尾一处图位。",
+        "第 4 节谈创业，一处图位后写创办书店的经历。",
+        "人物结语、最后一处图位、出处、致谢及采访和采编署名。"
+      ],
+      "bodyImageSlots": 7,
+      "interaction": "校内转载页正文未见要求点按、滑动或播放的操作提示。未测试原版交互。",
+      "related": [
+        "C02",
+        "C03"
+      ]
+    },
+    {
+      "id": "C02",
+      "source": "C",
+      "date": "2017-05-07",
+      "title": "一代宗师，平淡一生深处行——访陈洪渊院士",
+      "url": "https://alumni.nju.edu.cn/07/f6/c23851a198646/pagem.htm",
+      "category": "人物访谈",
+      "evidence": "南京大学站内转载正文与来源声明",
+      "site": "南京大学校友网",
+      "attribution": "原文来自南大研会微信",
+      "observation": "开篇连用三段短句介绍陈洪渊院士，以奖学基金为采访由头。五个主题依次从学科建设转向学生培养、工作日常、生活观和家庭。授奖、指导学生、写字等图注把长访谈落到具体场景。",
+      "practice": "把人物的公共经历与日常细节分成短节。每次从概括转到现场时插入相关图注，涉及人物和动作的说明贴图排列，末尾保留资料出处和采编名单。",
+      "sequence": [
+        "栏目名与副题，三段人物引入，一处图位。补充奖学基金背景，再接一处图位及授予感谢状的说明。",
+        "第 1 节写经历与学科建设，两处图位穿插在人物叙述中。",
+        "第 2 节写育人，两处图位分别接颁奖、在研究室指导学生的说明。",
+        "第 3 节写日常工作，一处图位后配办公桌写字的说明。",
+        "第 4 节把生活观拆为三个关键词，两处图位中有一处标明是给家乡的寄语。",
+        "第 5 节转到家庭关系，其间一处图位。最后是人物总结、来源、采访、文字、资料、图片和责编署名。"
+      ],
+      "bodyImageSlots": 10,
+      "interaction": "校内转载页正文未见要求点按、滑动或播放的操作提示。未测试原版交互。",
+      "related": [
+        "C01",
+        "C03"
+      ]
+    },
+    {
+      "id": "C03",
+      "source": "C",
+      "date": "2015-12-31",
+      "title": "专访优博｜历史学院刘成教授：学术研究要对中国有现实关怀",
+      "url": "https://unesco-peace.nju.edu.cn/49/d7/c22785a346583/pagem.htm",
+      "category": "人物访谈",
+      "evidence": "南京大学站内转载正文与来源声明",
+      "site": "南京大学和平学网站",
+      "attribution": "转引自“南大研会”微信平台",
+      "observation": "采访日期与地点、记者、嘉宾简介依次置于问答之前。第一部分用三组问答交代选题、资料困难与海外交流，第二部分先提炼一条观点，再用一个问题带出受访者的多段长答。",
+      "practice": "长问答先列采访信息与人物背景。给每个议题一个独立分题，短问题与回答分段排，保留长答内部自然段，在换话题处另起一行摘出关键观点。",
+      "sequence": [
+        "采访时间和地点、记者姓名、嘉宾履历。",
+        "第 1 个观点分题之后，记者和受访者的身份标记交替出现，共三组问答。",
+        "第 2 个观点分题之后，一次提问引出多段回答，依次谈学科缘起、教学推广与现实意义。",
+        "文末先列撰文和责编，再标明转引来源。正文未见图位，页脚图标不计入。"
+      ],
+      "bodyImageSlots": 0,
+      "interaction": "校内转载页正文未见要求点按、滑动或播放的操作提示。未测试原版交互。",
+      "related": [
+        "C01",
+        "C02"
+      ]
+    },
+    {
+      "id": "S01",
+      "source": "S",
+      "date": "2020-02-03",
+      "title": "关于“南大研会”公众号迁移的通知",
+      "url": "https://www.sohu.com/a/370282740_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "公告通知",
+      "observation": "公众号迁移通知先交代变化从何时开始，再说明合并后读者要做的事。",
+      "practice": "把生效日期单列在第一段之上，旧名称和新去向分行排，最后留一个清楚的后续操作。"
+    },
+    {
+      "id": "S02",
+      "source": "S",
+      "date": "2019-12-27",
+      "title": "文献数据库 | 想paper多多？那就跟小研一起查文献吧~",
+      "url": "https://www.sohu.com/a/363218866_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "文献数据库指南用一连串检索问题开场，随后逐个介绍各数据库的特点。",
+      "practice": "用读者的检索问题作短目录，每个库名下先写适用场景，再给出访问路径。"
+    },
+    {
+      "id": "S03",
+      "source": "S",
+      "date": "2019-12-25",
+      "title": "活动快讯 | 首届“研学营”之无领导小组面试训练营圆满落幕",
+      "url": "https://www.sohu.com/a/362805301_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "研学营闭营报道先交代结果，再回到赛题和台前幕后两组画面。",
+      "practice": "在开头给出本次成果，随后以赛题作段落分界，把选手表现与筹备花絮分组配图。",
+      "related": [
+        "S04"
+      ]
+    },
+    {
+      "id": "S04",
+      "source": "S",
+      "date": "2019-12-20",
+      "title": "研学营无领导小组面试 | 群面表演赛来袭，巅峰对决，谁与争锋",
+      "url": "https://www.sohu.com/a/361795425_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动预告",
+      "observation": "同一研学营的群面表演赛预告把时间、地点放在前面，再引出评委。",
+      "practice": "先放观赛时间与会场，再以统一格式排评委姓名、身份和关注问题，方便和后续回顾对读。",
+      "related": [
+        "S03"
+      ]
+    },
+    {
+      "id": "S05",
+      "source": "S",
+      "date": "2019-11-24",
+      "title": "郑钢证券行业研究训练营 | “4+30+1+X”为你的职业发展助力",
+      "url": "https://www.sohu.com/a/355752226_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动预告",
+      "observation": "行业研究训练营用“4+30+1+X”概括安排，课程分别列出主题、日期、嘉宾和学员感受。",
+      "practice": "公式下逐项解释数字，每节课用日期和主题领起，把嘉宾信息与学员原话分开排。"
+    },
+    {
+      "id": "S06",
+      "source": "S",
+      "date": "2019-11-23",
+      "title": "朋辈引领，筑梦科研 | 鼓楼专场活动回顾",
+      "url": "https://www.sohu.com/a/355587033_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "朋辈科研分享以现场讲述者为线索，围绕他们遇到的问题及采用的方法展开。",
+      "practice": "每位讲述者先露出一个具体问题，下一段再写做法，让读者能按问题找到分享者。"
+    },
+    {
+      "id": "S07",
+      "source": "S",
+      "date": "2019-09-04",
+      "title": "研聚青年 | 逛吃逛吃之地铁沿线吃喝指南",
+      "url": "https://www.sohu.com/a/338817705_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "地铁沿线吃喝指南按站点排序，图片配简短名称。",
+      "practice": "用站名作连续小节，店名紧贴对应照片，线路换乘处单独标注下一站。"
+    },
+    {
+      "id": "S08",
+      "source": "S",
+      "date": "2019-08-31",
+      "title": "迎新直播 | 嘘！是不外传的南大生活秘籍",
+      "url": "https://www.sohu.com/a/337855129_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动预告",
+      "observation": "迎新直播把不同站点和两个时段拆开交代。",
+      "practice": "用站点名标出分区，在各区下按开播时间排列内容与入口，避免读者在多个时间之间来回比对。"
+    },
+    {
+      "id": "S09",
+      "source": "S",
+      "date": "2019-05-03",
+      "title": "这首歌，曾让我们热泪盈眶",
+      "url": "https://www.sohu.com/a/311647640_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "校园叙事",
+      "observation": "同一首歌串起多段回忆，篇末把问题交还给读者。",
+      "practice": "在第一段点出共同记忆，每段故事前写清讲述者，末尾单独留下一个与开场呼应的问题。"
+    },
+    {
+      "id": "S10",
+      "source": "S",
+      "date": "2019-04-06",
+      "title": "Nature! | 厚积薄发十二载，奋斗自然见回报——带你揭秘这位博士的南大生活",
+      "url": "https://www.sohu.com/a/306357642_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "人物访谈",
+      "observation": "博士经历从研究成果切入，随后落到远程改稿这样的工作细节。",
+      "practice": "开头用一句话交代成果，下一节用一个具体场景展开过程，长访谈中保留当事人的原话。"
+    },
+    {
+      "id": "S11",
+      "source": "S",
+      "date": "2019-04-04",
+      "title": "学术之星 | 王雪莹：科研的道路上，我坚信天道酬勤",
+      "url": "https://www.sohu.com/a/306044093_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "人物访谈",
+      "observation": "王雪莹的学术之星稿件先给人物名片，再讲具体研究经历。",
+      "practice": "把姓名、方向和学院压成简短名片，用一段可核对的项目经历支撑人物观点。",
+      "related": [
+        "S13"
+      ]
+    },
+    {
+      "id": "S12",
+      "source": "S",
+      "date": "2019-03-26",
+      "title": "研职讲堂 | 在南大，比看樱花更重要的是……（内含惊喜礼包）",
+      "url": "https://www.sohu.com/a/303992163_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动预告",
+      "observation": "研职讲堂借校园樱花引出活动，再分项介绍嘉宾，最后落到预约。",
+      "practice": "开场只留一个季节场景，嘉宾档案对齐排列，预约方式紧跟最后一位嘉宾。"
+    },
+    {
+      "id": "S13",
+      "source": "S",
+      "date": "2019-03-06",
+      "title": "学术之星 | 闵尊涛：社会学要回归社会",
+      "url": "https://www.sohu.com/a/299582152_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "人物访谈",
+      "observation": "闵尊涛的访谈从社会学的学科问题起笔，让第一人称回答接住问题。",
+      "practice": "用短问句作小标题，保留受访者第一人称段落，采访者补充说明另起一行。",
+      "related": [
+        "S11"
+      ]
+    },
+    {
+      "id": "S14",
+      "source": "S",
+      "date": "2019-01-03",
+      "title": "《蝴蝶效应2019》| 假如时光可以倒流……",
+      "url": "https://www.sohu.com/a/286487327_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "创意互动",
+      "observation": "《蝴蝶效应2019》借“假如时光可以倒流”提出选择，随后铺开平行故事。",
+      "practice": "同一问题下用甲、乙两条短标题区分走向，两条故事使用相同的时间标记，便于比较。"
+    },
+    {
+      "id": "S15",
+      "source": "S",
+      "date": "2018-11-23",
+      "title": "南大，从A到Z：对你的爱说不完",
+      "url": "https://www.sohu.com/a/277517645_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "校园叙事",
+      "observation": "从 A 到 Z 的字母顺序将分散的校园记忆连起来，每个字母都指向一个具体对象。",
+      "practice": "用大写字母领起段落，每段配一个校园地名或事物名和一行短注，字母顺序保持连续。"
+    },
+    {
+      "id": "S16",
+      "source": "S",
+      "date": "2018-11-01",
+      "title": "学术粉丝见面会 | 国家杰青讲座交流会活动回顾",
+      "url": "https://www.sohu.com/a/272738566_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "国家杰青讲座回顾以“第几则”编号，每则另有小主题和图注。",
+      "practice": "把序号压小、主题放大，照片下一行说明现场人物与当时讨论的问题。"
+    },
+    {
+      "id": "S17",
+      "source": "S",
+      "date": "2018-10-04",
+      "title": "南大健身指南 | 高颜值小哥哥小姐姐手把手教你如何健身入门",
+      "url": "https://www.sohu.com/a/257687879_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "健身指南在动作示范处写有滑动提示，之后用编号分解说明。",
+      "practice": "让动作名称和步骤号始终可见。若改为静态排列，按同样编号顺序展示动作图和说明。"
+    },
+    {
+      "id": "S18",
+      "source": "S",
+      "date": "2018-09-24",
+      "title": "诗意中秋 | 叮咚～旅行小研给您寄来一张明信片",
+      "url": "https://www.sohu.com/a/255895277_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "校园叙事",
+      "observation": "中秋明信片采用旅行者口吻，把诗、图和寄语收进同一个场景。",
+      "practice": "按寄件地分节，每节先放风景再放短诗，末行用落款标出写信人。"
+    },
+    {
+      "id": "S19",
+      "source": "S",
+      "date": "2018-09-11",
+      "title": "很高兴遇见你，未来请多指教——南大研会秋季招新圆满结束！",
+      "url": "https://www.sohu.com/a/253347935_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "秋季招新回顾以数字分节，从期待写到相遇，尾声回到初见场景。",
+      "practice": "以招新前、见面时、结束后的次序排三个小节，首尾各留一句同场景的呼应。"
+    },
+    {
+      "id": "S20",
+      "source": "S",
+      "date": "2018-08-28",
+      "title": "研聚青年 | 你要的南大仙林校区生活攻略，终于来了！",
+      "url": "https://www.sohu.com/a/250604672_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "仙林校区生活攻略信息密集，用生活场景分段，还把补卡等特殊情况单独说明。",
+      "practice": "按办事场景设目录，常规路径先列，补卡等例外另起小标题，便于临时查找。",
+      "related": [
+        "A21",
+        "S32",
+        "S21"
+      ]
+    },
+    {
+      "id": "S21",
+      "source": "S",
+      "date": "2018-08-27",
+      "title": "研聚青年 | @鼓楼的萌新，你有一份生活指南最全攻略待查收！",
+      "url": "https://www.sohu.com/a/250400479_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "鼓楼生活指南从校门定位开始，借编号串起后续去处。",
+      "practice": "第一幅图先标入口，正文编号与图中位置一一对应，地点名放在每段第一行。",
+      "related": [
+        "S20"
+      ]
+    },
+    {
+      "id": "S22",
+      "source": "S",
+      "date": "2018-06-20",
+      "title": "学术大爆炸——文理激辩“人工智能”",
+      "url": "https://www.sohu.com/a/236887157_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "人工智能讨论分别呈现文、理两方的陈述，之后有点评和下次预告。",
+      "practice": "围绕同一个问题前后排两方发言，给点评独立小标题，下一期信息放在文末分隔线下。"
+    },
+    {
+      "id": "S23",
+      "source": "S",
+      "date": "2017-12-27",
+      "title": "研骨班 x 研·讲坛 | 选修课第四讲之“焦虑与逐梦”",
+      "url": "https://www.sohu.com/a/213266376_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "“焦虑与逐梦”讲座从共同问题展开，再区分两位嘉宾的分享。",
+      "practice": "首段把问题写清，用嘉宾姓名作两处分题，各自保留一条有代表性的回答。"
+    },
+    {
+      "id": "S24",
+      "source": "S",
+      "date": "2017-12-16",
+      "title": "南研学典 | 印象笔记?NoteExpress?高效搞定参考文献看这篇就行",
+      "url": "https://www.sohu.com/a/210981482_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "文献管理工具按写作阶段组织说明，操作过程配有截图。",
+      "practice": "把收集、整理、引用作为检索词，截图只保留对应步骤需要辨认的区域，图下注明工具名称。"
+    },
+    {
+      "id": "S25",
+      "source": "S",
+      "date": "2017-12-16",
+      "title": "从你的科研世界路过 | 走近CS战士——计算机科学与技术系",
+      "url": "https://www.sohu.com/a/210981396_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "校园叙事",
+      "observation": "走近计算机系的稿件用玩笑式对话引入，随后按实验室分组，文末交代资料来源。",
+      "practice": "把开头对话控制在两轮内。各实验室以名称和研究方向领起，资料出处集中列在末尾。"
+    },
+    {
+      "id": "S26",
+      "source": "S",
+      "date": "2017-12-09",
+      "title": "“研看•世界”沙龙 | “游学在台湾——一起跨越海峡吧”主题沙龙成功举办",
+      "url": "https://www.sohu.com/a/209651899_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "游学沙龙依次介绍分享者，再汇集可查资源，末尾邀请读者关注下一期。",
+      "practice": "个人经历随讲述者排列，资源名称与链接单列成清单，下一期邀请与清单之间留白。"
+    },
+    {
+      "id": "S27",
+      "source": "S",
+      "date": "2017-11-27",
+      "title": "Don’t Miss | 本周校园活动清单比平常来得要晚一些~",
+      "url": "https://www.sohu.com/a/206983843_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "这期周清单用“迟到”开场，再汇总不同中心的活动时间和地点。",
+      "practice": "让开场只占一行，之后各中心使用统一的日期、时段、地点字段，便于横向查找。",
+      "related": [
+        "S28",
+        "S30",
+        "S31"
+      ]
+    },
+    {
+      "id": "S28",
+      "source": "S",
+      "date": "2017-11-19",
+      "title": "Don’t Miss | 下周南大讲座/文体/求职活动在此，请收好！",
+      "url": "https://www.sohu.com/a/205386768_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "这期周清单分讲座、文体和求职，部分条目带有中英文长标题。",
+      "practice": "用类别做分隔，中文和英文标题分别换行，时地另起一行，避免窄屏下时间被挤散。",
+      "related": [
+        "S27",
+        "S30",
+        "S31"
+      ]
+    },
+    {
+      "id": "S29",
+      "source": "S",
+      "date": "2017-11-18",
+      "title": "明天，你想和校园男神女神一起跑步吗？（内含福利）",
+      "url": "https://www.sohu.com/a/205327074_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动预告",
+      "observation": "公益跑先留下三个人物的剪影，逐人揭晓后再交代集合信息。",
+      "practice": "把三个人物依次编号，揭晓处沿用同一编号，最后集中排集合时间、地点和参与方式。"
+    },
+    {
+      "id": "S30",
+      "source": "S",
+      "date": "2017-11-05",
+      "title": "Don’t miss | 本学期已过半，你的目标都实现了吗？",
+      "url": "https://www.sohu.com/a/202527236_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "周清单借学期过半的提问开场，后面沿用时间、地点相互对齐的条目。",
+      "practice": "把提问放在本周日期范围前面，清单内统一时间格式，同日项目按先后排列。",
+      "related": [
+        "S27",
+        "S28",
+        "S31"
+      ]
+    },
+    {
+      "id": "S31",
+      "source": "S",
+      "date": "2017-10-29",
+      "title": "Don’t Miss | 老板，这里有一笔大单是校园活动清单",
+      "url": "https://www.sohu.com/a/201033055_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "“一笔大单”的口语开场改变了语气，后续依旧保留周清单的固定字段。",
+      "practice": "只更新每周导语，沿用活动名称、时间、地点的固定顺序，方便老读者直接扫读。",
+      "related": [
+        "S27",
+        "S28",
+        "S30"
+      ]
+    },
+    {
+      "id": "S32",
+      "source": "S",
+      "date": "2017-08-31",
+      "title": "研途有我 | 南大仙林校区生活指南还有5秒到达战场……",
+      "url": "https://www.sohu.com/a/168765626_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "2017 级仙林生活指南按用餐时段等日常需求展开，信息和年级紧密相关。",
+      "practice": "保留按生活时段划分的章节，每年重新核对价格、开放时间和适用年级，并在页首标注版本。",
+      "related": [
+        "A21",
+        "S20"
+      ]
+    },
+    {
+      "id": "S33",
+      "source": "S",
+      "date": "2017-06-09",
+      "title": "“羽”你同行 | 南京大学校研会及四院联谊羽毛球大赛顺利进行！",
+      "url": "https://www.sohu.com/a/147716938_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "活动回顾",
+      "observation": "羽毛球大赛用项目名标明比赛图组，末尾还有工作人员的花絮。",
+      "practice": "一个项目使用一组照片和一行图注，比赛结果之后单独留一小节致谢幕后同学。"
+    },
+    {
+      "id": "S34",
+      "source": "S",
+      "date": "2017-04-12",
+      "title": "21世纪各类型国产剧“琅琊榜”：说起优质国产剧，你能想到几部？",
+      "url": "https://www.sohu.com/a/133582713_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "校园叙事",
+      "observation": "影视榜单分类型介绍剧目，采用相同的评介顺序。",
+      "practice": "类型做大标题，片名做小标题，各条都按作品信息、简评、推荐原因排列。"
+    },
+    {
+      "id": "S35",
+      "source": "S",
+      "date": "2017-03-31",
+      "title": "探店 | 为你奉上最全最新的南大校园咖啡馆指南（本文宜收藏）",
+      "url": "https://www.sohu.com/a/131414303_673214",
+      "evidence": "搜狐同名号文章",
+      "category": "实用指南",
+      "observation": "校园咖啡馆以店名和特色关键词区分，地图与食物照片提供不同线索。",
+      "practice": "每家店先排店名和一个特色词，附近景图及地图位置，地图中的编号与目录对应。"
+    },
+    {
+      "id": "E01",
+      "title": "南大宿舍图鉴 |嗨！你好吗？",
+      "attribution": "新浪页面注明稿件来自南京大学。文末并列列出南大学工、南大研会两个微信公众号，无法把某一节单独归于其中一方。",
+      "reviewed": "核过转载正文、署名和日期，桌面版及手机版按同一篇登记。",
+      "bodyImageSlots": 20,
+      "imagePlacement": "20 处图位。室内布置一节先有两处引图，接八组风格标题和照片位置。宿舍群名一节有两处引图、七处投稿图，末尾一图转入短句。",
+      "observation": "从寒假想念宿舍写起，先按房间布置分组，再按群名背后的故事分组。前半看共同空间，后半听住在其中的人说话。",
+      "interaction": "正文以图文和投稿自述相接。网页顶部的分享控件属于转载站，未据此判断微信交互。",
+      "practice": "同一场活动有全景与个人投稿时，先让读者认出地点，再切到第一人称。前半固定图名位置，后半用署名引出故事。",
+      "source": "E",
+      "site": "新浪新闻转载南京大学稿件",
+      "articleType": "校园叙事",
+      "category": "校园叙事",
+      "evidenceClass": "joint",
+      "evidence": "两号并列来源",
+      "date": "2021-02-07",
+      "url": "https://news.sina.com.cn/c/2021-02-07/doc-ikftssap4639660.shtml"
+    },
+    {
+      "id": "E02",
+      "title": "〖研会〗国家公祭日•“触摸历史，筑梦中华”——“读”南京大屠杀研究经典书籍",
+      "attribution": "末段注明该系列在南大研会、南大历史系研会、南大青年等微信平台陆续推出。图文署名为历史学系研究生会。",
+      "reviewed": "读到校内十书合辑、馆藏说明、发布渠道和图文署名。不能用合辑推算公众号分篇数量。",
+      "bodyImageSlots": 10,
+      "imagePlacement": "十个书名后各有一处图位，随后才是简介和馆藏说明。",
+      "observation": "引言解释选书背景，十个编号顺次列出书名、介绍和检索信息。无馆藏的条目也单独说明。",
+      "interaction": "校内合辑提供索书号和馆藏地点，未见翻页或展开提示。",
+      "practice": "把读者下一步会用到的索书号和馆藏地固定在每本书的末两行。空缺另写状态，避免读者误以为漏排。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "阅读书单",
+      "category": "实用指南",
+      "evidenceClass": "distribution",
+      "evidence": "微信发布线索",
+      "date": "2014-12-15",
+      "url": "https://tuanwei.nju.edu.cn/32/88/c26265a406152/page.htm",
+      "related": [
+        "E05",
+        "E03"
+      ]
+    },
+    {
+      "id": "E03",
+      "title": "〖研会〗活动预告•“南大悦读挑战·图书漂流”第四届大型校园赠书活动",
+      "attribution": "活动规则要求读者在南大研会微信的历史消息中找到本次活动新闻。校内页标明研究生会等单位主办，未注明网页和微信稿逐字相同。",
+      "reviewed": "读到赠书预告、参与规则、活动时地及附录。仅核对校内页所写的历史入口。",
+      "bodyImageSlots": 6,
+      "imagePlacement": "开头一处，书籍整理说明前一处，附录标题下接三处，安排之后再一处，共六处。",
+      "observation": "先介绍赠书，再交代参与条件、时地与主协办，最后把另一个阅读计划的背景集中放到附录。",
+      "interaction": "正文列出扫码、查看历史消息等操作。文字可见，未扫描二维码或打开相关链接。",
+      "practice": "一项必做、两项任选的流程，用第一行写清共同前提。两种可选方式排在同一级，背景材料移到末尾。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "活动预告",
+      "category": "活动预告",
+      "evidenceClass": "distribution",
+      "evidence": "微信发布线索",
+      "date": "2014-10-08",
+      "url": "https://tuanwei.nju.edu.cn/31/ee/c26265a405998/page.htm",
+      "related": [
+        "E02"
+      ]
+    },
+    {
+      "id": "E04",
+      "title": "〖研会〗“恋爱公开课”第三讲：我最喜爱的爱情瞬间有奖评选",
+      "attribution": "校研会文化部署名。步骤中写明可由南大研会微信历史消息找到本次活动文章。",
+      "reviewed": "核对校内评选规则、期限、六则节选和末尾图文署名。",
+      "bodyImageSlots": 1,
+      "imagePlacement": "正文开头有一处图位，位于投票标题之前，节选区未见逐条配图。",
+      "observation": "先用字母区分参与步骤，再列时间、对象和结果公布安排，末尾连续展示六条投稿。",
+      "interaction": "有外部投票入口和历史消息操作文字，未访问投票页，也未实测微信。",
+      "practice": "评选页将截止时间放在参与说明旁。入选节选独立编号，并留出与征集页核对同一截止时间的校对环节。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "征集评选",
+      "category": "公告通知",
+      "evidenceClass": "distribution",
+      "evidence": "微信发布线索",
+      "date": "2014-12-03",
+      "url": "https://tuanwei.nju.edu.cn/32/63/c26265a406115/page.htm",
+      "related": [
+        "E06"
+      ]
+    },
+    {
+      "id": "E05",
+      "title": "〖研会〗大事记•研会本学期活动回顾总结",
+      "attribution": "文末将文字和图片均署给南大研会。该校内页同时回顾微信公众号发布情况，不能据此认定这份总结本身在微信刊出。",
+      "reviewed": "读到学期总览、七个工作主题、活动细目及末尾署名。",
+      "bodyImageSlots": 13,
+      "imagePlacement": "正文共十三处图位。迎新一处，组织建设两处，内外交流三处，服务同学四处，篮球联赛一处，最后的主题活动两处。",
+      "observation": "开头直接进入学期回望。同一个主题里按日期叙述，交流、服务等部分另分小标题，就业实践只用一段文字。",
+      "interaction": "日期和标题可顺序阅读。未见要求展开、滑动或点击照片的提示。",
+      "practice": "年度报告按材料数量分配篇幅。项目密集的章节先分小题再排照片，只有一个结果的项目直接写清日期和成果。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "年度回望",
+      "category": "年度回望",
+      "evidenceClass": "signed",
+      "evidence": "研会署名",
+      "date": "2015-01-04",
+      "url": "https://tuanwei.nju.edu.cn/32/c7/c26265a406215/page.htm",
+      "related": [
+        "A20",
+        "E02"
+      ]
+    },
+    {
+      "id": "E06",
+      "title": "〖研会〗“恋爱公开课”第三讲：爱情的样子，说说你的爱情瞬间有奖投稿活动",
+      "attribution": "页面署名为南大研会，正文也写明由南大研会征稿，并列出官方微信投稿渠道。",
+      "reviewed": "读到示例、征稿对象、两条要求、投稿和评选时间、入口、奖励及署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "用四个校园生活片段示范征稿尺度，再提出问题。要求和时间表紧跟邀请，参与路径在后。",
+      "interaction": "可见菜单操作说明和外部投稿链接，未进入菜单或表单。",
+      "practice": "先给两三则长度合适的范例，再把投稿、评选和公布排成三个时间节点。每个节点写明读者当时要做什么。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "征稿通知",
+      "category": "公告通知",
+      "evidenceClass": "signed",
+      "evidence": "研会署名",
+      "date": "2014-11-25",
+      "url": "https://tuanwei.nju.edu.cn/32/43/c26265a406083/page.htm",
+      "related": [
+        "E04"
+      ]
+    },
+    {
+      "id": "E07",
+      "title": "〖研会〗春游金陵——“恋爱公开课”招募踏青小伙伴",
+      "attribution": "校内页文末明确由南大研会署名撰文，未标注公众号首发。",
+      "reviewed": "读到春日引子、六个编号段和撰文署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "开头以校园花期带入出游，随后依次写时间、地点、流程、注意事项、要求和报名。流程和注意事项内部又有编号。",
+      "interaction": "原页写的是短信报名。未见可点按展开的说明，未记录联系人或号码。",
+      "practice": "把活动日期和地点放在开头，流程按出发、活动、返程排列。天气变化提醒紧跟日期，报名截止另起一行。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "活动预告",
+      "category": "活动预告",
+      "evidenceClass": "signed",
+      "evidence": "研会署名",
+      "date": "2015-03-24",
+      "url": "https://tuanwei.nju.edu.cn/32/ea/c26265a406250/page.htm"
+    },
+    {
+      "id": "E08",
+      "title": "〖研会〗“恋爱公开课”第二讲·杭祝洪：正确恋爱观的建立，前期选择尤为重要",
+      "attribution": "提问者完整写作南大研会，文末署校研会文化部。",
+      "reviewed": "从前期问卷进度读到三轮问答、活动寄语和署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "开篇把调查结果交代给读者，再向受访者提出两个较长的问题，最后用一句活动祝愿收住。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "系列首篇先用一行交代问题来自哪里。首轮保留提问方全称，结尾的短寄语单独留一行，方便读者辨认落点。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-17",
+      "url": "https://tuanwei.nju.edu.cn/32/2a/c26265a406058/page.htm",
+      "related": [
+        "E09"
+      ]
+    },
+    {
+      "id": "E09",
+      "title": "〖研会〗“恋爱公开课”第二讲·蔡颖蔚：至诚交友，珍惜相遇，倾情相对",
+      "attribution": "五个提问均署南大研会。校研会文化部署文，导语还提及研会微信。",
+      "reviewed": "读到栏目导语、五轮问答和撰文署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "前两问延续前一位受访者的话题，后半转到实验室生活等具体情境。长回答中间穿插只有一句的短答。",
+      "interaction": "导语提示可通过研会微信查询活动。未见正文交互动画的说明。",
+      "practice": "同题访谈沿用相同的前两问，页首写明本期人物。把每位嘉宾独有的经历留给后半篇，让相同提纲产生不同内容。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-18",
+      "url": "https://tuanwei.nju.edu.cn/32/2d/c26265a406061/page.htm",
+      "related": [
+        "E08"
+      ]
+    },
+    {
+      "id": "E10",
+      "title": "〖研会〗“恋爱公开课”第二讲·黄菡：大学里不谈恋爱，只能说是一种遗憾",
+      "attribution": "撰文署校研会宣传部。校团委系列总结将该访谈列在九个专题中。",
+      "reviewed": "读到讲座结束后的采访引言、三个小题、末段和署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "正文由记者转述，三个小题先写普遍困惑，再让读者审视自身，最后谈观念偏差。调查数字出现在追问之前。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "长篇转述可以让问题做小标题。先写数字，再写记者因这个数字提出的问题，保留数据与引语的联系。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "series",
+      "evidence": "同系列专题",
+      "date": "2014-11-19",
+      "url": "https://tuanwei.nju.edu.cn/32/34/c26265a406068/page.htm",
+      "related": [
+        "E11"
+      ]
+    },
+    {
+      "id": "E11",
+      "title": "〖研会〗“恋爱公开课”第二讲·桑志芹：择你所爱·爱你所择 ——记名家诊评之“研究生爱情面面观”",
+      "attribution": "校内稿写明南京大学研究生会主办。讲座主题与校团委系列总结列出的桑志芹专题相符，页面未标为微信转载。",
+      "reviewed": "读到讲座过程、课件摘录及主讲人简介。",
+      "bodyImageSlots": 1,
+      "imagePlacement": "讲座纪要与课件整理之间有一处图位，正文其他段落未见图位。",
+      "observation": "前半按现场流程报道，后半用字母、要点和算式整理课件。摘录数次注明课件出处，末尾再附人物简介。",
+      "interaction": "文中描写现场听众提问，同时列出后续活动渠道。未见页面点按或展开提示。",
+      "practice": "讲座回顾设两个阅读层次。忙碌的读者先读现场纪要，继续往下能看到逐条整理的讲授内容。每组摘录就近标注出处。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "讲座回顾",
+      "category": "活动回顾",
+      "evidenceClass": "series",
+      "evidence": "同系列专题",
+      "date": "2014-11-20",
+      "url": "https://tuanwei.nju.edu.cn/32/36/c26265a406070/page.htm",
+      "related": [
+        "E10"
+      ]
+    },
+    {
+      "id": "E12",
+      "title": "〖研会〗“恋爱公开课”第二讲·刘德溯：在南大好好“利用”恋爱资源",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，导语指出问题采自校园论坛。",
+      "reviewed": "读到问题出处、发言简称、五轮问答及署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "先请嘉宾给整体建议，接着剖开毕业后不同去向的场景，沿着上一次回答追问，最后转入生活规划。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "围绕同一情境的追问接在上一答后，收紧段间距。换到新的生活问题再加一层留白，读者能看出话题边界。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-22",
+      "url": "https://tuanwei.nju.edu.cn/32/3b/c26265a406075/page.htm",
+      "related": [
+        "E13"
+      ]
+    },
+    {
+      "id": "E13",
+      "title": "〖研会〗“恋爱公开课”第二讲·刘德溯：在恋爱中女生更需要一种安全感",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，导语还直接回指刘德溯的前一篇访问。",
+      "reviewed": "从上期回顾读到十二轮长短问答、故事结局和活动寄语。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "一句话回顾上期，主体由连续追问推动。末段转向旅途中一只枕头的故事，短问短答交代细节和后续。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "续篇开头只复述上一期的核心问题。后半进入具体故事时，保留两轮短对话的节奏，不给每句另设小标题。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-25",
+      "url": "https://tuanwei.nju.edu.cn/32/3e/c26265a406078/page.htm",
+      "related": [
+        "E12"
+      ]
+    },
+    {
+      "id": "E14",
+      "title": "〖研会〗“恋爱公开课”第二讲·费俊峰：避免恋爱中的婴儿幻想(一)",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，这是同题四篇的第一篇。",
+      "reviewed": "读到受访者专业背景、三次提问、末答分段和署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "人物履历在问答前一次给足。前两问来自日常说法，末问从一般建议延伸到理论概念和生活例子。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "长答出现概念时，只在首次出现处强调术语，下一段紧接例子。把较长的嘉宾履历留在系列首篇。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-26",
+      "url": "https://tuanwei.nju.edu.cn/32/46/c26265a406086/page.htm",
+      "related": [
+        "E15",
+        "E16",
+        "E17"
+      ]
+    },
+    {
+      "id": "E15",
+      "title": "〖研会〗“恋爱公开课”第二讲·费俊峰：避免恋爱中的婴儿幻想(二)",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，标题用括号序号承接上篇。",
+      "reviewed": "核过四段问答、标题序号及署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "四个提问各是一段具体处境，分别涉及家人、异地、收入和相处时间。每个问题后直接接对应回答。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "采访内容若天然分成四个独立情境，可在题前排简短关键词。题号与回答共享同一左边线，便于回找。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-26",
+      "url": "https://tuanwei.nju.edu.cn/32/4d/c26265a406093/page.htm",
+      "related": [
+        "E14",
+        "E16",
+        "E17"
+      ]
+    },
+    {
+      "id": "E16",
+      "title": "〖研会〗“恋爱公开课”第二讲·费俊峰：避免恋爱中的婴儿幻想（三）",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，该页是四篇中的第三篇。",
+      "reviewed": "读到两组完整问题、回应及末尾署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "同样的栏目开头之后只安排两问。第一问谈观念冲突，第二问换成每天在学校与医院之间通勤的生活细节。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "短篇只保留两组有分量的问答。用一次明显的段间停顿表示换题，标题沿用前篇的序号位置。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-27",
+      "url": "https://tuanwei.nju.edu.cn/32/54/c26265a406100/page.htm",
+      "related": [
+        "E14",
+        "E15",
+        "E17"
+      ]
+    },
+    {
+      "id": "E17",
+      "title": "〖研会〗“恋爱公开课”第二讲·费俊峰：避免恋爱中的婴儿幻想（四）",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，该页为同题四篇中的末篇。",
+      "reviewed": "核过嘉宾导语、五组问题、末答及署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "五问从如何理解自己，写到不同关系中的具体选择。最后一问带出明确的时间跨度，回答后直接落款。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "连载末篇保留与前三期相同的标题和序号结构，让最具体的情境压轴。最后一答与署名之间留明显空白。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-28",
+      "url": "https://tuanwei.nju.edu.cn/32/5c/c26265a406108/page.htm",
+      "related": [
+        "E14",
+        "E15",
+        "E16"
+      ]
+    },
+    {
+      "id": "E18",
+      "title": "〖研会〗“恋爱公开课”第二讲·张红军：真正的幸福，缘自精神层面的“门当户对”",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，引言列出前几位受访者。",
+      "reviewed": "读到往期点名、五轮问答和署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "开场交代这一期在系列中的位置，前四问围绕不同社会观点，末问留给受访者自行归纳，回答落回标题。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "先用一行标明系列进度，将受访者提炼出的中心句放在结尾，标题截取同一主题。中段无需反复重复结论。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-11-30",
+      "url": "https://tuanwei.nju.edu.cn/32/5d/c26265a406109/page.htm",
+      "related": [
+        "E20"
+      ]
+    },
+    {
+      "id": "E19",
+      "title": "〖研会〗“恋爱公开课”第二讲·刘慧：恋爱是一种技能的训练",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，正文按采访者与受访者的简称区分说话人。",
+      "reviewed": "核过四次提问、各答内部的连续段落和最后的分众寄语。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "一次回应有时连写两三段。前几问从院系生活转到校园与工作场景，收尾请嘉宾分别对两类同学寄语。",
+      "interaction": "正文未见点按、切换或滑动提示。未核实微信动效。",
+      "practice": "长回答只在开头标一次发言人。续段沿用同一缩进，到下一问才重新起头。双对象寄语各占一行。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-12-02",
+      "url": "https://tuanwei.nju.edu.cn/32/5f/c26265a406111/page.htm"
+    },
+    {
+      "id": "E20",
+      "title": "〖研会〗“恋爱公开课”第二讲·汪萍：恋爱中的双方是平等的",
+      "attribution": "开头的对话说明明确将“研”解释为南大研会，收官说明记录九位嘉宾、十三期推送及南大研会微信等后续渠道。",
+      "reviewed": "读到四组问答、系列总期数、后续安排与署名。",
+      "bodyImageSlots": 0,
+      "imagePlacement": "校内页正文区未见图片占位，未把站点标识和页尾图计入。",
+      "observation": "首答按多层原因分段，后续问答逐渐具体。最后另设结束语，从单次采访转回整个活动及下一阶段。",
+      "interaction": "可见后续活动的多渠道提示。未见本页切换、滑动或揭晓动作的说明。",
+      "practice": "末篇在最后一答后增加简短的系列结语，分别写完结篇数和下一场安排，让读者识别采访已结束。",
+      "source": "E",
+      "site": "共青团南京大学委员会",
+      "articleType": "人物访谈",
+      "category": "人物访谈",
+      "evidenceClass": "interview",
+      "evidence": "研会提问",
+      "date": "2014-12-03",
+      "url": "https://tuanwei.nju.edu.cn/32/60/c26265a406112/page.htm",
+      "related": [
+        "E18"
+      ]
+    }
+  ]
+}

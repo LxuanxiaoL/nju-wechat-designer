@@ -1,0 +1,23 @@
+# Local runtime files
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# Working copies, captures and exports
+outputs/
+*.webarchive
+*_files/
+*.zip
+source.html
+body.html
+preview.html
+article.json
+effects.json
+preview.json
+layout.json
+*.log

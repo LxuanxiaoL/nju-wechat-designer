@@ -1,0 +1,5 @@
+interface:
+  display_name: "nju-wechat-designer"
+  short_description: "南大研会图文设计，微信全文读取与本地预览、秀米排版、HTML 检测和双内核实测"
+  brand_color: "#546C61"
+  default_prompt: "使用 $nju-wechat-designer，微信链接用内置脚本完整保存，只预览本地副本。按我指定的方式处理图文，新稿未指定交付方式时在秀米排版并保存。"
