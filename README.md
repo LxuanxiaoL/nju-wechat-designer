@@ -4,7 +4,7 @@
 
 ## 1. 让 AI 帮你安装
 
-在支持 Skills 的 Codex 中，**复制下面整段话发给 AI 即可**。这是公开仓库，正常下载无需登录 GitHub，也无需提供访问令牌。
+在 Codex 中，**复制下面整段话发给 AI**，让它安装技能并运行自检。
 
 ```text
 请使用 $skill-installer 从下面的 GitHub 目录安装 nju-wechat-designer。
@@ -13,7 +13,7 @@ https://github.com/LxuanxiaoL/nju-wechat-designer/tree/main/skills/nju-wechat-de
 安装参数为
 --repo LxuanxiaoL/nju-wechat-designer --path skills/nju-wechat-designer --ref main
 
-若直接下载失败，请使用 --method git 从公开仓库安装。
+若直接下载失败，请改用 --method git 安装。
 如果已经安装过，请先检查版本与本地修改，保留我的自定义内容。
 安装完成后，进入安装目录运行 python -B -X utf8 scripts/selfcheck.py，
 macOS 可用 python3。请告诉我安装位置、自检结果和还缺哪些依赖。
