@@ -7,31 +7,32 @@
 在支持 Skills 的 Codex 中，复制下面整段话发给 AI 即可。**使用私有仓库时，你登录的 GitHub 账号需要有读取权限。** 请在本机完成 GitHub 登录，不要把密码、验证码或访问令牌发到对话里。
 
 ```text
-请使用 $skill-installer 帮我安装这个 Codex Skill。
+请使用 $skill-installer 从下面的 GitHub 目录安装 nju-wechat-designer。
+https://github.com/LxuanxiaoL/nju-wechat-designer/tree/main/skills/nju-wechat-designer
 
-仓库 https://github.com/LxuanxiaoL/nju-wechat-designer
-分支 main，安装路径为仓库根目录 .，Skill 名称为 nju-wechat-designer。
-请使用 --repo LxuanxiaoL/nju-wechat-designer --path . --ref main --name nju-wechat-designer。
-若直接下载失败，请用本机已有的 GitHub 权限和 --method git 安装。
+安装参数为
+--repo LxuanxiaoL/nju-wechat-designer --path skills/nju-wechat-designer --ref main
+
+若直接下载失败，请使用本机已有的 GitHub 权限和 --method git 安装。
 如果已经安装过，请先检查版本与本地修改，保留我的自定义内容。
 安装完成后，进入安装目录运行 python -B -X utf8 scripts/selfcheck.py，
 macOS 可用 python3。请告诉我安装位置、自检结果和还缺哪些依赖。
 ```
 
-在下一轮对话输入 `$nju-wechat-designer`，看到同名技能后即可使用。如果没有显示，重新打开 Codex 或新建对话。仓库根目录已经包含 [SKILL.md](SKILL.md)，安装时不需要再加一层同名目录。全文读取、微信结构检测和 wechat-layout 均已随包提供。
+在下一轮对话输入 `$nju-wechat-designer`，看到同名技能后即可使用。如果没有显示，重新打开 Codex 或新建对话。安装源是 [skills/nju-wechat-designer](skills/nju-wechat-designer)，其中直接包含 `SKILL.md` 和四个配套目录。全文读取、微信结构检测和 wechat-layout 均已随包提供。
 
 <details>
 <summary>手动安装，适用于 Windows 和 macOS</summary>
 
-使用已有仓库权限的 Git 环境。下面的命令适用于 PowerShell 和 macOS 终端，目标路径按默认的 Codex 目录填写。自定义了 `CODEX_HOME` 时，改用其中的 `skills` 目录。
+1. 在 GitHub 选择 **Code → Download ZIP** 并解压。也可以用 Git 克隆整个仓库。
+2. 进入解压后的 `skills` 目录，将其中的 `nju-wechat-designer` 整个文件夹复制到本机的 Skills 目录。Windows 默认是 `%USERPROFILE%\.codex\skills\`，macOS 默认是 `~/.codex/skills/`。自定义了 `CODEX_HOME` 时，请使用该目录下的 `skills` 文件夹。已有同名目录时先检查差异，不要直接覆盖。
+3. 确认安装路径是 `skills/nju-wechat-designer/SKILL.md`，同级还有 `agents`、`assets`、`references`、`scripts`。进入含 `SKILL.md` 的目录再运行自检。
 
 ```sh
-git clone https://github.com/LxuanxiaoL/nju-wechat-designer.git "$HOME/.codex/skills/nju-wechat-designer"
-cd "$HOME/.codex/skills/nju-wechat-designer"
 python -B -X utf8 scripts/selfcheck.py
 ```
 
-也可以在 GitHub 选择 **Code → Download ZIP**，解压后将含 `SKILL.md` 的文件夹改名为 `nju-wechat-designer`，放到 `~/.codex/skills/`。保留 `agents`、`assets`、`references` 与 `scripts` 四个子目录。已有同名目录时先检查差异，不要直接覆盖。
+输出出现“离线检查通过”后，继续下方的第一次使用示例。macOS 可把 `python` 换为 `python3`。
 
 </details>
 
@@ -80,7 +81,7 @@ python -B -X utf8 scripts/selfcheck.py
 python -B -X utf8 scripts/read_article.py "https://mp.weixin.qq.com/s/替换为文章标识" --out-dir "../本期原件" --preview --fetch-assets
 ```
 
-读取文章只需 Python 标准库。自动交互测试还需 Node.js 20+ 和 npm。Windows 使用系统 Edge 和 Playwright WebKit，macOS 使用系统 Safari 和 Chromium。首次准备会下载测试组件，详见[双内核测试说明](references/browser-check.md)。
+读取文章只需 Python 标准库。自动交互测试还需 Node.js 20+ 和 npm。Windows 使用系统 Edge 和 Playwright WebKit，macOS 使用系统 Safari 和 Chromium。首次准备会下载测试组件，详见[双内核测试说明](skills/nju-wechat-designer/references/browser-check.md)。
 
 ```sh
 python -B -X utf8 scripts/browser_check.py --prepare
@@ -95,9 +96,9 @@ python -B -X utf8 scripts/browser_check.py "../本期原件/source.html" --local
 
 ## 参考资料
 
-- [Skill 入口与交付标准](SKILL.md)
-- [全文读取、资源保存与本地预览](references/reader-guide.md)
-- [HTML 联合检测和优化](references/html-workflow.md)
-- [视觉与动效验收](references/review.md)
+- [Skill 入口与交付标准](skills/nju-wechat-designer/SKILL.md)
+- [全文读取、资源保存与本地预览](skills/nju-wechat-designer/references/reader-guide.md)
+- [HTML 联合检测和优化](skills/nju-wechat-designer/references/html-workflow.md)
+- [视觉与动效验收](skills/nju-wechat-designer/references/review.md)
 
-随包保留 [read-wechat-articles 的 MIT 许可](scripts/vendor/read_wechat_articles/LICENSE)、[wechat-layout 的 MIT 许可](scripts/vendor/wechat_layout/LICENSE)及微信结构检测器内附的第三方许可。品牌标识、关注码和样本资料请按各自授权范围使用。
+随包保留 [read-wechat-articles 的 MIT 许可](skills/nju-wechat-designer/scripts/vendor/read_wechat_articles/LICENSE)、[wechat-layout 的 MIT 许可](skills/nju-wechat-designer/scripts/vendor/wechat_layout/LICENSE)及微信结构检测器内附的第三方许可。品牌标识、关注码和样本资料请按各自授权范围使用。
