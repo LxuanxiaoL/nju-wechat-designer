@@ -1,0 +1,221 @@
+"""Refresh the installed skill from the public GitHub main branch. Standard library only."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+from http.client import HTTPException
+import io
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+import urllib.request
+import zipfile
+
+NAME = "nju-wechat-designer"
+REPO = "LxuanxiaoL/" + NAME
+ROOT = Path(__file__).resolve().parents[1]
+PREFIX = "skills/" + NAME + "/"
+BASELINE = "scripts/release.json"
+LIMIT = 32 * 1024 * 1024
+REQUIRED = {"SKILL.md", "agents/openai.yaml", "scripts/update_skill.py",
+            "scripts/selfcheck.py", "references/native.md", "references/style-selection.md"}
+
+
+class UpdateError(Exception):
+    pass
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def fetch(url, limit, timeout):
+    request = urllib.request.Request(url, headers={"User-Agent": NAME, "Cache-Control": "no-cache"})
+    with urllib.request.build_opener(NoRedirect).open(request, timeout=timeout) as response:
+        payload = response.read(limit + 1)
+    if len(payload) > limit:
+        raise UpdateError("下载内容超出大小限制")
+    return payload
+
+
+def head():
+    # Public Git reference advertisement. No API token, git installation or credential helper.
+    data = fetch(f"https://github.com/{REPO}.git/info/refs?service=git-upload-pack", 1024 * 1024, 7)
+    match = re.search(rb"[0-9a-fA-F]{4}([0-9a-f]{40}) refs/heads/main(?:\x00|\n)", data)
+    if not match:
+        raise UpdateError("无法确认 GitHub main 分支")
+    return match[1].decode("ascii")
+
+
+def safe_name(name):
+    parts = name.split("/")
+    if name != "SKILL.md" and (len(parts) < 2 or parts[0] not in {"agents", "scripts", "assets", "references"}):
+        raise UpdateError("更新包含范围外的路径")
+    if any(not re.fullmatch(r"[A-Za-z0-9_][-A-Za-z0-9_.]*", p) or p.endswith(".")
+           or re.fullmatch(r"(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", p) for p in parts):
+        raise UpdateError("更新文件名无效")
+    return name
+
+
+def read_package(data, revision):
+    # Read only the pinned skill subtree. Never extract archive paths directly.
+    prefix = f"{NAME}-{revision}/{PREFIX}"
+    result, used = {}, set()
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        if archive.comment != revision.encode("ascii"):
+            raise UpdateError("下载包的提交号与 main 不一致")
+        total = 0
+        for item in archive.infolist():
+            if not item.filename.startswith(prefix) or item.is_dir():
+                continue
+            name = safe_name(item.filename[len(prefix):])
+            total += item.file_size
+            if (total > LIMIT or len(result) >= 500 or name.casefold() in used
+                    or stat.S_IFMT(item.external_attr >> 16) not in (0, stat.S_IFREG)):
+                raise UpdateError("下载包包含重复文件、特殊文件或超限内容")
+            used.add(name.casefold())
+            result[name] = archive.read(item)
+    if not REQUIRED <= result.keys() or f"\nname: {NAME}\n".encode() not in result["SKILL.md"]:
+        raise UpdateError("新版 Skill 内容不完整")
+    return result
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def local_bytes(root, name):
+    path = root
+    for part in safe_name(name).split("/"):
+        path /= part
+        if path.is_symlink() or (path.exists() and
+                getattr(path.lstat(), "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+            raise UpdateError("安装目录包含链接，请先核对 " + name)
+    if path.exists() and (not path.is_file() or path.stat().st_size > LIMIT):
+        raise UpdateError("本地文件异常 " + name)
+    return path.read_bytes() if path.exists() else None
+
+
+def plan(root, old, new):
+    changes = {}
+    conflicts = []
+    for name in sorted(old.keys() | new.keys()):
+        current = local_bytes(root, name)
+        target = new.get(name)
+        # Leave custom changes alone when the publisher has not touched that file.
+        if current == target or (target is not None and digest(target) == old.get(name)):
+            continue
+        if current is not None and digest(current) != old.get(name):
+            conflicts.append(name)
+        elif current is None and name in old:
+            conflicts.append(name)
+        else:
+            changes[name] = (current, target)
+    if conflicts:
+        raise UpdateError("以下文件存在本地修改或缺少版本记录，已保留本地版：" + "、".join(conflicts[:5]))
+    return changes
+
+
+def replace_file(file, content):
+    if content is None:
+        file.unlink()
+        return
+    file.parent.mkdir(parents=True, exist_ok=True)
+    f = tempfile.NamedTemporaryFile(dir=file.parent, delete=False)
+    tmp = Path(f.name)
+    try:
+        with f:
+            f.write(content)
+        os.replace(tmp, file)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def verify_package(package):
+    with tempfile.TemporaryDirectory(prefix="nju-skill-check-") as folder:
+        stage = Path(folder) / NAME
+        for name, content in package.items():
+            file = stage / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(content)
+        proc = subprocess.run([sys.executable, "-B", "-X", "utf8", "scripts/selfcheck.py"],
+                              cwd=stage, capture_output=True, timeout=45)
+        if proc.returncode:
+            raise UpdateError("下载包未通过离线自检")
+
+
+def install(root, changes, state_path, record):
+    applied = []
+    try:
+        for name, (before, after) in changes.items():
+            if local_bytes(root, name) != before:
+                raise UpdateError("安装期间文件发生变化 " + name)
+            replace_file(root / name, after)
+            applied.append(name)
+        for name in applied:
+            if local_bytes(root, name) != changes[name][1]:
+                raise UpdateError("写入校验未通过 " + name)
+        replace_file(state_path, json.dumps(record, sort_keys=True).encode())
+    except BaseException:
+        for name in reversed(applied):
+            before, after = changes[name]
+            if local_bytes(root, name) == after:
+                replace_file(root / name, before)
+        raise
+
+
+def update(root, state_path, *, check=False):
+    revision = head()
+    state = json.loads(state_path.read_bytes()) if state_path.is_file() else {}
+    if not isinstance(state, dict) or not isinstance(state.get("files", {}), dict):
+        raise UpdateError("版本记录不可用")
+    baseline = local_bytes(root, BASELINE)
+    old = state.get("files")
+    # A manual reinstall of a different package invalidates the last cached revision.
+    if baseline is not None and (old is None or digest(baseline) != old.get(BASELINE)):
+        old = json.loads(baseline)
+        if not isinstance(old, dict):
+            raise UpdateError("本地初始版本记录无效")
+        old[BASELINE] = digest(baseline)
+    elif state.get("commit") == revision and old and REQUIRED <= old.keys():
+        return "已是最新版", revision, []
+    package = read_package(fetch(f"https://codeload.github.com/{REPO}/zip/{revision}", LIMIT, 18), revision)
+    changes = plan(root, old or {}, package)
+    if check:
+        return ("有更新" if changes else "已是最新版"), revision, list(changes)
+    if changes:
+        verify_package(package)
+    record = {"commit": revision, "files": {n: digest(b) for n, b in package.items()}}
+    install(root, changes, state_path, record)
+    return ("已更新" if changes else "已是最新版"), revision, list(changes)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="新稿开工前检查 GitHub，并自动更新当前安装的 Skill。")
+    parser.add_argument("--check", action="store_true", help="只查询，不修改安装文件和缓存")
+    args = parser.parse_args()
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
+    state_path = home / "cache" / NAME / "installed.json"
+    try:
+        if not args.check and (ROOT != home / "skills" / NAME or (ROOT / ".git").exists()):
+            raise UpdateError("请在 CODEX_HOME 下已安装的 Skill 中执行，源码工作区不会被改写")
+        status, revision, names = update(ROOT, state_path, check=args.check)
+        print(f"{NAME} {status}（main {revision[:12]}，差异 {len(names)} 个文件）")
+        if status == "已更新":
+            print("请从安装目录重新读取 SKILL.md 和本篇所需指南，本篇无需再检查更新。")
+        return 0
+    except (OSError, ValueError, TypeError, UpdateError, zipfile.BadZipFile, HTTPException,
+            RuntimeError, subprocess.SubprocessError) as exc:
+        reason = str(exc) if isinstance(exc, UpdateError) else type(exc).__name__
+        print(f"未完成更新（{reason}）。请使用可用的本地版本继续。", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

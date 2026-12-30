@@ -234,7 +234,8 @@ def check():
                 continue
             local = (doc.parent / rel).resolve()
             verify(ROOT in local.parents and local.is_file(), f"{doc.name} 的引用有误，请检查 {rel}")
-    for name in ["agents/openai.yaml", "scripts/examples.py", "scripts/inspect_layout.py",
+    for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
+                 "scripts/examples.py", "scripts/inspect_layout.py",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
                  "scripts/browser_check.cjs", "scripts/system_safari.cjs", "references/browser-check.md"]:
         verify((ROOT / name).is_file(), f"缺少 {name}")

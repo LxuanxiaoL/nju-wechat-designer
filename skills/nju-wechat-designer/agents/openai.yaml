@@ -2,4 +2,4 @@ interface:
   display_name: "nju-wechat-designer"
   short_description: "按文案选美编风格和交互，秀米排版保存，微信原文读取与 HTML 检测"
   brand_color: "#546C61"
-  default_prompt: "使用 $nju-wechat-designer，先读文案和素材，再按研会案例自行选择统一的版式、动效、秀米模板和自制范围。微信文章先试短链接再试长链接，只预览本地副本。日常用 Chromium，排查网页异常时再加 WebKit。新稿默认在秀米排版并保存。"
+  default_prompt: "使用 $nju-wechat-designer，每篇新稿先检查 GitHub 并自动更新，再按文案选择版式和动效。默认在秀米排版并保存，未登录时先请我登录。微信文章先试短链接再试长链接，只预览本地副本。日常用 Chromium，排查网页异常时再加 WebKit。"
