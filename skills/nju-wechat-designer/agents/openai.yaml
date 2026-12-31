@@ -2,4 +2,4 @@ interface:
   display_name: "nju-wechat-designer"
   short_description: "纪实稿用 Codex 询问框选研会标准模版或主题混合制作，原创按文案设计，支持秀米和微信图文检测"
   brand_color: "#546C61"
-  default_prompt: "请使用 $nju-wechat-designer 制作本期图文。更新后先实查内置浏览器和秀米登录，纪实稿逐篇用询问框确认模版。进入可编辑稿件再排版，保存后重开复查，受阻时先告知我，不擅自改交 HTML。"
+  default_prompt: "请使用 $nju-wechat-designer 制作本期图文。更新后先实查内置浏览器和秀米登录，纪实稿逐篇用询问框确认模版。进入可编辑稿件再排版。非标纪实稿先做半屏到一屏的文内标题封面，正文框外铺主题底色，框内留白。保存后重开复查，受阻时先告知我，不擅自改交 HTML。"

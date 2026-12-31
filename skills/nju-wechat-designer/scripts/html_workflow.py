@@ -357,7 +357,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('source',type=Path,help='UTF-8 正文、复制助手、存稿 HTML 或 Safari WebArchive')
     p.add_argument('--layout',choices=('documentary','standard','creative'),
-                   help='本号新排稿另核主题框、白色内页与图注。仅排查旧网页技术问题时省略')
+                   help='本号整稿核对主题框、白色内页与图注。非标纪实稿另查文内开场和框外铺底。仅排查旧网页技术问题时省略')
     mode = p.add_mutually_exclusive_group()
     mode.add_argument('--saved',type=Path,help='同一稿的微信保存后预览，配合 --serve 运行对照')
     mode.add_argument('--optimize',type=Path,metavar='NEW_HTML',help='另存保守优化候选，不覆盖任何已有文件')
@@ -399,11 +399,11 @@ def main(argv=None):
             from . import body_layout
         else:
             import body_layout
-        visual = body_layout.check_html(fragment, layout=args.layout)
+        visual = body_layout.check_html(fragment, layout=args.layout, article=True)
         print('正文结构', visual.summary())
         report['bodyLayout'] = vars(visual)
         if args.saved:
-            saved_visual = body_layout.check_html(saved, layout=args.layout)
+            saved_visual = body_layout.check_html(saved, layout=args.layout, article=True)
             print('保存后正文结构', saved_visual.summary())
             report['savedBodyLayout'] = vars(saved_visual)
         if args.optimize or args.copy:

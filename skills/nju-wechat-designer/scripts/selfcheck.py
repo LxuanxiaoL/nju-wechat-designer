@@ -252,9 +252,12 @@ def check_standard_layout():
 
 def check_hybrid():
     if __package__:
-        from . import body_layout as audit
+        from . import body_layout as audit, page_review
     else:
-        import body_layout as audit
+        import body_layout as audit, page_review
+    bad, _ = page_review.review(375, 812, 153, [(0, 0, 14, 14)])
+    good, _ = page_review.review(375, 812, 406, [(15, 15, 15, 15)])
+    verify(len(bad) == 2 and not good, "标题封面或框外铺底的实测检查失效")
     photo = "https://img.xiumi.us/local-test/example.jpg"
     parts = [native.wrap([native.text("第一段"), native.picture(photo),
                           native.text("图注", {"fontSize": "12px"})],
@@ -275,7 +278,11 @@ def check_brand():
     base = "https://img.xiumi.us/local-test/"
     cfg = dict(opening=base+"opening.gif", follow=base+"follow.gif",
                credits={"美编": None, "责编": None, "审核": None}, allow_pending=True)
-    data = native.build({"blocks": [{"type": "group", "items": ["本期正文"],
+    data = native.build({"blocks": [
+                        {"type": "text", "lines": "本期标题", "style": {"fontSize": "24px",
+                         "textAlign": "center", "backgroundColor": "#edf7fa"}},
+                        {"type": "group", "items": ["本期正文"],
+                        "box": {"padding": "12px 4%", "backgroundColor": "#edf7fa"},
                         "style": {"padding": "16px", "border": "1px solid #4d62b1",
                                   "backgroundColor": "#fff"}}], "brand": cfg})
     brand.verify_brand(data, opening=cfg["opening"], follow=cfg["follow"])
@@ -325,7 +332,7 @@ def check():
                  "scripts/recover_update.py", "scripts/install.py", "scripts/xiumi_check.py",
                  "references/clients.md", "references/update.md",
                  "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
-                 "references/hybrid-layout.md",
+                 "references/hybrid-layout.md", "scripts/page_review.py",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
                  "scripts/browser_check.cjs", "scripts/system_safari.cjs", "references/browser-check.md"]:
         verify((ROOT / name).is_file(), f"缺少 {name}")
@@ -361,7 +368,7 @@ def check():
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
-    print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框与漏框图注。")
+    print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与非标纪实稿的封面和两层间距检查。")
     print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")

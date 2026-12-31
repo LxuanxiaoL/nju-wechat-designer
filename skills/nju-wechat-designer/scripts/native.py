@@ -290,7 +290,7 @@ def convert(b):
 
 def build(plan):
     if not isinstance(plan,dict) or set(plan)-{"title","blocks","brand","layout"}:
-        raise ValueError("输入文件只含 title、blocks 和可选的 brand、layout。标题、摘要、封面需在编辑器单独设置")
+        raise ValueError("输入文件只含 title、blocks 和可选的 brand、layout。分享横封与摘要在编辑器单独设置，文内开场放入 blocks")
     layout=plan.get("layout","documentary")
     if layout not in _layout().LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")
@@ -326,6 +326,8 @@ def main():
         write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan,
                     layout=plan.get("layout","documentary"),preflight=args.preflight)
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
+        if "brand" in plan and plan.get("layout", "documentary") == "documentary":
+            print("请在秀米窄屏预览和保存重开后用 scripts/page_review.py 实测标题封面、外层底色和框内留白。")
     except RecursionError:
         parser.error(f"输入嵌套过深，版块最多允许 {_MAX_LEVEL} 层")
     except (OSError,KeyError,TypeError,ValueError) as err:

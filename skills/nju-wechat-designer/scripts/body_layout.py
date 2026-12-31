@@ -20,6 +20,7 @@ WHITE = (255, 255, 255)
 _BLOCK = {"p", "section", "div", "li", "blockquote", "td", "th", "figcaption", "h1",
           "h2", "h3", "h4", "h5", "h6", "main", "article", "figure", "aside", "body"}
 _ROLE = re.compile(r"^.{1,12}?[丨｜|:：]\s*\S")
+_BLANK_ROLE = re.compile(r"^(?:责编|审核|校审|美编|文编|文案|供稿|来源|摄影|统稿)\s*[丨｜|:：]\s*$")
 _ROLES = {"供稿", "来源", "文编", "文案", "摄影", "美编", "审核", "校审", "统稿"}
 
 
@@ -191,7 +192,7 @@ def _footer(rows):
         credits = rows[i + 1:]
         names, previous = set(), ""
         for line in credits:
-            if _ROLE.match(line):
+            if _ROLE.match(line) or _BLANK_ROLE.fullmatch(line):
                 previous = re.split("[丨｜|:：]", line)[0].strip()
                 names.update(previous.split("、"))
             elif previous in ("供稿", "来源") and line.startswith("南京大学") and len(line) <= 40:
@@ -237,7 +238,56 @@ def _space(style):
             for side, fallback in zip(("top", "right", "bottom", "left"), values)]
 
 
-def _audit(parser, layout, *, html_footer=False):
+def _inset_panel(path, fills, strokes, spaces, layered):
+    """Find an inset sheet on a painted surround. A stroke is never a gutter.
+
+    Work outward from the text. Padding inside the sheet and space outside it
+    must come from different sides of the sheet boundary. Xiumi commonly puts
+    the width on a transparent wrapper and the paper on its parent.
+    """
+    inside = [False, False]
+    found = False
+    ambiguous = False
+    for i, panel in enumerate(path):
+        if panel.tag not in _BLOCK:
+            continue
+        key = id(panel)
+        for j, side in enumerate((3, 1)):
+            inside[j] |= spaces[key][side]
+        base = fills.get(id(panel.parent), WHITE)
+        if base is None:
+            ambiguous = True
+            continue
+        if _white(base):
+            continue
+        if fills[key] == base and not strokes[key][0] and key not in layered:
+            continue
+        # Margins or a narrower column belong to the inner element. Padding
+        # belongs to the element outside it. Stop as soon as the paper changes.
+        for child, parent in zip(path[i:], path[i+1:]):
+            if fills[id(parent)] != base:
+                break
+            margin = _expand(child.style.get("margin", "0"))
+            gaps = [_number(child.style.get("margin-" + name, margin[j])) > 0
+                    or spaces[id(parent)][j] for j, name in ((3, "left"), (1, "right"))]
+            widths = [child.style.get(prop, "") for prop in ("width", "max-width")]
+            narrow = any(v.endswith("%") and 0 < _number(v) < 100 for v in widths)
+            if any("(" in v for v in widths) or any(
+                prop in parent.style or prop in child.style
+                for prop in ("padding-inline", "margin-inline", "grid-template-columns")
+            ):
+                ambiguous = True
+            if narrow or all(gaps):
+                found = True
+                if all(inside):
+                    return key, ""
+                break
+    if ambiguous:
+        return None, "复看"
+    return None, "内页缺左右内边距" if found else "正文框外缺可见的主题底色"
+
+
+def _audit(parser, layout, *, html_footer=False, article=False):
     if layout not in LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")
     report = Report(layout)
@@ -261,6 +311,8 @@ def _audit(parser, layout, *, html_footer=False):
         rows.setdefault(id(owner), []).append((text, path))
     lines = ["".join(t for t, _ in row) for row in rows.values()]
     report.footer = _footer(lines) if html_footer else 0
+    if report.footer and any(_BLANK_ROLE.fullmatch(line) for line in lines[-report.footer:]):
+        report.manual.append("末尾有空缺的署名，请向制作人核对")
     report.count = len(lines) - report.footer
     lines = lines[:report.count]
     groups = list(rows.values())[:report.count]
@@ -280,7 +332,9 @@ def _audit(parser, layout, *, html_footer=False):
     for node in nodes:
         if _layered_rule(node.style):
             layered.add(id(node))
+    full = article and layout == "documentary"
     heading_ids, anchors, margins, short_lines = set(), [], set(), set()
+    review_layers, title_rows, kickers = set(), set(), set()
     for index, (line, row) in enumerate(zip(lines, groups), 1):
         path = row[0][1]
         size = next((n.style["font-size"] for n in path if "font-size" in n.style), "")
@@ -297,14 +351,21 @@ def _audit(parser, layout, *, html_footer=False):
         # standalone visual heading also needs deliberate emphasis or centring.
         weight = next((n.style["font-weight"] for n in path if "font-weight" in n.style), "")
         emphasis = weight in ("bold", "bolder") or _number(weight) >= 600
+        ordinal = bool(re.fullmatch(r"(?:第[一二三四五六七八九十\d]+[章节部]|0\d|[1-9]\d)", line))
         heading = (any(n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in path)
-                   or bool(re.fullmatch(r"(?:第[一二三四五六七八九十\d]+[章节部]|0\d|[1-9]\d)", line))
+                   or ordinal
+                   or (full and size.endswith("px") and _number(size) >= 20)
                    or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36
                        and (emphasis or align == "center")))
         if heading:
             heading_ids.add(index)
+        if not ordinal and (heading or (emphasis and len(line) <= 36)):
+            title_rows.add(index)
+        if (small or index in short_lines) and not re.search(r"[。！？]$", line):
+            kickers.add(index)
         report.captions += int(small)
         uncovered, unframed, uncertain = False, False, False
+        panel, problem = _inset_panel(path, fills, strokes, spaces, layered) if full else (None, "")
         for _, path in row:
             paper = fills[id(path[0])]
             if paper is None:
@@ -330,8 +391,11 @@ def _audit(parser, layout, *, html_footer=False):
                 # surround a white inset on every side, not just sit behind the page.
                 local = owners[key] < len(lines) or len(lines) == 1
                 if _white(paper):
-                    if local and all(spaces[key]) and fill != base and max(fill) - min(fill) > 3:
-                        frame = key
+                    # A centred, narrower sheet can expose both sides without
+                    # horizontal padding. Its top and bottom still need colour.
+                    enclosed = all(spaces[key]) or (panel and spaces[key][0] and spaces[key][2])
+                    if (local or panel) and enclosed and fill != base and max(fill) - min(fill) > 3:
+                        frame = panel or key
                         break
                 elif any(spaces[key]) and (strokes[key][0] or (local and fill != base)):
                     frame = key
@@ -342,6 +406,11 @@ def _audit(parser, layout, *, html_footer=False):
             elif not small and not heading:
                 used.add(frame)
                 anchors.append((index, frame))
+        if problem and not (heading or small or uncertain or unframed):
+            if problem == "复看" or parser.sheets or index in short_lines:
+                review_layers.add(index)
+            else:
+                report.issues.setdefault(problem, []).append(index)
         if uncertain:
             report.manual.append(f"文字段 {index} 的图片、渐变或未识别底色")
         if uncovered:
@@ -384,14 +453,27 @@ def _audit(parser, layout, *, html_footer=False):
         splits = [i for i in sorted(heading_ids) if first < i < last]
         if splits:
             report.issues["多章只共用一个外框，请分章设计"] = splits
+    if full and groups:
+        # A short kicker or a series label may precede a multi-line title.
+        # Only the rendered preview can establish actual visual height.
+        first_title = min(title_rows, default=len(lines) + 1)
+        if first_title >= len(lines) or any(i not in kickers for i in range(1, first_title)):
+            if parser.sheets:
+                report.manual.append("核实首段前确有可编辑的文内大标题")
+            else:
+                report.issues["首段前缺可辨认的文内标题封面"] = [1]
+        if review_layers:
+            report.manual.append("实图核对外层铺底与框内留白（文字段 " +
+                                 ", ".join(map(str, sorted(review_layers))) + "）")
+        report.manual.append("用 scripts/page_review.py 实测文内标题封面至少半屏、框外底色和框内留白")
     return report
 
 
-def check_html(fragment, *, layout="documentary"):
+def check_html(fragment, *, layout="documentary", article=False):
     parser = _Text()
     parser.feed(fragment)
     parser.close()
-    return _audit(parser, layout, html_footer=True)
+    return _audit(parser, layout, html_footer=True, article=article)
 
 
 def check_native(data, *, layout="documentary", article=True):
@@ -406,7 +488,7 @@ def check_native(data, *, layout="documentary", article=True):
     parser = _Text()
     parser.feed("".join(_skeleton(parts)))
     parser.close()
-    result = _audit(parser, layout)
+    result = _audit(parser, layout, article=article)
     if article:
         result.footer = 1 + len(re.findall(r"<p\b", data["slices"][-1]["col1"]["items"][1]["txt1"]["text"]))
     return result
@@ -416,7 +498,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path, help="原生组件 JSON、正文 HTML、微信预览或复制页")
     p.add_argument("--layout", choices=LAYOUTS, default="documentary")
-    p.add_argument("--fragment", action="store_true", help="仅检查未套首尾的原生组件片段")
+    p.add_argument("--fragment", action="store_true", help="仅检查原生组件或 HTML 片段，不推断整稿开场与外层铺底")
     args = p.parse_args()
     try:
         if args.source.suffix.lower() == ".json":
@@ -427,7 +509,8 @@ def main():
                 from . import html_workflow
             else:
                 import html_workflow
-            result = check_html(html_workflow.read_article(args.source)[0], layout=args.layout)
+            result = check_html(html_workflow.read_article(args.source)[0], layout=args.layout,
+                                article=not args.fragment)
     except (ValueError, OSError, TypeError, KeyError, AttributeError, RecursionError) as exc:
         p.error(str(exc))
     print(result.summary())

@@ -33,6 +33,7 @@ python -B -X utf8 scripts/xiumi_check.py "本篇检查.json" --title "本篇工�
 ### 在本期画布制作
 
 - 复用刚才进入的本期画布，先确认分组和标题。
+- **先区分列表横封与[文章内开场](style-selection.md)。** 非标纪实稿须在 `blocks` 开头或传给 `apply_brand()` 的组件列表开头放完整的文内标题封面。用无字主视觉与原生大标题组合，刊头由首尾函数另加。先在窄屏检查半屏到一屏的开场和一组真实正文，再铺开整篇。标题、摘要、列表横封在秀米单独设置。
 - **纪实稿**按本篇已确认的[模版选择](standard-layout.md)继续，勿重复询问。选用时优先用 `standard_layout.lead()`、`body()`、`divider()` 组装导语、正文和分隔，配合本期图库中的通用装饰与可编辑文字，按需找局部组件。这个名称指本号版式，无需账号中预存同名样刊。不使用时，一律按[混合制作](hybrid-layout.md)做足每章正文框与主题组件。可选秀米结构或完全自制。选其他秀米模版时，在「样刊模板」看整体节奏，再在「图文模板」里检索，核对角标、权限与标题图框的风格。
 - **纪实稿全部路径都保留原生文字。** 标题、正文、题签、数字、图注、操作提示、落款与署名用秀米可编辑组件，不随图导出。选到带固定示例字样的图片，替换为干净底图与独立文字组件。保留实拍、证书和标识里的既有字样。用自适应高度的布局容器承载文字框，在容器上设置底色、边线和内边距。框内放可编辑文字组件，检查最长段落换行后边框能随内容增高。
 - **原创创意稿**先确定画面与动作，再到「图文模板」检索所需的小组件。可从空白画布自制，也可为现有开合、切换或横滑结构换图换色。按[创意稿文字入图](direction.md)将题字、连续正文、提示和交互状态分别随画面出图。优先在秀米中组合分图、设置真实动作和跳转。需可编辑的例外信息另设文字组件。先完成一章，确认入口、触发、反馈、复位和字图边距，再复用本期做法。若制作人要求完全自制，使用基础文字、图片、布局、分组与自制 SVG。
@@ -50,7 +51,7 @@ python -B -X utf8 scripts/xiumi_check.py "本篇检查.json" --title "本篇工�
   "layout": "documentary",
   "blocks": [
     {"type":"text","lines":"校园的来信","style":{"fontSize":"22px","color":"#47685b","textAlign":"center","fontWeight":"bold"},"box":{"backgroundColor":"#e2eee5","padding":"18px 12px"}},
-    {"type":"group","style":{"backgroundColor":"#fdf5ec","border":"1px solid #648274","padding":"18px"},"items":[
+    {"type":"group","box":{"backgroundColor":"#e2eee5","padding":"12px 4%","boxSizing":"border-box"},"style":{"backgroundColor":"#fdf5ec","border":"1px solid #648274","padding":"18px 15px","boxSizing":"border-box"},"items":[
       {"type":"text","lines":["晚风吹过操场，","梧桐叶落在信纸上。"],"style":{"textAlign":"center"}},
       {"type":"text","lines":"← 左滑翻页","style":{"color":"#705644","fontSize":"13px","textAlign":"right"}},
       {"type":"slides","pages":[["一月，第一封信。"],["二月，第一次回信。"]]}
@@ -84,6 +85,8 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 
 ### 把本期设计做成原生图文
 
+非标纪实稿的正文用通栏外层铺主题底色，让内页两侧露底，再给内页留文字间距。`native.wrap(items, style, box)` 中 `box` 是外层，`style` 是内层。可在 `box` 设底色与左右内距，在 `style` 设内页颜色、可选描边、内边距和 `boxSizing: border-box`。或把较窄内页放到已铺底的居中父层，不要重复缩进。上例只演示章节片段，其中的小标题不能当整篇标题封面。确认图注、最长一段和横滑最后一张仍有纸边。
+
 - 按[混合制作指南](hybrid-layout.md)试出本期的整篇风格后，再选基础操作。用 `native.text` 和 `native.picture` 放当期文字、实拍及自己创作的图片，用 `wrap`、`row` 或 `slides` 实现本稿需要的图文关系。外框、留白、图形、题字和交互入口都从本期画面中设计。上面的 JSON 只说明数据格式。
 - 小标题与插画可按本期构图组合。纪实稿用无字图形配可编辑的 `native.text`。若想从两侧围住标题，可用 `native.row` 把自绘图形放在文字左右。若想把字放进一个完整的小组件，可用 `native.wrap` 将上沿插画、可随文字增高的标题区和下沿图形组合起来。单侧题花也可与文字并排。原创创意稿可把题字与插画一起排进画面。
 - 试排最长和最短的小标题，给字留出舒适的空间。标题换行时优先调整图形、留白或分行位置，别强行缩字。保存后在窄屏看围合处是否有断缝、错位或压字。
@@ -92,6 +95,7 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 
 - 组装整稿前按文案核对文字、图片、链接和图注对应关系。JSON 的 `layout` 与 `blocks` 同级。原生整稿默认 `documentary`，选用标准模版才传 `standard`，原创传 `creative`。Python 用 `native.write_proof(output, data, title, article=True, layout=layout, preflight=record)`，其中 `record` 是本篇检查文件路径。整稿先校验固定首尾，再查正文。片段可显式指定类型试查。
 - 独立复查用 `python -B -X utf8 scripts/body_layout.py 组件.json --layout documentary`。组件文件是 `native.pack` 的结果，未套首尾时加 `--fragment`。也能输入已保存的正文 HTML。数字按有效文字段计数，单段内多层着色只计一次。检查透明叠层下的实际底色、局部框和小字。遇图片内字、渐变、嵌套图层和外部样式须看实图，不能靠结构结果判断美观或代替保存复核。
+- 非标纪实整稿的文内封面高度、两侧露底和框内留白按[手机实测](hybrid-layout.md)运行 `scripts/page_review.py`。在秀米实际预览中量，保存后重开同一稿再核对。校对页只展示组件数据，不能在校对页上量。
 
 ## 3　将原生组件放进秀米
 
