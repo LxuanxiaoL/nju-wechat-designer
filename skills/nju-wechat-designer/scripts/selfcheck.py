@@ -322,7 +322,7 @@ def check():
             local = (doc.parent / rel).resolve()
             verify(ROOT in local.parents and local.is_file(), f"{doc.name} 的引用有误，请检查 {rel}")
     for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
-                 "scripts/recover_update.py", "references/update.md",
+                 "scripts/recover_update.py", "scripts/install.py", "references/clients.md", "references/update.md",
                  "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
                  "references/hybrid-layout.md",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
@@ -364,7 +364,7 @@ def check():
     print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")
-    print("已核对三种平台的安装选择。本次未访问账号或启动浏览器，实机结果请另跑交互测试。")
+    print("已核对 Windows、macOS 和 Linux 的浏览器测试配置。本次未访问账号或启动浏览器，实机结果请另跑交互测试。")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Prepare an offline view for Codex. External regression engines are opt-in."""
+"""Prepare an offline view for the current client. External regression engines are opt-in."""
 import argparse
 import json
 import os
@@ -58,7 +58,7 @@ def prepare(home,env,node,dual=False, *, automation=False):
         subprocess.run([node, str(home/'node_modules/playwright/cli.js'), 'install', *targets],
                        env=env, cwd=home, check=True)
     if backend == 'iab':
-        print('仅准备了 Playwright 运行库，未下载或启动浏览器。日常排版直接用 Codex 内置浏览器。')
+        print('仅准备了 Playwright 运行库，未下载或启动浏览器。日常排版优先用当前客户端的内置浏览器。')
     elif not dual:
         print('已准备单内核自动测试。'+('调用系统 Edge，无需下载浏览器。' if backend=='edge' else '使用 Chromium 无界面版。'))
     elif backend == 'edge':
@@ -110,7 +110,7 @@ def prepare_in_app(source_path, native_events=False):
 
 
 def main():
-    ap=argparse.ArgumentParser(description='日常排版优先用 Codex 内置浏览器。默认只准备离线预览，不启动其他浏览器。')
+    ap=argparse.ArgumentParser(description='日常排版优先用当前客户端的内置浏览器。默认只准备离线预览，不启动其他浏览器。')
     ap.add_argument('source',nargs='?',type=Path,help='正文、单按钮复制页面、存档 HTML 或 WebArchive')
     ap.add_argument('--prepare',action='store_true',help='单用仅安装 Playwright 运行库。准备自动化测试引擎时另加 --automation 或 --dual')
     ap.add_argument('--automation',action='store_true',help='显式请求独立自动化测试，日常排版无需此选项')
@@ -119,7 +119,7 @@ def main():
     ap.add_argument('--report',type=Path,help='另存检测结果 JSON，不含原稿或外部地址')
     ap.add_argument('--media-dir',type=Path,help='可选，本地资源目录，按正文出现顺序用 1.png、2.jpg 等命名')
     ap.add_argument('--local-preview',action='store_true',help='从已保存的 source.html 和本地资源重建离线实景，保留图、样式和安全动效')
-    ap.add_argument('--serve',action='store_true',help='与 --local-preview 同用，仅向内置浏览器提供一次性本机地址，不公开文件夹')
+    ap.add_argument('--serve',action='store_true',help='与 --local-preview 同用，为当前浏览器提供一次性本机地址，不公开文件夹')
     ap.add_argument('--native-events',action='store_true',help='实景复测时使用原始触发事件')
     ap.add_argument('--widths',help='自动化正文宽度，默认 375,677。500 及以下模拟触屏，系统 Safari 使用鼠标')
     ap.add_argument('--rounds',type=int,help='自动化测试每个展开收起控件的往返轮数，默认 3 轮')
@@ -142,11 +142,11 @@ def main():
                 ap.error('普通预览请使用 source.html --local-preview。独立自动化测试另加 --automation 或 --dual。')
             if args.serve:
                 _, source, _ = local_view(args.source,args.native_events)
-                print('请用 Codex 内置浏览器打开以下一次性本机地址。')
-                html_input.serve_once(source.encode('utf-8'), delivered_message='离线副本已送达。本机服务已关闭，请在内置浏览器核对画面。')
+                print('请用当前获准的浏览器打开以下一次性本机地址。')
+                html_input.serve_once(source.encode('utf-8'), delivered_message='离线副本已送达。本机服务已关闭，请在当前浏览器核对画面。')
                 return 0
             target=prepare_in_app(args.source,args.native_events)
-            print('请在 Codex 内置浏览器打开以下离线副本。未启动外部浏览器，尚未进行交互实测。')
+            print('请在当前获准的浏览器中打开以下离线副本。未启动外部浏览器，尚未进行交互实测。')
             print(target)
             print('若仅支持 HTTP，请追加 --serve 获取一次性本机地址。')
             return 0

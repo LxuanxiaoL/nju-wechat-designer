@@ -6,7 +6,7 @@ const {webkit,chromium} = require(process.argv[2]);
 const options = JSON.parse(fs.readFileSync(0,'utf8'));
 if (options.automation !== true && options.dual !== true) throw Error('独立测试需要 --automation 或 --dual');
 if (options.backend === 'edge' && process.platform !== 'win32') throw Error('仅 Windows 诊断可调用系统 Edge');
-if (options.backend === 'iab') throw Error('Codex 内置标签由当前会话操作，不能由 Playwright 启动');
+if (options.backend === 'iab') throw Error('客户端内置标签由当前会话操作，不能由 Playwright 启动');
 const {plan,local}=options;
 const assets = new Map(), stats = {matched:0,placeholder:0,skipped:0,styleAssets:0};
 if(options.localPreview){

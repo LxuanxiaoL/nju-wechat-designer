@@ -1,8 +1,8 @@
 # 更新失败时由 agent 独立比对和拉取
 
-在已安装的 `nju-wechat-designer` 根目录执行。macOS 可用 `python3`。只核对官方仓库 `LxuanxiaoL/nju-wechat-designer` 的 `main`，不上传文案、图库、本地路径或登录信息。
+在当前会话加载的 `nju-wechat-designer` 根目录执行。Windows 可用 `py -3`，macOS 和 Linux 可用 `python3`。更新器和恢复工具按实际目录识别 Codex、Antigravity、Claude Code 和 WorkBuddy 的个人或项目安装。同一路径共享一份版本记录，其他副本分别校验。不要用另一客户端的缓存或本地源码目录代替当前安装。只核对官方仓库 `LxuanxiaoL/nju-wechat-designer` 的 `main`，不上传文案、图库、本地路径或登录信息。
 
-## 1　脚本先尝试两次
+## 1　脚本失败时至少尝试两次
 
 运行 `python -B -X utf8 scripts/update_skill.py`。成功即停。首次失败等 2 秒再试一次，每次重新查询分支。正常运行一次已包含这两次机会。旧版或启动故障若只执行了一次，先核对安装目录和 Python 命令，再补一次。不要把只读的 `--check`、上次的版本记录、离线自检或下载开始当成更新成功。
 
@@ -38,6 +38,8 @@ python -B -X utf8 scripts/recover_update.py REVISION --archive "TEMP_ZIP"
 - Git 不可用或克隆受阻时，agent 可以从 GitHub 的仓库接口独立读取 `https://api.github.com/repos/LxuanxiaoL/nju-wechat-designer/commits/main` 的 `sha`，再取 `https://codeload.github.com/LxuanxiaoL/nju-wechat-designer/zip/REVISION`。也可用可用的 GitHub 连接器。只使用同一仓库、同一提交的发行文件。
 - 恢复工具不访问网络。它核对提交号、路径和发行清单，先在临时目录自检，保留自定义文件，冲突时停写，写入失败时回滚。若本机工具缺失或损坏，先在独立目录核对从目标提交取得的清单和文件，按同样的保护措施修复安装。不要执行来源不明的脚本或覆盖冲突文件。
 - 确认应用成功后，在安装目录执行 `python -B -X utf8 scripts/selfcheck.py`，重新读取新版指令并继续。独立取回的文件已经与本机全部一致时，不用重复写入。只清理本次创建的临时文件。
+
+对于只允许界面导入的 WorkBuddy 环境，使用刚核实提交的完整技能目录，运行 `python -B -X utf8 scripts/install.py workbuddy --zip "新目录中的文件名.zip"`，输出到已有的可写目录。先检查本地编辑冲突，保留原文件。须在「添加技能 → 上传技能」实际导入、确认启用并核对副本后才算更新。若客户端无法完成安装，按下节处理。不要把整仓库 ZIP 当作技能包。
 
 ## 4　最后才允许使用本机版本
 

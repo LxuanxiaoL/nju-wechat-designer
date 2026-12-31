@@ -1,55 +1,129 @@
-# nju-wechat-designer
+# nju-wechat-designer · 南大研会图文设计
 
-面向南京大学研究生会公众号的 Codex Skill。根据文案、图片和读者要做的事选择排版方式，在秀米制作并保存图文。也可完整读取往期文章，在本地检查排版、动画和交互。
+给南京大学研究生会的美编使用。把文案、照片和署名交给 AI，制作并保存可继续编辑的秀米图文。也可单独读往期文章、检测微信 HTML、排查动效或保存后空白。四个客户端共用同一份设计规范、案例库、脚本与素材。默认保存草稿，不发布。
 
-## 1. 让 AI 帮你安装
+## 1. 安装与首次调用
 
-在 Codex 中，**复制下面整段话发给 AI**，让它安装技能并运行自检。
+**只选你正在用的客户端。** 复制对应的安装指令交给 AI，或按下方命令手动安装。需要本地文件和运行 Python 3.10+ 的权限。脚本只用 Python 标准库，基本安装不需要 Node.js、生图密钥或秀米会员。安装不会代你登录或配置其他客户端。
 
-```text
-请使用 $skill-installer 从下面的 GitHub 目录安装 nju-wechat-designer。
-https://github.com/LxuanxiaoL/nju-wechat-designer/tree/main/skills/nju-wechat-designer
+| 客户端 | 默认个人安装位置 | 新对话如何指定技能 |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/nju-wechat-designer/`，兼容 `$CODEX_HOME/skills/` 和已有的 `~/.codex/skills/` | `$nju-wechat-designer` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/nju-wechat-designer/`，也识别共享目录 `~/.agents/skills/` | `/nju-wechat-designer` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/nju-wechat-designer/`，支持 `CLAUDE_CONFIG_DIR` | `/nju-wechat-designer` |
+| [WorkBuddy 桌面端](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market) | `~/.workbuddy/skills/nju-wechat-designer/`，也可上传单技能 ZIP | 在新任务里说「请使用 nju-wechat-designer 技能」 |
 
-安装参数为
---repo LxuanxiaoL/nju-wechat-designer --path skills/nju-wechat-designer --ref main
+`~` 是你的用户主目录，Windows 对应 `%USERPROFILE%`。源文件在 [skills/nju-wechat-designer](skills/nju-wechat-designer)。安装后，`SKILL.md` 应直接位于技能目录下，与 `agents`、`assets`、`references`、`scripts` 同级。请保留这四个目录。下文针对本机执行环境，云端会话未必能访问电脑上的安装、素材和登录状态。
 
-若直接下载失败，请改用 --method git 安装。
-如果已经安装过，请先检查版本与本地修改，保留我的自定义内容。
-安装完成后，进入安装目录运行 python -B -X utf8 scripts/selfcheck.py，
-macOS 可用 python3。请告诉我安装位置、自检结果和还缺哪些依赖。
-```
+### Codex
 
-在下一轮对话输入 `$nju-wechat-designer`，看到同名技能后即可使用。如果没有显示，重新打开 Codex 或新建对话。安装源是 [skills/nju-wechat-designer](skills/nju-wechat-designer)，其中直接包含 `SKILL.md` 和四个配套目录。全文读取、微信结构检测和 wechat-layout 均已随包提供。
+**让 AI 自行安装**
 
-<details>
-<summary>手动安装，适用于 Windows 和 macOS</summary>
+~~~text
+请为当前 Codex 安装 nju-wechat-designer。先检查已有安装，有同名副本时保留本地修改，按技能的更新流程核对版本。
+新装请用 $skill-installer 从 https://github.com/LxuanxiaoL/nju-wechat-designer/tree/main/skills/nju-wechat-designer 安装。
+参数为 --repo LxuanxiaoL/nju-wechat-designer --path skills/nju-wechat-designer --ref main，下载失败再试 --method git。
+若无此安装器，请取仓库 main 到临时目录，在仓库根目录运行 python -B -X utf8 skills/nju-wechat-designer/scripts/install.py codex。
+在安装目录运行 python -B -X utf8 scripts/selfcheck.py，macOS 可用 python3。告诉我实际路径和检查结果。
+~~~
 
-1. 在 GitHub 选择 **Code → Download ZIP** 并解压。也可以用 Git 克隆整个仓库。
-2. 进入解压后的 `skills` 目录，将其中的 `nju-wechat-designer` 整个文件夹复制到本机的 Skills 目录。Windows 默认是 `%USERPROFILE%\.codex\skills\`，macOS 默认是 `~/.codex/skills/`。自定义了 `CODEX_HOME` 时，请使用该目录下的 `skills` 文件夹。已有同名目录时先检查差异，不要直接覆盖。
-3. 确认安装路径是 `skills/nju-wechat-designer/SKILL.md`，同级还有 `agents`、`assets`、`references`、`scripts`。进入含 `SKILL.md` 的目录再运行自检。
+**第一次使用**　新建对话或重启客户端，输入下面的请求。制作时优先用 Codex 内置浏览器。
 
-```sh
+~~~text
+$nju-wechat-designer 把附件的校园活动回顾排成一篇新的秀米图文。用询问框让我选是否采用南大研会标准模版，保存后重开复查，不发布。
+~~~
+
+### Antigravity
+
+**让 AI 自行安装**
+
+~~~text
+请为当前 Antigravity 安装 nju-wechat-designer。将 https://github.com/LxuanxiaoL/nju-wechat-designer 的 main 下载或克隆到临时目录。
+在仓库根目录运行 python -B -X utf8 skills/nju-wechat-designer/scripts/install.py antigravity。
+已有同名副本时先识别实际加载的目录，按更新流程保留本地改动，不装第二份。
+进入安装目录运行 python -B -X utf8 scripts/selfcheck.py，macOS 可用 python3。报告目录和自检结果。
+~~~
+
+**第一次使用**　在本机 App、IDE 或 CLI 输入下面的请求。App 优先用内置浏览器。若 IDE 或 CLI 需要连接外部 Chrome，会先确认能否使用。[浏览器说明](https://antigravity.google/docs/browser/)
+
+~~~text
+/nju-wechat-designer 根据附件做一期校园摄影创意稿。用实拍和原创线稿贯穿全文，设计一处可反复开合的内容，保存为新秀米图文并复查。
+~~~
+
+若同一台电脑已有 Codex 副本，也可按 [Antigravity 的目录发现说明](https://antigravity.google/docs/customization-discovery/) 在 `~/.gemini/config/skills.json` 的 `entries` 中加入 `{"path":"~/.codex/skills","include_only":["nju-wechat-designer"]}`。只合并这一项，保留原配置。已能从 `~/.agents/skills/` 发现时无需配置。
+
+### Claude Code
+
+**让 AI 自行安装**
+
+~~~text
+请在当前 Claude Code 的个人技能目录安装 nju-wechat-designer。把 https://github.com/LxuanxiaoL/nju-wechat-designer 的 main 取到临时目录。
+在仓库根目录运行 python -B -X utf8 skills/nju-wechat-designer/scripts/install.py claude-code。
+尊重 CLAUDE_CONFIG_DIR。若已有同名技能，请保留自定义文件并走已有副本的更新流程。
+从安装目录运行 python -B -X utf8 scripts/selfcheck.py，macOS 可用 python3。报告实际路径和检查结果。
+~~~
+
+**第一次使用**　在交互式会话中输入下面的请求。若命令未出现，可运行 `/reload-skills` 或新开会话。进入秀米需要可用且已获准的浏览器，例如 [Claude Code 的 Chrome 集成](https://code.claude.com/docs/en/chrome)。只跑本地脚本不会自行打开 Chrome。
+
+~~~text
+/nju-wechat-designer 对照我给的两份 HTML，找出保存后丢失的图片、样式或点击动作，保留原文件，生成修正版并说明哪些检查实际跑过。
+~~~
+
+### WorkBuddy
+
+**让 AI 自行安装**　适合能在本机运行命令的桌面会话。以下指令让 AI 处理公开仓库的本地文件。WorkBuddy 的市场搜索只安装已上架技能，本项目无需上架。[技能管理说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
+
+~~~text
+请为 WorkBuddy 安装本地自定义技能 nju-wechat-designer。将 https://github.com/LxuanxiaoL/nju-wechat-designer 的 main 取到临时目录。
+在仓库根目录执行 python -B -X utf8 skills/nju-wechat-designer/scripts/install.py workbuddy。已有同名技能时先保留本地修改并按更新流程处理。
+若环境只允许界面导入，请改用 python -B -X utf8 skills/nju-wechat-designer/scripts/install.py workbuddy --zip nju-wechat-designer.zip，在可写目录生成新包并给我路径。已有同名文件时换新文件名。
+macOS 可用 python3。安装后在技能目录运行 python -B -X utf8 scripts/selfcheck.py，检查是否出现在已安装技能中。若仅完成打包，明确告诉我还要导入。
+~~~
+
+**手动导入**　已有单技能 ZIP 时，打开「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」，选择包含一个 `nju-wechat-designer/` 文件夹的 ZIP。在「已安装」确认开关打开，再新建任务。GitHub 的整仓库 ZIP 需要先解压再打包，不能直接上传。也可以单独压缩 `skills` 里的 `nju-wechat-designer` 文件夹。[本地技能与迁移说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/FAQ)
+
+**第一次使用**　直接在新任务中点名技能。若要操作秀米，优先用右侧内置浏览器，首次配置见「设置 → 智能体 → 浏览器操控」。[WorkBuddy 浏览器说明](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Right-Sidebar)
+
+~~~text
+请使用 nju-wechat-designer 技能，把附件做成研会活动预告。先让我选择是否用标准模版。若我选不用，请从照片细节设计题花、正文框和图注。用内置浏览器保存到秀米，不发布。
+~~~
+
+### 手动安装或只在一个项目里使用
+
+在 GitHub 选择 **Code → Download ZIP** 并解压，或用 `git clone --depth 1 --branch main https://github.com/LxuanxiaoL/nju-wechat-designer.git`。进入含 `README.md` 的仓库根目录，从下表选择一条命令。Windows 上的 `python` 可换成 `py -3`，macOS 和 Linux 通常用 `python3`。
+
+| 目标 | 只运行本行 | 加 `--project "已有项目根目录"` 后的相对位置 |
+| --- | --- | --- |
+| Codex | `python -B -X utf8 skills/nju-wechat-designer/scripts/install.py codex` | `.agents/skills/` |
+| Antigravity | `python -B -X utf8 skills/nju-wechat-designer/scripts/install.py antigravity` | `.agents/skills/` |
+| Claude Code | `python -B -X utf8 skills/nju-wechat-designer/scripts/install.py claude-code` | `.claude/skills/` |
+| WorkBuddy | `python -B -X utf8 skills/nju-wechat-designer/scripts/install.py workbuddy` | `.workbuddy/skills/`，也识别[已有的开发项目目录](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project) `.codebuddy/skills/` |
+
+- **先看位置**　给任一命令加 `--dry-run`，只检查文件并显示目标。配置了 `CODEX_HOME` 或 `CLAUDE_CONFIG_DIR` 时，使用对应目录下的 `skills`。Codex 自带安装器通常使用 `~/.codex/skills/`。在无自定义目录的电脑上，随包脚本会优先复用已有副本，全新安装才使用表中的默认路径。不要在同一客户端可见的位置重复安装。
+- **只有单技能 ZIP**　解压后进入带 `SKILL.md` 的目录，把表中脚本路径缩短为 `scripts/install.py`。若只需生成供 WorkBuddy 上传的单技能包，在仓库根目录运行 `python -B -X utf8 skills/nju-wechat-designer/scripts/install.py workbuddy --zip nju-wechat-designer.zip`。指定未占用的文件名，输出目录要已存在。
+- **验证**　安装器会校验发行清单，先在临时目录做离线自检，再安装。到打印出的技能目录运行以下命令。第一条应显示「离线检查通过」，第二条应返回一条标准模版案例。脚本自检不代表客户端已加载，也不代表真实秀米稿已保存。
+
+~~~sh
 python -B -X utf8 scripts/selfcheck.py
-```
+python -B -X utf8 scripts/examples.py --primary --style 南大研会标准模版 --limit 1
+~~~
 
-输出出现“离线检查通过”后，继续下方的第一次使用示例。macOS 可把 `python` 换为 `python3`。
+## 2. 制作流程与示例
 
-</details>
+**先检查更新。** 每项新任务、每篇新稿或另起一版前，AI 按技能入口检查 GitHub 的 `main`。第一次失败后等 2 秒再试一次。两次失败后由 AI [独立比对并拉取](skills/nju-wechat-designer/references/update.md)。两条路径都失败时，告知原因，只可用通过自检的本机版。批量稿逐篇检查，同一篇续改不反复检查。
 
-## 2. 第一次怎么用
+**操作秀米。** 提供文案、图片和署名。客户端优先使用自己的内置浏览器。未登录时请在当前标签自行登录，之后继续制作、保存和复查。需要外部浏览器时先征得同意，Mac 上不会自动打开或接管 Edge、Chrome 或 Safari。工具不支持自定义剪贴板时，按组件校对结果在秀米界面分组排入。没有浏览器权限时可以先做本地素材和组件校对，尚未保存到秀米的部分会明确说明。[各客户端的工具选择](skills/nju-wechat-designer/references/clients.md)
 
-**使用前自动更新。** 开始一次读稿、检测或排版任务，或新排一篇、另起一版时，Codex 会先核对 GitHub 的 `main`。成功就继续。首次失败会等 2 秒再试一次。两次都失败后，agent 会[独立比对远端提交并自行拉取](skills/nju-wechat-designer/references/update.md)，需要更新就先校验再安装。只有两条路径都失败，才会说明原因并使用通过自检的本机版。若本机也不能通过自检，暂停依赖此 Skill 的操作。无需提供 GitHub 账号、文案或素材。
+**模型不能生图也能排版。** 技能不捆绑生图模型或 API。优先检查会话里有没有可用的生图工具。即使文字模型不能出图，只要宿主提供了可调用的图像工具，仍可生成插画。WorkBuddy 的[生图入口](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Design-Idea)和具体会话的调用权限需分别确认。没有生图工具时，AI 仍可用照片、授权素材、自绘 SVG 线稿、题花和秀米组件做完整设计。需要特定生成画面时会列出缺图和要求。看图、上传和保存分别取决于当前会话的能力。
 
-做新图文时，把文案、图片和当期署名发给 Codex 即可。**排版和预览优先用 Codex 内置浏览器，沿用它提供的本机内核。** 在 Mac 上，即使 Edge 已登录，也不会自动切到 Edge、Chrome 或 Safari。确认本篇方向后，Codex 会在内置浏览器里检查秀米登录。未登录时请在该标签登录，之后接着制作、保存和复查。内置浏览器无法完成某一步时，先说明原因，得到你同意再换用其他浏览器。只读微信文章或检查微信 HTML 无需登录秀米。
+**纪实稿逐篇选模版。** AI 会先问是否使用「南大研会标准模版」。优先用当前客户端的选择框，支持同轮等待时提交答案就续排。没有控件时才在聊天里列出两项，未收到答复不会擅选。选用时优先调用 [standard_layout](skills/nju-wechat-designer/scripts/standard_layout.py) 的导语、正文和分隔函数。选「不使用」时按本期内容混合制作。原创创意稿自主设计。只读旧文、排查页面问题或续改同一版时不用重答。
 
 **两种稿型共用固定首尾。** 秀米整稿调用随附的 [`apply_brand()`](skills/nju-wechat-designer/references/brand.md)，按顺序放入动态刊头、正文、「南大研会」双黄线落款、当期分工与动态关注尾图。固定落款和署名始终保留官方白底。保存后重开，看左右两条 2 px 浅金黄线是否等长，中央紫字是否清晰。
-
-**每篇纪实稿开排前，Codex 会弹出询问框，确认是否使用「南大研会标准模版」。** 在框里选择「使用南大研会标准模版」或「不使用，按本篇主题混合制作」并提交，当前任务就会接着排版，不用另发“继续”。批量稿按篇名分别选择。选用时，优先调用 [`standard_layout`](skills/nju-wechat-designer/scripts/standard_layout.py) 的导语、正文和分隔函数，沿用本号的双辟邪导语框、紫色细线和固定字级，按栏目安排正文。选不用时，AI 会结合秀米组件和本期题材设计正文。原创创意稿按题材自主设计。仅阅读旧文、排查页面问题或续改已经确认的同一版时不用重答。
 
 **同题材也会逐篇重新设计。** 非标纪实稿和原创创意稿都会从本期文案、照片和场景中找灵感，给正文加一些自制小插画。小标题可以配一枚题花，也可以让插画从两边围住文字，或把标题排进自制小组件的留白里。即使你没指定，AI 也会主动探索适合本篇的摆法。用真实素材试出不同的构图与阅读节奏，再把最合适的一种贯穿整篇。即使连续做两篇运动会回顾，也要从各自最有表现力的细节出发。除非你指定沿用某版，不能只换照片、改颜色就沿用上一期。
 
 ```text
-请用 $nju-wechat-designer 给附件里的文案排版。根据内容决定风格和秀米模板的使用范围。
+请用 nju-wechat-designer 技能给附件里的文案排版。根据内容决定风格和秀米模板的使用范围。
 保持全篇统一。纪实稿的本期文字都用原生可编辑组件，创意稿优先把文字排进图片。保存到秀米并复查，给我编辑链接，不要发布。
 ```
 
@@ -62,8 +136,8 @@ python -B -X utf8 scripts/selfcheck.py
 除标准模版外，正文和图注都不能直接放在无框白底上。可以使用有色纸面，也可以用彩色外框围住白色内页。只给整页换底色或只装饰导语都不够。
 
 ```text
-使用 $nju-wechat-designer，把附件里的师生交流会回顾做成纪实稿。
-开排前用 Codex 询问框让我选择是否使用「南大研会标准模版」，我提交选择后在本轮直接续排。
+使用 nju-wechat-designer 技能，把附件里的师生交流会回顾做成纪实稿。
+开排前请先让我选择是否使用「南大研会标准模版」，我提交选择后直接续排。
 保留现场实拍，按开场、嘉宾分享、学生提问、合影组织正文，把照片与图注对齐。
 如果我选不用，请从现场照片和发言内容里找设计灵感。试几种不同的构图，自己设计正文框和小组件，也可借用非会员能用的秀米组件。
 用 apply_brand() 加入研会动态刊头、双黄线落款、美编、责编、审核和关注二维码。
@@ -79,7 +153,7 @@ python -B -X utf8 scripts/selfcheck.py
 仅创意稿采用这些字形和色彩偏好。标题可以用艺术字、书法字，正文可用与画面呼应的彩色宋体或其他易读字体。主色优先中低饱和，春节等需要喜庆气氛的篇目可以用高饱和红。根据每篇的题材和可读性决定。
 
 ```text
-使用 $nju-wechat-designer，把这组校园声音采访做成原创创意稿。
+使用 nju-wechat-designer 技能，把这组校园声音采访做成原创创意稿。
 在秀米从空白画布开始，不套用整套样刊。可选用能换图换色的局部开合组件。
 把一天的采访排成一台校园收音机。用实拍照片、时间刻度和自制的波形图形贯穿全文。
 点选一个时段展开对应的故事，再点收起。标题、文本框、按钮和尾页沿用同一套设计。
@@ -93,13 +167,13 @@ python -B -X utf8 scripts/selfcheck.py
 
 ### 更多可直接复制的提示词
 
-| 任务 | 可以直接发给 Codex 的请求 |
+| 任务 | 调用技能后可以直接发给 AI 的请求 |
 | --- | --- |
-| 批量阅读 | 使用 `$nju-wechat-designer`，按附件的公开文章清单逐篇读取。先试对应短链接，再试长链接。遇到微信验证时开独立窗口让我完成，验证后接着读。列出成功、重复和待补的文章。 |
-| 文章分析 | 使用 `$nju-wechat-designer`，完整读取这篇公开微信文章 [换成文章链接]，保存本地动效预览，逐段分析布局、配色、字体、SVG 动画和点击区域。 |
-| HTML 成稿 | 使用 `$nju-wechat-designer`，直接用 HTML 排版这份文案。运行两套检测，交付一个只有复制按钮和简短导入说明的网页。 |
-| 保存后异常 | 使用 `$nju-wechat-designer`，比较附件中的原稿 HTML 和微信保存后的同版存稿，检查空白、裁切和点击失灵。请另存修正版，保留原件。 |
-| 交互回归 | 使用 `$nju-wechat-designer`，用本地素材在两个浏览器内核复测开合三轮、快速切换、返回和静置抖动，分别报告原始事件与本地适配后的表现。 |
+| 批量阅读 | 按附件的公开文章清单逐篇读取。先试对应短链接，再试长链接。遇到微信验证时开独立窗口让我完成，验证后接着读。列出成功、重复和待补的文章。 |
+| 文章分析 | 完整读取这篇公开微信文章 [换成文章链接]，保存本地动效预览，逐段分析布局、配色、字体、SVG 动画和点击区域。 |
+| HTML 成稿 | 直接用 HTML 排版这份文案。运行两套检测，交付一个只有复制按钮和简短导入说明的网页。 |
+| 保存后异常 | 比较附件中的原稿 HTML 和微信保存后的同版存稿，检查空白、裁切和点击失灵。请另存修正版，保留原件。 |
+| 交互回归 | 用本地素材在两个浏览器内核复测开合三轮、快速切换、返回和静置抖动，分别报告原始事件与本地适配后的表现。 |
 
 ### 怎样选美编和动效
 
@@ -136,7 +210,7 @@ python -B -X utf8 scripts/examples.py --primary W08 X03 W49
 
 ## 3. 文章读取和预览
 
-微信文章由随附脚本先保存到本地。自带浏览器只打开隔离后的本地预览，不访问微信线上站点，也不点击页面内的微信外链。要看另一篇关联文章时，先单独保存目标文章，再预览它的本地副本。
+微信文章由随附脚本先保存到本地。所有客户端的浏览器工具只打开隔离后的本地微信预览，不访问微信线上站点，也不点击页面内的微信外链。要看另一篇关联文章时，先单独保存目标文章，再预览它的本地副本。
 
 | 想做什么 | 查看哪个文件 |
 | --- | --- |
@@ -166,7 +240,7 @@ python -B -X utf8 scripts/selfcheck.py
 python -B -X utf8 scripts/read_article.py "https://mp.weixin.qq.com/s/替换为文章标识" --out-dir "../本期原件" --preview --fetch-assets
 ```
 
-读取文章和生成离线预览只需 Python 标准库。日常用 Codex 内置浏览器打开 `preview.html`，无需单独安装浏览器。下面的命令仅重建本地预览，不会打开外部浏览器。内置浏览器只接受 HTTP 时，在命令后加 `--serve`，让 Codex 在内置标签打开一次性本机地址。
+读取文章和生成离线预览只需 Python 标准库。日常优先用当前客户端的内置浏览器打开 `preview.html`，无需单独安装浏览器。下面的命令仅重建本地预览，不会打开外部浏览器。内置浏览器只接受 HTTP 时，在命令后加 `--serve`，在获准的浏览器中打开一次性本机地址。
 
 ```sh
 python -B -X utf8 scripts/browser_check.py "../本期原件/source.html" --local-preview
@@ -180,16 +254,16 @@ python -B -X utf8 scripts/browser_check.py --automation --self-test
 python -B -X utf8 scripts/browser_check.py --automation "../本期原件/source.html" --local-preview --widths 390,700 --rounds 3
 ```
 
-- **下载失败或提示找不到技能**　确认分支为 `main`，路径为 `skills/nju-wechat-designer`。如果无法直接下载，可改用 `--method git` 或手动下载 ZIP。
+- **下载失败或提示找不到技能**　确认分支为 `main`，路径为 `skills/nju-wechat-designer`。可改用 Git 克隆或下载仓库 ZIP。请检查「已安装」开关、当前工作区和技能目录层级。
 - **提示目录已存在**　保留本机自定义内容。旧版缺少更新脚本时，由 agent 直接按[独立核对与恢复](skills/nju-wechat-designer/references/update.md)比对并拉取新版。
 - **看到了验证页或临时链接失效**　改用已保存的文章 HTML、配套资源目录或 Safari 的 `.webarchive` 文件。
 - **本地能点击，微信里表现不同**　用 `--native-events` 复测原始触摸事件，再对照同一版微信存稿。查看 `preview.json` 以确认哪些事件经过本地适配。
 
 ### 手动检查更新
 
-在安装目录执行 `python -B -X utf8 scripts/update_skill.py` 可应用更新。加 `--check` 仅查询，退出码 0 表示无需更新，2 表示有更新待安装，1 表示自动核对失败。失败后由 agent 在独立目录拉取目标提交，使用 `scripts/recover_update.py` 核对并应用。该工具只读取本机文件。更新前核对发行清单、在临时目录自检，仅写入已安装的发行文件和 `CODEX_HOME/cache/nju-wechat-designer` 下的版本记录。不创建后台任务。
+在安装目录执行 `python -B -X utf8 scripts/update_skill.py` 可应用更新。加 `--check` 仅查询，退出码 0 表示无需更新，2 表示有更新待安装，1 表示自动核对失败。失败后由 agent 在独立目录拉取目标提交，使用 `scripts/recover_update.py` 核对并应用。该工具不联网，只在带有已核实的归档参数时写入。更新前核对发行清单、在临时目录自检，只修改当前安装的受管文件和版本记录。原有 Codex 副本沿用其配置目录的缓存，其他副本按安装路径分别记录在 `~/.cache/nju-wechat-designer/installs/`。不创建后台任务。
 
-维护仓库时，将新增和删除的 Skill 文件纳入 Git 后，在仓库根目录运行 `python -B -X utf8 tools/refresh_release.py`，把生成的 `scripts/release.json` 和改动一起提交。这份清单用于首次运行时辨别本地修改。
+维护仓库时，将新增和删除的 Skill 文件纳入 Git 后，在仓库根目录运行 `python -B -X utf8 tools/refresh_release.py`，把生成的 `skills/nju-wechat-designer/scripts/release.json` 和改动一起提交。这份清单用于首次运行时辨别本地修改。
 
 ## 参考资料
 

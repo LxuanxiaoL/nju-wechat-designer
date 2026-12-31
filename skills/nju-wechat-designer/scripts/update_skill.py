@@ -27,7 +27,8 @@ LIMIT = 32 * 1024 * 1024
 ATTEMPTS = 2
 RETRY_SECONDS = 2
 REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py",
-            "scripts/selfcheck.py", "references/native.md", "references/style-selection.md"}
+            "scripts/selfcheck.py", "scripts/install.py", "scripts/recover_update.py",
+            "references/clients.md", "references/native.md", "references/style-selection.md"}
 
 
 class UpdateError(Exception):
@@ -250,11 +251,46 @@ def update(root, state_path, *, check=False):
     return apply_archive(root, state_path, revision, data, check=check)
 
 
+def user_roots():
+    """Personal locations. A parent's environment does not select the active client."""
+    home = Path.home().resolve()
+    dirs = {
+        "codex": os.environ.get("CODEX_HOME") or home / ".codex",
+        "antigravity": home / ".gemini" / "config",
+        "claude-code": os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude",
+        "workbuddy": home / ".workbuddy",
+        "shared": home / ".agents",
+    }
+    return {key: Path(value).expanduser().resolve() for key, value in dirs.items()}
+
+
+def location(root):
+    """Classify the physical directory, not a guessed host or the current working directory."""
+    base = root.parents[1] if len(root.parents) >= 2 else root
+    if root != base / "skills" / NAME or (root / ".git").exists():
+        return None
+    for kind, folder in user_roots().items():
+        if base == folder:
+            return kind
+    if base == Path.home().resolve() / ".gemini" / "antigravity":
+        return "antigravity-legacy"
+    return {".agents": "project-shared", ".agent": "project-antigravity",
+            ".claude": "project-claude-code", ".workbuddy": "project-workbuddy",
+            ".codebuddy": "project-codebuddy"}.get(base.name)
+
+
 def installation(*, check=False):
-    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
-    if not check and (ROOT != home / "skills" / NAME or (ROOT / ".git").exists()):
-        raise UpdateError("请在 CODEX_HOME 下已安装的 Skill 中执行，源码工作区不会被改写")
-    return ROOT, home / "cache" / NAME / "installed.json"
+    kind = location(ROOT)
+    if not check and kind is None:
+        raise UpdateError("请在已安装的 Codex、Antigravity、Claude Code 或 WorkBuddy 技能目录运行。源码工作区不会被改写")
+    if kind == "codex":
+        # Keep the existing installations' version history.
+        state = ROOT.parents[1] / "cache" / NAME / "installed.json"
+    else:
+        # Keep caches out of project folders. Different copies may be at different revisions.
+        key = digest(os.fsencode(os.path.normcase(str(ROOT))))[:24]
+        state = Path.home() / ".cache" / NAME / "installs" / key / "installed.json"
+    return ROOT, state
 
 
 def update_with_retry(*, check=False):
