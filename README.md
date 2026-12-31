@@ -38,7 +38,7 @@ python -B -X utf8 scripts/selfcheck.py
 
 ## 2. 第一次怎么用
 
-**每篇新稿开工前自动检查更新。** 开始新文章或另起一版时，Codex 会先检查本仓库的 `main` 分支，发现新版就自动更新已安装的 Skill，并在这篇稿件中使用新规则。接着改同一篇、恢复登录或只做读稿和排错时不重复检查。无需登录 GitHub，也不会上传文案、图片或账号信息。断网、校验失败或与本地修改冲突时会提示你，并保留当前版本。
+**使用前自动更新。** 开始一次读稿、检测或排版任务，或新排一篇、另起一版时，Codex 会先核对 GitHub 的 `main`。成功就继续。首次失败会等 2 秒再试一次。两次都失败后，agent 会[独立比对远端提交并自行拉取](skills/nju-wechat-designer/references/update.md)，需要更新就先校验再安装。只有两条路径都失败，才会说明原因并使用通过自检的本机版。若本机也不能通过自检，暂停依赖此 Skill 的操作。无需提供 GitHub 账号、文案或素材。
 
 做新图文时，把文案、图片和当期署名发给 Codex 即可。**排版和预览优先用 Codex 内置浏览器，沿用它提供的本机内核。** 在 Mac 上，即使 Edge 已登录，也不会自动切到 Edge、Chrome 或 Safari。确认本篇方向后，Codex 会在内置浏览器里检查秀米登录。未登录时请在该标签登录，之后接着制作、保存和复查。内置浏览器无法完成某一步时，先说明原因，得到你同意再换用其他浏览器。只读微信文章或检查微信 HTML 无需登录秀米。
 
@@ -181,13 +181,13 @@ python -B -X utf8 scripts/browser_check.py --automation "../本期原件/source.
 ```
 
 - **下载失败或提示找不到技能**　确认分支为 `main`，路径为 `skills/nju-wechat-designer`。如果无法直接下载，可改用 `--method git` 或手动下载 ZIP。
-- **提示目录已存在**　已装新版可直接开始新稿。旧版如果没有 `scripts/update_skill.py`，先让 AI 比较本地修改并升级一次，之后每篇新稿会自动检查。
+- **提示目录已存在**　保留本机自定义内容。旧版缺少更新脚本时，由 agent 直接按[独立核对与恢复](skills/nju-wechat-designer/references/update.md)比对并拉取新版。
 - **看到了验证页或临时链接失效**　改用已保存的文章 HTML、配套资源目录或 Safari 的 `.webarchive` 文件。
 - **本地能点击，微信里表现不同**　用 `--native-events` 复测原始触摸事件，再对照同一版微信存稿。查看 `preview.json` 以确认哪些事件经过本地适配。
 
 ### 手动检查更新
 
-在已安装的 Skill 目录运行 `python -B -X utf8 scripts/update_skill.py --check` 只检查版本。去掉 `--check` 就会应用更新。脚本只访问本仓库的公开分支和对应提交的下载包，仅更新 `skills/nju-wechat-designer` 下的发行文件。新版会先在临时目录自检，再写入安装目录。自定义文件保留在原处，版本记录写入 `CODEX_HOME/cache/nju-wechat-designer`。不创建后台任务。
+在安装目录执行 `python -B -X utf8 scripts/update_skill.py` 可应用更新。加 `--check` 仅查询，退出码 0 表示无需更新，2 表示有更新待安装，1 表示自动核对失败。失败后由 agent 在独立目录拉取目标提交，使用 `scripts/recover_update.py` 核对并应用。该工具只读取本机文件。更新前核对发行清单、在临时目录自检，仅写入已安装的发行文件和 `CODEX_HOME/cache/nju-wechat-designer` 下的版本记录。不创建后台任务。
 
 维护仓库时，将新增和删除的 Skill 文件纳入 Git 后，在仓库根目录运行 `python -B -X utf8 tools/refresh_release.py`，把生成的 `scripts/release.json` 和改动一起提交。这份清单用于首次运行时辨别本地修改。
 

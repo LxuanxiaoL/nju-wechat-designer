@@ -13,6 +13,8 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -22,12 +24,27 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "skills/" + NAME + "/"
 BASELINE = "scripts/release.json"
 LIMIT = 32 * 1024 * 1024
-REQUIRED = {"SKILL.md", "agents/openai.yaml", "scripts/update_skill.py",
+ATTEMPTS = 2
+RETRY_SECONDS = 2
+REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py",
             "scripts/selfcheck.py", "references/native.md", "references/style-selection.md"}
 
 
 class UpdateError(Exception):
     pass
+
+
+FAILURES = (OSError, ValueError, TypeError, UpdateError, zipfile.BadZipFile, HTTPException,
+            RuntimeError, subprocess.SubprocessError, EOFError)
+
+
+def reason(exc):
+    # Do not echo URLs, raw server responses, credentials or subprocess arguments.
+    if isinstance(exc, UpdateError):
+        return str(exc)
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTP {exc.code}"
+    return type(exc).__name__
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -65,6 +82,8 @@ def safe_name(name):
 
 def read_package(data, revision):
     # Read only the pinned skill subtree. Never extract archive paths directly.
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or len(data) > LIMIT:
+        raise UpdateError("更新包过大或提交号无效")
     prefix = f"{NAME}-{revision}/{PREFIX}"
     result, used = {}, set()
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -83,11 +102,25 @@ def read_package(data, revision):
             result[name] = archive.read(item)
     if not REQUIRED <= result.keys() or f"\nname: {NAME}\n".encode() not in result["SKILL.md"]:
         raise UpdateError("新版 Skill 内容不完整")
+    if manifest(result[BASELINE]) != {name: digest(data) for name, data in result.items()}:
+        raise UpdateError("下载包与发行清单不一致")
     return result
 
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def manifest(data):
+    recorded = json.loads(data)
+    if not isinstance(recorded, dict) or BASELINE in recorded:
+        raise UpdateError("发行清单格式无效")
+    for name, value in recorded.items():
+        safe_name(name)
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise UpdateError("发行文件校验值无效")
+    recorded[BASELINE] = digest(data)
+    return recorded
 
 
 def local_bytes(root, name):
@@ -109,11 +142,9 @@ def plan(root, old, new):
         current = local_bytes(root, name)
         target = new.get(name)
         # Leave custom changes alone when the publisher has not touched that file.
-        if current == target or (target is not None and digest(target) == old.get(name)):
+        if current == target or (current is not None and target is not None and digest(target) == old.get(name)):
             continue
         if current is not None and digest(current) != old.get(name):
-            conflicts.append(name)
-        elif current is None and name in old:
             conflicts.append(name)
         else:
             changes[name] = (current, target)
@@ -170,50 +201,90 @@ def install(root, changes, state_path, record):
         raise
 
 
-def update(root, state_path, *, check=False):
-    revision = head()
-    state = json.loads(state_path.read_bytes()) if state_path.is_file() else {}
-    if not isinstance(state, dict) or not isinstance(state.get("files", {}), dict):
-        raise UpdateError("版本记录不可用")
+def local_record(root, state_path):
+    # The cache is only an optimisation. A malformed/stale record cannot certify a release.
+    try:
+        state = json.loads(state_path.read_bytes()) if state_path.is_file() else {}
+    except ValueError:
+        state = {}
     baseline = local_bytes(root, BASELINE)
-    old = state.get("files")
-    # A manual reinstall of a different package invalidates the last cached revision.
-    if baseline is not None and (old is None or digest(baseline) != old.get(BASELINE)):
-        old = json.loads(baseline)
-        if not isinstance(old, dict):
-            raise UpdateError("本地初始版本记录无效")
-        old[BASELINE] = digest(baseline)
-    elif state.get("commit") == revision and old and REQUIRED <= old.keys():
-        return "已是最新版", revision, []
-    package = read_package(fetch(f"https://codeload.github.com/{REPO}/zip/{revision}", LIMIT, 18), revision)
-    changes = plan(root, old or {}, package)
+    old = manifest(baseline) if baseline is not None else {}
+    commit = state.get("commit") if isinstance(state, dict) and old == state.get("files") else None
+    return commit, old
+
+
+def matches(root, state_path, revision):
+    commit, old = local_record(root, state_path)
+    if commit != revision or not REQUIRED <= old.keys():
+        return False
+    for name, expected in old.items():
+        current = local_bytes(root, name)
+        if current is None or digest(current) != expected:
+            return False
+    return True
+
+
+def apply_archive(root, state_path, revision, data, *, check=False):
+    """Apply the same validation and rollback to the downloader and an agent-supplied archive."""
+    package = read_package(data, revision)
+    _, old = local_record(root, state_path)
+    changes = plan(root, old, package)
+    custom = [name for name, content in package.items()
+              if name not in changes and local_bytes(root, name) != content]
+    if custom:
+        print("保留未与上游变动冲突的本地改动，文件与发行版有差异：" + "、".join(custom[:5]), file=sys.stderr)
+    unchanged = "上游已同步，含本地改动" if custom else "已是最新版"
     if check:
-        return ("有更新" if changes else "已是最新版"), revision, list(changes)
-    if changes:
-        verify_package(package)
+        return ("有更新" if changes else unchanged), revision, list(changes)
+    verify_package(package)
     record = {"commit": revision, "files": {n: digest(b) for n, b in package.items()}}
     install(root, changes, state_path, record)
-    return ("已更新" if changes else "已是最新版"), revision, list(changes)
+    return ("已更新" if changes else unchanged), revision, list(changes)
+
+
+def update(root, state_path, *, check=False):
+    revision = head()
+    if matches(root, state_path, revision):
+        return "已是最新版", revision, []
+    data = fetch(f"https://codeload.github.com/{REPO}/zip/{revision}", LIMIT, 18)
+    return apply_archive(root, state_path, revision, data, check=check)
+
+
+def installation(*, check=False):
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
+    if not check and (ROOT != home / "skills" / NAME or (ROOT / ".git").exists()):
+        raise UpdateError("请在 CODEX_HOME 下已安装的 Skill 中执行，源码工作区不会被改写")
+    return ROOT, home / "cache" / NAME / "installed.json"
+
+
+def update_with_retry(*, check=False):
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return update(*installation(check=check), check=check)
+        except FAILURES as exc:
+            if attempt == ATTEMPTS:
+                raise
+            print(f"第 {attempt}/{ATTEMPTS} 次未成功（{reason(exc)}），"
+                  f"{RETRY_SECONDS} 秒后重新核对远端并重试。", file=sys.stderr, flush=True)
+            time.sleep(RETRY_SECONDS)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="新稿开工前检查 GitHub，并自动更新当前安装的 Skill。")
+    parser = argparse.ArgumentParser(description="使用前核对 GitHub，自动更新安装副本，失败后重试。")
     parser.add_argument("--check", action="store_true", help="只查询，不修改安装文件和缓存")
     args = parser.parse_args()
-    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().resolve()
-    state_path = home / "cache" / NAME / "installed.json"
     try:
-        if not args.check and (ROOT != home / "skills" / NAME or (ROOT / ".git").exists()):
-            raise UpdateError("请在 CODEX_HOME 下已安装的 Skill 中执行，源码工作区不会被改写")
-        status, revision, names = update(ROOT, state_path, check=args.check)
+        status, revision, names = update_with_retry(check=args.check)
         print(f"{NAME} {status}（main {revision[:12]}，差异 {len(names)} 个文件）")
-        if status == "已更新":
-            print("请从安装目录重新读取 SKILL.md 和本篇所需指南，本篇无需再检查更新。")
+        if args.check:
+            print("本次只检查，未应用更新。")
+            return 2 if names else 0
+        if names:
+            print("请从安装目录重新读取 SKILL.md 和本次所需指南，同一任务无需循环更新。")
         return 0
-    except (OSError, ValueError, TypeError, UpdateError, zipfile.BadZipFile, HTTPException,
-            RuntimeError, subprocess.SubprocessError) as exc:
-        reason = str(exc) if isinstance(exc, UpdateError) else type(exc).__name__
-        print(f"未完成更新（{reason}）。请使用可用的本地版本继续。", file=sys.stderr)
+    except FAILURES as exc:
+        print(f"第 {ATTEMPTS}/{ATTEMPTS} 次仍失败（{reason(exc)}）。"
+              "请由 agent 按 references/update.md 独立比对 GitHub 并拉取，不能直接使用旧版。", file=sys.stderr)
         return 1
 
 

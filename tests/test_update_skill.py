@@ -1,4 +1,5 @@
 """Offline tests. The real installation and the GitHub repository are never modified."""
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ import zipfile
 SOURCE = Path(__file__).resolve().parents[1] / "skills" / "nju-wechat-designer"
 sys.path.insert(0, str(SOURCE / "scripts"))
 import update_skill as u
+import recover_update as recovery
 
 REV = "a" * 40
 
@@ -80,8 +82,12 @@ class TestUpdate(unittest.TestCase):
     def test_custom_edits(self):
         other = self.root / "references/brand.md"
         other.write_bytes(b"local unrelated edit")
-        self.assertEqual(self.simulate()[0], "已更新")
+        with redirect_stderr(io.StringIO()) as notice:
+            self.assertEqual(self.simulate()[0], "已更新")
+            self.assertIn("references/brand.md", notice.getvalue())
+            self.assertNotEqual(self.simulate()[0], "已是最新版")
         self.assertEqual(other.read_bytes(), b"local unrelated edit")
+        self.assertFalse(u.matches(self.root, self.state, REV))
 
     def test_modified_file_blocks_whole_upgrade(self):
         (self.root / "SKILL.md").write_bytes(b"my edits")
@@ -127,6 +133,109 @@ class TestUpdate(unittest.TestCase):
             u.update(self.root, self.state)
         self.assertEqual(self.start, snapshot(self.root))
         self.assertFalse(self.state.exists())
+
+    def test_successful_first_run_does_not_repeat(self):
+        with patch.object(u, "installation", return_value=(self.root, self.state)), \
+                patch.object(u, "head", return_value=REV) as remote, \
+                patch.object(u, "fetch", return_value=self.payload), patch.object(u.time, "sleep") as sleep:
+            self.assertEqual(u.update_with_retry()[0], "已更新")
+            remote.assert_called_once()
+            sleep.assert_not_called()
+        self.assertTrue(u.matches(self.root, self.state, REV))
+
+    def test_retry_gets_a_fresh_branch_tip_after_a_failed_download(self):
+        with patch.object(u, "installation", return_value=(self.root, self.state)), \
+                patch.object(u, "head", side_effect=["b" * 40, REV]) as remote, \
+                patch.object(u, "fetch", side_effect=[TimeoutError(), self.payload]) as download, \
+                patch.object(u.time, "sleep") as sleep, redirect_stderr(io.StringIO()) as notice:
+            status, revision, names = u.update_with_retry()
+        self.assertEqual((status, revision), ("已更新", REV))
+        self.assertIn("SKILL.md", names)
+        self.assertEqual(remote.call_count, 2)
+        self.assertEqual([c.args[0].split("/")[-1] for c in download.call_args_list], ["b" * 40, REV])
+        sleep.assert_called_once_with(2)
+        self.assertIn("1/2", notice.getvalue())
+        self.assertTrue(u.matches(self.root, self.state, REV))
+
+    def test_retry_after_rollback(self):
+        original = u.replace_file
+        failed = False
+
+        def write(path, data):
+            nonlocal failed
+            if path == self.state and not failed:
+                failed = True
+                raise PermissionError("transient")
+            original(path, data)
+
+        def confirm_rollback(_seconds):
+            self.assertEqual(snapshot(self.root), self.start)
+            self.assertFalse(self.state.exists())
+
+        with patch.object(u, "installation", return_value=(self.root, self.state)), \
+                patch.object(u, "head", return_value=REV), patch.object(u, "fetch", return_value=self.payload), \
+                patch.object(u, "replace_file", side_effect=write), \
+                patch.object(u.time, "sleep", side_effect=confirm_rollback), redirect_stderr(io.StringIO()):
+            self.assertEqual(u.update_with_retry()[0], "已更新")
+        self.assertTrue(failed)
+        self.assertTrue(u.matches(self.root, self.state, REV))
+
+    def test_cli_twice_offline_then_independent_compare_and_install(self):
+        bundle = self.root.parent / "独立下载.zip"
+        bundle.write_bytes(self.payload)
+        with patch.object(u, "ROOT", self.root), patch.dict(u.os.environ, {"CODEX_HOME": str(self.root.parents[1])}), \
+                patch.object(sys, "argv", ["update_skill.py"]), patch.object(u.time, "sleep") as sleep, \
+                patch.object(u, "fetch", side_effect=TimeoutError("private detail")) as wire, \
+                redirect_stderr(io.StringIO()) as notice, redirect_stdout(io.StringIO()):
+            self.assertEqual(u.main(), 1)
+            self.assertEqual(wire.call_count, 2)
+            sleep.assert_called_once_with(2)
+            self.assertIn("独立比对", notice.getvalue())
+            self.assertNotIn("private detail", notice.getvalue())
+            self.assertNotIn("请使用可用的本地版本继续", notice.getvalue())
+            self.assertEqual(recovery.main([REV]), 2)
+            self.assertEqual(self.start, snapshot(self.root))
+            self.assertFalse(self.state.exists())
+            self.assertEqual(recovery.main([REV, "--archive", str(bundle)]), 0)
+            self.assertEqual(recovery.main([REV]), 0)
+            self.assertEqual(wire.call_count, 2)
+            self.assertEqual(snapshot(self.root), {**self.new, "references/my-notes.txt": b"keep"})
+
+    def test_compare_must_detect_missing_file_despite_cached_commit(self):
+        self.simulate()
+        removed = "references/native.md"
+        (self.root / removed).unlink()
+        self.assertFalse(u.matches(self.root, self.state, REV))
+        self.assertEqual(self.simulate(check=True), ("有更新", REV, [removed]))
+        self.assertFalse((self.root / removed).exists())
+        self.assertEqual(self.simulate(), ("已更新", REV, [removed]))
+        self.assertTrue(u.matches(self.root, self.state, REV))
+
+    def test_read_only_cli_is_not_an_upgrade(self):
+        with patch.object(u, "installation", return_value=(self.root, self.state)), \
+                patch.object(u, "head", return_value=REV), patch.object(u, "fetch", return_value=self.payload), \
+                patch.object(sys, "argv", ["update_skill.py", "--check"]), redirect_stdout(io.StringIO()):
+            self.assertEqual(u.main(), 2)
+            self.assertEqual(self.start, snapshot(self.root))
+            self.assertFalse(self.state.exists())
+
+    def test_recovery_rejects_inconsistent_or_mispinned_archives_and_local_conflict(self):
+        bundle = self.root.parent / "recover.zip"
+        altered = {**self.new, "references/native.md": b"not in the manifest"}
+        with patch.object(u, "installation", return_value=(self.root, self.state)), \
+                patch.object(u, "fetch", side_effect=AssertionError("offline only")), \
+                redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+            bundle.write_bytes(archive(altered))
+            self.assertEqual(recovery.main([REV, "--archive", str(bundle)]), 1)
+            bundle.write_bytes(self.payload)
+            self.assertEqual(recovery.main(["b" * 40, "--archive", str(bundle)]), 1)
+            self.assertEqual(recovery.main(["main", "--archive", str(bundle)]), 1)
+            self.assertEqual(snapshot(self.root), self.start)
+            (self.root / "SKILL.md").write_bytes(b"custom edit")
+            before = snapshot(self.root)
+            self.assertEqual(recovery.main([REV, "--archive", str(bundle)]), 1)
+            self.assertEqual(snapshot(self.root), before)
+            self.assertFalse(self.state.exists())
 
     def test_only_main_branch(self):
         refs = b"0000" + b"b" * 40 + b" refs/heads/main-extra\n003f" + REV.encode() + b" refs/heads/main\n0000"

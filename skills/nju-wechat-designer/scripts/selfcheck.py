@@ -322,6 +322,7 @@ def check():
             local = (doc.parent / rel).resolve()
             verify(ROOT in local.parents and local.is_file(), f"{doc.name} 的引用有误，请检查 {rel}")
     for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
+                 "scripts/recover_update.py", "references/update.md",
                  "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
                  "references/hybrid-layout.md",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
