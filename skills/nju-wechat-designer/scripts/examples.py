@@ -11,6 +11,15 @@ def norm(s):
     return unicodedata.normalize("NFKC", s).strip().casefold()
 
 
+def style_text(s):
+    """Keep the reading task independent of the layout shared across columns."""
+    family = s.get("layout_family", "")
+    words = [s.get("style", ""), family, *s.get("components", [])]
+    if family == "南大研会标准模版":
+        words.extend(["南大研会标准模板", "紫框", "紫色细线框", "南大紫细线框", "紫色细框"])
+    return norm(" ".join(words))
+
+
 def study(s):
     # Older campus comparisons carry a plain-text caveat and sometimes a list.
     for field in ("interaction", "sequence"):
@@ -64,14 +73,14 @@ def find(samples, a):
             continue
         if a.category and a.category != s["category"]:
             continue
-        if a.style and norm(a.style) not in norm(s.get("style", "")):
+        if a.style and norm(a.style) not in style_text(s):
             continue
         if a.motion and norm(a.motion) not in actions(s):
             continue
         seq = study(s)
         text = ' '.join(s.get(k, "") for k in
                         ("title", "category", "observation", "practice", "date", "evidence", "style", "approach", "motion"))
-        text = norm(" ".join([text, actions(s), *seq.get("labels", []), seq.get("lesson", ""),
+        text = norm(" ".join([text, style_text(s), actions(s), *seq.get("labels", []), seq.get("lesson", ""),
                               seq.get("timing", ""), *(rt['note'] for rt in seq.get('routes', []))]))
         if all(q in text for q in keys):
             yield s
@@ -81,6 +90,10 @@ def show(s):
     print(s['id'], s['category'], s['date'], s['title'], "〔" + s['evidence'] + "〕")
     if s.get("style"):
         print('  美编　' + s["style"] + ' · ' + s["approach"])
+    if s.get("layout_family"):
+        print('  版式　' + s["layout_family"] + ' · references/standard-layout.md')
+    if s.get("components"):
+        print('  组件　' + ' · '.join(s["components"]))
     print('  观察　' + s['observation'])
     if s.get('motion'):
         print('  动作　' + s['motion'])
@@ -108,12 +121,12 @@ def main():
     p.add_argument("terms", nargs="*", help="关键词之间是且。多个条目编号是或。")
     p.add_argument("--cover", action="store_true", help="也允许仅有封面与标题的记录")
     p.add_argument("--category", help="整类筛选，例如 活动回顾")
-    p.add_argument("--limit", type=int, default=5)
+    p.add_argument("--limit", type=int, help="最多显示几篇。默认 5 篇，同一标准模版的 6 篇可一次查全")
     p.add_argument("--source", help="W 主清单，X 补充创意，T 节日，A 历史，C/S/E 跨平台对照")
     p.add_argument("--verified", action="store_true", help="只查已核对完整微信原文的案例，含历史参照")
     p.add_argument("--primary", action="store_true", help="只查本批 39 篇主样本")
     p.add_argument("--include-external", action="store_true", help="纳入已核查的转载与学院来源对照稿")
-    p.add_argument("--style", help="美编风格关键词，如 校园影像")
+    p.add_argument("--style", help="美编风格、模版或组件关键词，如 校园影像、南大研会标准模版、双辟邪")
     p.add_argument("--motion", help="动作关键词，如 揭晓、横滑、逐句、换景")
     p.add_argument("--list", action="store_true", help="列出各来源与当前筛选计数")
     a = p.parse_args()
@@ -127,7 +140,10 @@ def main():
             for name, count in Counter(s[attr] for s in found if s.get(attr)).items():
                 print(name, count)
         return
-    for s in found[:max(1, a.limit)]:
+    limit = a.limit
+    if limit is None:
+        limit = 6 if found and all(s.get("layout_family") for s in found) else 5
+    for s in found[:max(1, limit)]:
         show(s)
     if not found:
         print("未找到相符样本。用 --list 看类别，用 --include-external 查看排除的对照稿。")

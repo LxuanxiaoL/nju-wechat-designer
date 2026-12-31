@@ -7,9 +7,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import brand, gallery, motion, native, selector, html_workflow, browser_check
+    from . import brand, gallery, motion, native, selector, html_workflow, browser_check, standard_layout
 else:
-    import brand, gallery, motion, native, selector, html_workflow, browser_check
+    import brand, gallery, motion, native, selector, html_workflow, browser_check, standard_layout
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -210,15 +210,42 @@ def check_edition(notes):
     verify(ids(primary=True, motion="逐句") == {"W08"} and ids(primary=True, motion="换景") == {"X03", "X07"}
            and len(ids(primary=True, motion="点按")) == 13 and len(ids(primary=True, motion="横滑")) == 11
            and ids(primary=True, motion="开合") == {"W14", "X02"}, "未能按实际动作检索")
+    standard = {"W02", "W50", "W30", "W17", "W24", "W09"}
+    verify(all(ids(primary=True, style=keyword) == standard for keyword in
+               ("南大研会标准模版", "南大研会标准模板", "紫框", "紫色细线框", "双辟邪"))
+           and ids(primary=True, style="紫框", motion="横滑") == {"W09", "W17", "W30"}
+           and ids(primary=True, terms=["获奖作品导览", "双辟邪"]) == {"W09"}
+           and ids(primary=True, style="双徽渐变") == {"W40"}, "跨栏目标准模版检索或扩展稿隔离有误")
     todo = dict(read_batch.queue(ROOT / "references/samples.json"))
     verify(len(todo) == 50 and todo["W14"][0] == next(s['short_url'] for s in main if s["id"] == "W14"),
            "样本清单读取范围或短链接优先顺序有误")
+
+
+def check_standard_layout():
+    verify(len(standard_layout.verify_assets()) == 6, "标准模版通用原件不齐")
+    # Local data only. No address in this fixture is requested.
+    img = "https://img.xiumi.us/local-test/"
+    lead = standard_layout.lead(img + "strip.webp", [standard_layout.body("同学的意见与建议")])
+    line = standard_layout.divider(img + "rule.png")
+    duo = standard_layout.divider(img + "duo.png", dual=True)
+    col = lead["col1"]
+    mark, body = col["items"]
+    verify(col["style"]["borderWidth"] == "1px 6px 6px 1px" and
+           col["style"]["padding"] == "16px 23px" and mark["img1"]["style"]["width"] == "40%"
+           and body["txt1"]["style"]["fontSize"] == "14px" and
+           body["txt1"]["style"]["lineHeight"] == 2 and
+           line["img1"]["style"]["width"] == "70%" and duo["img1"]["style"]["width"] == "30%",
+           "标准模版导语或徽记参数有误")
+    inventory = native.inventory(native.pack([lead, line, duo]))
+    verify(inventory["text"] == ["同学的意见与建议"] and len(inventory["images"]) == 3,
+           "标准模版组装丢失原文或图片")
 
 
 def check():
     check_html()
     check_reader()
     check_read_paths()
+    check_standard_layout()
     for platform, backend, targets in (
             ('win32', 'edge', ['webkit']),
             ('darwin', 'safari', ['--only-shell', 'chromium']),
@@ -255,6 +282,7 @@ def check():
     verify(callable(gallery.nine_grid) and callable(selector.selector), "交互组件未能载入")
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
+    print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")
     print("已核对三种平台的安装选择。本次未访问账号或启动浏览器，实机结果请另跑交互测试。")
