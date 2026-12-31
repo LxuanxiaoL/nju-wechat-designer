@@ -54,9 +54,10 @@ def text(lines,style=None,box=None,link=None,*,role=None,news=False):
         t=html.escape(s,quote=False) or '<br>'
         if link: t='<a href="'+html.escape(valid_url(link),quote=True)+'" style="color:inherit;text-decoration:none;">'+t+'</a>'
         return tag+'>'+t+'</p>'
-    return {"_comp":comp("header/1-txt-normal","text-merged",box),
+    item = {"_comp":comp("header/1-txt-normal","text-merged",box),
             "txt1":{"type":"text","text":''.join(map(para,lines)),
                     "style":dict(style or {}),"constraint":{}}}
+    return _FlowBlock(item, role) if role in ("body", "caption") else item
 
 def paragraph(lines,style=None,box=None,link=None,*,inherited_align="left",news=False):
     """One native paragraph per line. The indent belongs to the text, never to the frame."""
@@ -79,6 +80,66 @@ def picture(src,style=None,box=None,link=None):
        "img1":{"type":"image","src":valid_url(src,image=True),"style":{"width":"100%",**(style or {})},"constraint":{}}}
     if link: p["_comp"]["link"]=[{"href":valid_url(link)}]
     return p
+
+class _FlowBlock(dict):
+    """Role is local to the builder. No custom keys are sent to Xiumi."""
+    def __init__(self, data, role):
+        super().__init__(data)
+        self.role = role
+
+
+def photo(src, style=None, box=None, link=None):
+    """正文实拍，插画、装饰、首图和无缝拼接仍用 picture。"""
+    return _FlowBlock(picture(src, style, box, link), "photo")
+
+
+def _vertical_px(style, prop, side):
+    """Read one vertical edge, respecting shorthand order. Leave relative units for preview."""
+    value = "0"
+    for key, raw in style.items():
+        if key == prop:
+            parts = re.findall(r"[\w-]+\([^()]*\)|\S+", str(raw))
+            if not parts:
+                return None
+            value = parts[2] if side == "Bottom" and len(parts) >= 3 else parts[0]
+        elif key == prop + side:
+            value = str(raw)
+    value = value.strip().lower()
+    if re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)px", value):
+        return float(value[:-2])
+    return 0.0 if re.fullmatch(r"0+(?:\.0+)?", value) else None
+
+
+def _flow(items):
+    """Apply each minimum once between vertical siblings, without changing paragraph margins."""
+    # Keep the original list live for callers that edit an unchanged document after pack().
+    result = items
+    for i in range(1, len(items)):
+        before, after = items[i-1], items[i]
+        pair = getattr(before, "role", None), getattr(after, "role", None)
+        minimum = typography.PHOTO_GAPS.get(pair)
+        if minimum is None:
+            continue
+        upper, lower = before["_comp"]["style"], after["_comp"]["style"]
+        pad_b, pad_t, mar_b, mar_t = (
+            _vertical_px(s, prop, side) for prop in ("padding", "margin")
+            for s, side in ((upper, "Bottom"), (lower, "Top")))
+        if None in (pad_b, pad_t, mar_b, mar_t):
+            continue
+        # Adjacent positive margins can collapse. Only count the guaranteed space.
+        margin = max(mar_b, mar_t) if min(mar_b, mar_t) >= 0 else mar_b + mar_t
+        target = minimum - pad_b - margin
+        if target > pad_t:
+            if result is items:
+                result = list(items)
+            box = dict(lower)
+            box.pop("paddingTop", None)
+            box["paddingTop"] = f"{target:g}px"
+            current = _FlowBlock(after, after.role)
+            current["_comp"] = {**after["_comp"], "style": box}
+            result[i] = current
+    return result
+
 
 def _items(items,field):
     if not isinstance(items,list) or not items:
@@ -119,7 +180,7 @@ def _make_row(columns,styles,box):
     p={"_comp":comp(f"layout/row1-r1c{n}","group-cell-merged",{**GROUP,**(box or {})})}
     for k,(items,style) in enumerate(zip(columns,styles),1):
         p["col"+str(k)]={"type":"group","constraint":{"childLayout":"static"},
-                         "style":{**COL,"width":pct(100/n),**style},"items":items}
+                         "style":{**COL,"width":pct(100/n),**style},"items":_flow(items)}
     return p
 
 def wrap(items,style=None,box=None):
@@ -163,7 +224,7 @@ def crop(src,size,rect,link=None):
 def pack(items):
     _components(items,"blocks")
     return {"version":5,"deskVersion":5,"type":"paper","category":"comp","pageRuntimeKey":-1,
-            "_comp":{"style":None},"slices":items}
+            "_comp":{"style":None},"slices":_flow(items)}
 
 def walk(items):
     for node in items:
@@ -257,7 +318,7 @@ def styles(d):
             raise ValueError("请使用单项字面样式值 "+k)
     return d
 
-_FIELDS={"paragraph":{"lines"},"caption":{"lines"},"text":{"lines"},"picture":{"src"},"crop":{"size","rect","src"},
+_FIELDS={"paragraph":{"lines"},"caption":{"lines"},"text":{"lines"},"photo":{"src"},"picture":{"src"},"crop":{"size","rect","src"},
          "group":{"items"},"row":{"columns"},"slides":{"pages"},"content":{"items"},
          "standard_lead":{"crest","items"},"standard_heading":{"lines"},"standard_panel":{"items"}}
 _MAX_LEVEL=32
@@ -284,7 +345,7 @@ def _convert(b,path,level,in_slide,doc_align=None,news=False,standard=False):
             raise ValueError(f"{path} 只在本篇已选南大研会标准模版时使用 {t}")
         allowed={"type"} if t=="standard_lead" else {"type","variant"}
         if t=="standard_heading": allowed.update(("style","box"))
-    if t in ("paragraph","caption","text","picture","crop"): allowed.add("link")
+    if t in ("paragraph","caption","text","photo","picture","crop"): allowed.add("link")
     missing=_FIELDS[t]-set(b)
     extra=set(b)-allowed-_FIELDS[t]
     if missing: raise ValueError(f"{path} 的 {t} 缺少字段 {', '.join(sorted(missing))}")
@@ -318,7 +379,7 @@ def _convert(b,path,level,in_slide,doc_align=None,news=False,standard=False):
         if t=="caption":
             return caption(lines,s,a,link,news=news)
         return text(lines,s,a,link,role="label" if news else None)
-    if t=="picture": return _checked(path+".src",picture,b["src"],s,a,link)
+    if t in ("picture","photo"): return _checked(path+".src",photo if t=="photo" else picture,b["src"],s,a,link)
     if t=="crop":
         for name,count in (("size",2),("rect",4)):
             values=b[name]

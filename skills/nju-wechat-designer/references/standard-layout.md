@@ -23,6 +23,8 @@
 
 **正文与配图。** 扣除框线后，内侧净宽的 90% 是居中的文字栏，左右各留 5%。外框可占版心 95% 或 100%，这与框内 90% 是两项设置。保持同一节的正文、图注和框内图片左右边界一致。普通单图填满内容栏，两图并排时连同中缝共占这一栏。小插画、徽记等可以更小。框外独立照片、分隔、刊头、尾图各按原设计，不套图片限宽。
 
+**框内与框外的实拍图。** 正文到实拍图、实拍图到图注、图注到下段正文、图注到下张实拍图，额外留白依次至少为 10、5、5、10 px。可按版面加大，只补不足。额外留白由组件承担，不改变新闻稿段距。
+
 **小标题。** 把题字做成一件独立的紫色小组件。自拟框形、编号、字色和留白，可用开放的边线、反白色签、圆角或序号与框体的组合。文字可编辑，长题按语意换行。标题的宽度随字数和构图决定，不强行拉到正文栏宽。只给字加粗变紫或借用整节外框都不够。同篇同级尽量同款，层级间可以有繁简之别。小标题使用局部色签不影响正文白底要求。下方旧稿是观察依据，题签样式不限于这些做法。
 
 **旧稿怎样留白。** 复核本号六篇保存稿，在 375 px 正文栏中量到的部分正文框如下。单位为 CSS px，取整后按文字栏与外框宽度比较。旧稿采用不同像素内距，新稿统一用上面的净宽比例。
@@ -82,7 +84,7 @@ from scripts import native, standard_layout as std
 parts = [
     std.lead(crest_url, [std.body(intro, news=news)]),
     std.heading(title, box=title_box, style=title_text),
-    std.panel([std.body(paragraphs, news=news), native.picture(photo_url),
+    std.panel([std.body(paragraphs, news=news), native.photo(photo_url),
                native.caption(caption, {"textAlign": "center", "fontSize": "12px"}, news=news)],
               variant="line"),
 ]

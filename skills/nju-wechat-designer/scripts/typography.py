@@ -10,6 +10,10 @@ SIZES = {"body": 14, "caption": 12, "credits": 12}
 LINE_HEIGHT = 2
 TRACKING = "1px"
 
+# Minimum extra vertical spacing in CSS pixels. Independent of the news text profile.
+PHOTO_GAPS = {("body", "photo"): 10, ("photo", "caption"): 5,
+              ("caption", "body"): 5, ("caption", "photo"): 10}
+
 
 def validate(news, layout):
     if type(news) is not bool:

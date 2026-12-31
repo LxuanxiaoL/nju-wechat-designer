@@ -273,6 +273,13 @@ def check_hybrid():
     good, _ = page_review.review(375, 812, 406, [(15, 15, 15, 15)])
     verify(len(bad) == 2 and not good, "标题封面或框外铺底的实测检查失效")
     photo = "https://img.xiumi.us/local-test/example.jpg"
+    group = native.content_column([native.paragraph("导语", news=True), native.photo(photo),
+                                   native.caption("现场", news=True), native.photo(photo),
+                                   native.caption("合影"), native.paragraph("下文", box={"paddingTop": "8px"})])
+    gaps = [part["_comp"]["style"].get("paddingTop") for part in group["col1"]["items"]]
+    verify(gaps == [None, "10px", "5px", "10px", "5px", "8px"]
+           and page_review.photo_gaps([("photo", "caption", 4)])[0]
+           and not page_review.photo_gaps([("body", "photo", 12)])[0], "实拍图文最小间距有误")
     parts = [native.wrap([native.text("第一段"), native.picture(photo),
                           native.text("图注", {"fontSize": "12px"})],
                          {"backgroundColor": "#fff", "border": "1px solid #426888"}),

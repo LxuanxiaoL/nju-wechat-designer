@@ -1,8 +1,13 @@
-"""按手机实测检查正文栏和框内配图。非标纪实稿另查文内首图及框外露底。"""
+"""按手机实测检查图文间距、正文栏和框内配图。非标纪实稿另查文内首图及框外露底。"""
 from __future__ import annotations
 
 import argparse
 import math
+
+if __package__:
+    from . import typography
+else:
+    import typography
 
 
 def review(width, height, cover, frames):
@@ -61,6 +66,24 @@ def content(columns=(), images=()):
     return errors, notes
 
 
+def photo_gaps(pairs):
+    """Check the actual extra gap in CSS pixels, independently of line and paragraph spacing."""
+    errors, notes = [], []
+    names = {"body": "正文", "photo": "实拍图", "caption": "图注"}
+    for i, (previous, following, value) in enumerate(pairs, 1):
+        minimum = typography.PHOTO_GAPS.get((previous, following))
+        if minimum is None:
+            raise ValueError("仅核对 body photo、photo caption、caption body、caption photo 这四种相邻关系")
+        actual = float(value)
+        if not math.isfinite(actual) or actual < 0:
+            raise ValueError("实测间距须为有限的非负数，单位为 CSS px")
+        label = f"第 {i} 处 {names[previous]} → {names[following]}"
+        notes.append(f"{label} 实测 {actual:g} px，至少 {minimum} px")
+        if actual < minimum:
+            errors.append(f"{label} 还需增加 {minimum - actual:g} px")
+    return errors, notes
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--screen", nargs=2, type=float, metavar=("栏宽", "视窗高"))
@@ -71,14 +94,19 @@ def main(argv=None):
                         metavar=("框净宽", "框内左留白", "框内右留白"), help="量续行文字栏，扣除边线，不含首行缩进")
     parser.add_argument("--image", type=float, nargs=2, action="append", default=[],
                         metavar=("框净宽", "图宽"), help="仅同框配图。拼图量整组，横滑量一页")
+    parser.add_argument("--gap", nargs=3, action="append", default=[], metavar=("前项", "后项", "像素"),
+                        help="正文 body、实拍图 photo、图注 caption。例 --gap photo caption 8，可重复")
     args = parser.parse_args(argv)
     cover_check = args.screen is not None or args.cover is not None or args.frame is not None
     if cover_check and (not args.screen or args.cover is None or not args.frame):
         parser.error("非标开场和露底检查需同时提供 --screen、--cover 和 --frame")
-    if not (cover_check or args.column or args.image):
-        parser.error("请提供 --column 或 --image，非标开场可另加 --screen、--cover 和 --frame")
+    if not (cover_check or args.column or args.image or args.gap):
+        parser.error("请提供 --gap、--column 或 --image，非标开场可另加 --screen、--cover 和 --frame")
     try:
         errors, notes = content(args.column, args.image)
+        gap_errors, gap_notes = photo_gaps(args.gap)
+        errors.extend(gap_errors)
+        notes.extend(gap_notes)
         if cover_check:
             extra, detail = review(*args.screen, args.cover, args.frame)
             errors.extend(extra)
@@ -90,7 +118,7 @@ def main(argv=None):
     for line in errors:
         print("需调整", line)
     if args.column or args.image:
-        print("只查所填框内尺寸，取整误差容许 1 像素。再对照续行左右边界和配图，框外图不计。")
+        print("仅框内宽度核对允许 1 像素取整误差。再对照续行左右边界和配图，框外图不计。")
     if not cover_check:
         return int(bool(errors))
     if not errors:
