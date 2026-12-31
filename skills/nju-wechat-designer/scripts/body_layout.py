@@ -465,7 +465,7 @@ def _audit(parser, layout, *, html_footer=False, article=False):
         if review_layers:
             report.manual.append("实图核对外层铺底与框内留白（文字段 " +
                                  ", ".join(map(str, sorted(review_layers))) + "）")
-        report.manual.append("用 scripts/page_review.py 实测文内标题封面至少半屏、框外底色和框内留白")
+        report.manual.append("核对本期自制首页主图、可编辑标题及封面和首段无实拍。用 scripts/page_review.py 实测文内标题封面至少半屏、框外底色和框内留白")
     return report
 
 

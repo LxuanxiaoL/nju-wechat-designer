@@ -327,7 +327,7 @@ def main():
                     layout=plan.get("layout","documentary"),preflight=args.preflight)
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
         if "brand" in plan and plan.get("layout", "documentary") == "documentary":
-            print("请在秀米窄屏预览和保存重开后用 scripts/page_review.py 实测标题封面、外层底色和框内留白。")
+            print("请核对自制首页主图已从当前账号图库插入、题字可编辑、封面和首段无实拍。在秀米窄屏预览和保存重开后用 scripts/page_review.py 实测标题封面、外层底色和框内留白。")
     except RecursionError:
         parser.error(f"输入嵌套过深，版块最多允许 {_MAX_LEVEL} 层")
     except (OSError,KeyError,TypeError,ValueError) as err:

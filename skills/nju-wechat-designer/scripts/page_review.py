@@ -53,7 +53,7 @@ def main(argv=None):
     for line in errors:
         print("需调整", line)
     if not errors:
-        print("所填尺寸达标。仍须看实图核对主题、字图关系、底色与换行。")
+        print("所填尺寸达标。仍须对照本期自制主图与实际首屏，确认题字可编辑、封面和首段无实拍，复核字图关系、底色与换行。")
     return int(bool(errors))
 
 

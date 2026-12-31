@@ -320,7 +320,7 @@ def main():
             print("请从安装目录重新读取 SKILL.md 和本次所需指南，同一任务无需循环更新。")
         print("新排、整篇重排或另起一版时，立即用询问框同轮确认风格和文末署名名单。纪实稿逐篇选模版，已给的信息不重复问。")
         print("收到答复后，秀米交付再检查浏览器、登录、本篇编辑器和保存入口。受阻先告知，禁止改交本地 HTML。")
-        print("新排非标纪实稿时，在刊头后做半屏到一屏的文内标题封面，正文框外露主题底色、内侧留白。见 references/hybrid-layout.md。")
+        print("非标纪实稿自制首页主图，秀米稿上传后插在刊头之后，配可编辑标题组成半屏到一屏的封面。封面和首段不用实拍。正文框外露主题底色、内侧留白。见 references/hybrid-layout.md。")
         return 0
     except FAILURES as exc:
         print(f"第 {ATTEMPTS}/{ATTEMPTS} 次仍失败（{reason(exc)}）。"
