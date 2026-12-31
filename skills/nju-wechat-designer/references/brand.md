@@ -45,7 +45,7 @@ def compose(parts, uploaded, original, answers, title, output, *, preflight,
             blank_roles=(), replace_roles=(), layout="documentary"):
     items = apply_brand(parts, uploaded["opening"], uploaded["follow"], answers,
                         source_credits=original, blank_roles=blank_roles, replace_roles=replace_roles)
-    data = pack(items)
+    data = pack(items, layout=layout)
     write_proof(output, data, title, article=True, layout=layout, preflight=preflight)
     return data
 ```

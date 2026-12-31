@@ -107,6 +107,55 @@ def children(elem):
     return [x for x in elem if x.tag not in {W+'del', W+'moveFrom', W+'instrText'}]
 
 
+def _bold_reader(archive):
+    """Resolve Word's w:b for Chinese and Latin text, without opening external resources."""
+    default = False
+    defaults, styles, toggles = {}, {}, {}
+
+    def enabled(node, fallback=False):
+        return fallback if node is None else node.get(W+'val', '1').lower() not in ('0', 'false', 'off')
+
+    def ref(node, path, fallback=None):
+        target = node.find(path)
+        return fallback if target is None else target.get(W+'val', fallback)
+
+    if 'word/styles.xml' in archive.namelist():
+        root = xml(archive, 'word/styles.xml')
+        default = enabled(root.find(f'{W}docDefaults/{W}rPrDefault/{W}rPr/{W}b'))
+        for style in root.findall(W+'style'):
+            key = style.get(W+'styleId')
+            if not key:
+                continue
+            if style.get(W+'default', '').lower() in ('1', 'true', 'on'):
+                defaults[style.get(W+'type')] = key
+            styles[key] = (ref(style, W+'basedOn'), enabled(style.find(f'{W}rPr/{W}b')))
+
+    def toggle(key):
+        # In a style chain w:b is a toggle. A run's own w:b is an absolute override.
+        stack, seen = [], set()
+        while key in styles and key not in toggles:
+            if key in seen:
+                raise ValueError('Word 字体样式循环继承，请核对原稿')
+            seen.add(key)
+            stack.append(key)
+            key = styles[key][0]
+        value = toggles.get(key, False)
+        for style in reversed(stack):
+            value ^= styles[style][1]
+            toggles[style] = value
+        return value
+
+    def resolve(node, inherited):
+        if node.tag == W+'p':
+            return default ^ toggle(ref(node, f'{W}pPr/{W}pStyle', defaults.get('paragraph')))
+        if node.tag == W+'r':
+            base = inherited ^ toggle(ref(node, f'{W}rPr/{W}rStyle', defaults.get('character')))
+            return enabled(node.find(f'{W}rPr/{W}b'), base)
+        return inherited
+
+    return resolve
+
+
 def word_order(archive, collect):
     relfile = 'word/_rels/document.xml.rels'
     rels = {}
@@ -128,11 +177,14 @@ def word_order(archive, collect):
         raise ValueError('Word 压缩包含重名部件，无法唯一匹配图片')
     available, cache = set(archive.namelist()), {}
 
-    def inline(node):
-        if node.tag == W+'t':
-            yield {'text': node.text or ''}
-        elif node.tag in (W+'tab', W+'br', W+'cr'):
-            yield {'text': '\t' if node.tag == W+'tab' else '\n'}
+    resolve_bold = _bold_reader(archive)
+
+    def inline(node, bold=False):
+        bold = resolve_bold(node, bold)
+        if node.tag in (W+'t', W+'tab', W+'br', W+'cr'):
+            value = (node.text or '') if node.tag == W+'t' else ('\t' if node.tag == W+'tab' else '\n')
+            if value:
+                yield {'text': value, 'bold': True} if bold else {'text': value}
         elif node.tag.split('}')[-1] in ('blip', 'imagedata'):
             key = node.get(R+'embed') or node.get(R+'id')
             part = rels.get(key)
@@ -144,14 +196,15 @@ def word_order(archive, collect):
                 yield cache[part]
         else:
             for child in children(node):
-                yield from inline(child)
+                yield from inline(child, bold)
 
     def blocks(node):
         for item in children(node):
             if item.tag == W+'p':
                 runs = []
                 for run in inline(item):
-                    if runs and 'text' in run and 'text' in runs[-1]:
+                    if (runs and 'text' in run and 'text' in runs[-1]
+                            and run.get('bold') == runs[-1].get('bold')):
                         runs[-1]['text'] += run['text']
                     else:
                         runs.append(dict(run))
@@ -235,7 +288,7 @@ def main():
     except (zipfile.BadZipFile, ET.ParseError, KeyError, RuntimeError, OSError, ValueError) as exc:
         parser.error(f'未完成整理（{type(exc).__name__}），请检查压缩包、格式和大小。只使用完整生成的 order.json')
     print(f'已记录 {len(result["sources"])} 份资料，共 {len(set(i["file"] for i in result["images"]))} 张不同图片。'
-          '查看 order.json 中的段落、表格与 review 提示。未读取外部图片，仍需核对原稿。')
+          '查看 order.json 的段落、表格、行内 bold 标记与 review 提示。未读取外部图片，仍需核对原稿。')
 
 
 if __name__ == '__main__':

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import colorsys
 import math
 import re
 
@@ -46,6 +47,41 @@ def news_styles(role, style=None, box=None):
     if role != "body":
         text["textIndent"] = "0"
     return text, _no_gap(box)
+
+
+def _luminance(rgb):
+    def linear(value):
+        value /= 255
+        return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+    return sum(linear(c) * w for c, w in zip(rgb, (0.2126, 0.7152, 0.0722)))
+
+
+def accent_ink(theme, background):
+    """Preserve an already legible local accent. Darken only the foreground within its hue."""
+    if not isinstance(theme, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", theme):
+        raise ValueError("请给本段提供六位十六进制主题色")
+    if background is None:
+        # A gradient or image cannot be reduced to the colour of a surrounding frame.
+        import warnings
+        warnings.warn("开头或结尾部分的文字下方有复杂背景，请在实图逐处核对并按需加深本段主题色", stacklevel=2)
+        return theme
+    rgb = tuple(bytes.fromhex(theme[1:]))
+    base = _luminance(background)
+
+    def readable(ink):
+        level = _luminance(ink)
+        return (max(level, base) + .05) / (min(level, base) + .05) >= 4.5
+
+    if readable(rgb):
+        return theme
+    # Decrease HSL lightness, keeping hue and saturation. Check the rounded display colour.
+    h, light, saturation = colorsys.rgb_to_hls(*(v / 255 for v in rgb))
+    for step in range(1, 101):
+        values = colorsys.hls_to_rgb(h, light * (100 - step) / 100, saturation)
+        darker = tuple(round(v * 255) for v in values)
+        if readable(darker):
+            return "#" + bytes(darker).hex().upper()
+    raise ValueError("本段底色过深，同色系加深也难辨认。请先调浅文字衬底，再用本段主题色。")
 
 
 def image_sizes(source_px, displayed_px):

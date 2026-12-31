@@ -272,6 +272,19 @@ def check_hybrid():
     bad, _ = page_review.review(375, 812, 153, [(0, 0, 14, 14)])
     good, _ = page_review.review(375, 812, 406, [(15, 15, 15, 15)])
     verify(len(bad) == 2 and not good, "标题封面或框外铺底的实测检查失效")
+    runs = [{"text": "报名，"}, {"text": "报名", "bold": True}, {"text": "。"}]
+    opening = native.in_section(native.wrap([native.paragraph(runs),
+                                            native.paragraph(runs, theme_color="#752144")]),
+                                "opening", theme_color="#244754")
+    closing = native.in_section(native.wrap([native.paragraph(runs), native.paragraph(runs)],
+                                            {"backgroundColor": "#E6F5E9"}),
+                                "closing", theme_color="#E6F5E9")
+    paper = native.pack([opening, native.paragraph(runs, section="body"), closing], layout="documentary")
+    first, second, middle, tail, last = (n["txt1"]["text"] for n in native.walk(paper["slices"]) if "txt1" in n)
+    verify(native.inventory(paper)["text"] == ["报名，报名。"] * 5 and "color:#244754;" in first
+           and "color:#752144;" in second and "color:" not in middle
+           and 'font-weight:700;">报名</strong>。' in middle and tail == last
+           and "color:#" in last and "#E6F5E9" not in last, "原稿加粗、分区主题色或同底色加深异常")
     photo = "https://img.xiumi.us/local-test/example.jpg"
     group = native.content_column([native.paragraph("导语", news=True), native.photo(photo),
                                    native.caption("现场", news=True), native.photo(photo),
@@ -416,6 +429,7 @@ def check():
     verify(not native.text("原文")["txt1"]["style"], "原生文字应使用本篇样式")
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
+    print("已核对正文局部加粗、开头和结尾部分多段着色、同底色加深和中间段落原字色。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、独立题签、白底正文框和 90% 图文栏。")
     print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与纪实稿段首及非标带字封面、无框前言和正文框检查。")
     print("已核对秀米本机页的复制与回读代码、两份品牌原件的文件标记。没有操作系统剪贴板或上传图片。")

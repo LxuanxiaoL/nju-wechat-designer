@@ -32,14 +32,14 @@ def verify_assets():
 BODY_STYLE = {"fontSize": "14px", "letterSpacing": "1px", "lineHeight": 2, "color": "#3E3E3E"}
 
 
-def body(lines, *, center=False, report=False, news=False):
+def body(lines, *, center=False, report=False, news=False, section=None):
     """可编辑正文段落，放入 panel 或 lead 后使用。保留 report 参数兼容旧调用。"""
-    return native.paragraph(lines, {**BODY_STYLE, "textAlign": "center" if center else "justify"}, news=news)
+    return native.paragraph(lines, {**BODY_STYLE, "textAlign": "center" if center else "justify"}, news=news, section=section)
 
 
 def heading(lines, variant=None, *, style=None, box=None):
     """可自行设计紫色题签。通过 box 和 style 自定框与字，方签、圆签只作可选起点。"""
-    if not isinstance(lines, str) or not lines.strip():
+    if not (isinstance(lines, str) or native._rich(lines)) or not native._has_copy(lines):
         raise ValueError("每个小标题提供一段非空文字")
     ink = {"textAlign": "center", "textIndent": "0", "fontWeight": "bold",
            "lineHeight": 1.8, "wordBreak": "break-word"}
@@ -72,7 +72,7 @@ def _frame(items, style, gap):
                        {"justifyContent": "center", "marginTop": f"{gap}px"})
 
 
-def panel(items, variant="line", *, gap=0):
+def panel(items, variant="line", *, gap=0, section=None):
     """同一节的若干段正文、相关配图和图注共用一个框，保留各自编辑能力。"""
     if type(gap) is not int or gap < 0:
         raise ValueError("框前间距请用非负整数像素")
@@ -87,7 +87,7 @@ def panel(items, variant="line", *, gap=0):
                  "border": "1px solid #875882", "boxShadow": "5px 5px 0 -1px #FFFFFF, 5px 5px 0 #94688F"}
     else:
         raise ValueError("标准正文框可选 line、paper 或 offset")
-    return _frame(items, frame, gap)
+    return native.in_section(_frame(items, frame, gap), section)
 
 
 def lead(crest_url, items, *, gap=20):
@@ -103,7 +103,7 @@ def lead(crest_url, items, *, gap=20):
         "borderWidth": "1px 6px 6px 1px", "borderColor": "rgba(106,0,95,0.63)",
         "borderRadius": "5px", "padding": "16px 0", "backgroundColor": "#FFFFFF",
     }
-    return _frame([crest, *items], frame, gap)
+    return native.in_section(_frame([crest, *items], frame, gap), "opening")
 
 
 def divider(uploaded_url, *, dual=False):

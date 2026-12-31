@@ -597,7 +597,7 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
     if article:
         report.manual.append("原稿有结语时，连看末章、结语和固定落款，确认结语另作设计且未照搬正文框")
         if layout in ("documentary", "creative"):
-            report.manual.append("遮住首图和固定落款，核对首末段各自的小插画或主题组件，连续滚动检查中段背景是否单调、重复或压字")
+            report.manual.append("遮住首图和固定落款，核对开头和结尾部分的小插画或主题组件，覆盖各自整组内容，勿只看首末段。连续滚动检查中段背景是否单调、重复或压字")
     # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
     owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
     heading_rows = Counter()
@@ -640,6 +640,9 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
             heading = (heading or any(n.attr.get("data-role") == "heading" for n in path)
                        or (emphasis and len(line) <= 36 and not small and
                            _inherited(path, "text-indent") not in ("2em", "2.0em")))
+        # A short centred lead can start with a bold word and still be a body paragraph.
+        if any(n.tag == "p" and n.attr.get("data-role") == "body" for n in path):
+            heading = False
         if news:
             _news_check(report, index, row, parser.sheets, heading=heading, small=small)
         if heading:

@@ -35,41 +35,86 @@ def comp(tpl,menu,style=None,**constraint):
             "pose":{"position":"static","width":None,"height":None},
             "style":{**BOX,**(style or {})},"tplId":"paper-cp:"+tpl,"_$uuid":uid}
 
+def _rich(lines):
+    return isinstance(lines, list) and any(isinstance(item, dict) for item in lines)
+
+
+def _text_rows(lines, *, body=False):
+    """Strings are separate paragraphs. A list of Word text runs shares one paragraph."""
+    if isinstance(lines, str):
+        lines = [lines]
+    if not isinstance(lines, list) or not lines:
+        raise ValueError("lines 须为文字、自然段数组或行内文字片段数组")
+    rich = _rich(lines)
+    rows = [[]]
+    for index, item in enumerate(lines):
+        if rich:
+            if (not isinstance(item, dict) or set(item) - {"text", "bold"}
+                    or not isinstance(item.get("text"), str)
+                    or type(item.get("bold", False)) is not bool):
+                raise ValueError("行内片段只接收 text 字符串和可选的 bold 布尔值，图片和待核项须另排")
+            value, bold = item["text"], item.get("bold", False)
+        else:
+            if not isinstance(item, str):
+                raise ValueError("lines 须为文字、自然段数组或行内文字片段数组")
+            if index:
+                rows.append([])
+            value, bold = item, False
+        for j, part in enumerate(value.split("\n")):
+            if j:
+                rows.append([])
+            # Remove Word's manual indent only before the first visible character.
+            if body and not rows[-1]:
+                part = part.lstrip(" \t\u00a0\u3000")
+            if part:
+                rows[-1].append((part, bold))
+    return rows
+
+
+def _has_copy(lines):
+    return any(value.strip() for row in _text_rows(lines) for value, _ in row)
+
+
+_BOLD = '<strong style="font-weight:700;">'
+
+
+def _inline(value, bold):
+    escaped = html.escape(value, quote=False)
+    return _BOLD + escaped + "</strong>" if bold else escaped
+
+
 def text(lines,style=None,box=None,link=None,*,role=None,news=False):
     typography.validate(news,"documentary")
     if role not in (None,"label","heading","body","caption","credits") or (news and role is None):
         raise ValueError("新闻稿文字须明确用途，正文用 paragraph，图注用 caption，题签用 label")
-    if isinstance(lines,str): lines=lines.split("\n")
-    if not isinstance(lines,list) or not lines or not all(isinstance(x,str) for x in lines):
-        raise ValueError("text.lines 须为字符串或非空的字符串列表")
+    rows = _text_rows(lines, body=role == "body")
+    if any(bold for row in rows for _, bold in row):
+        # Do not let an all-bold template swallow the contrast between ordinary and bold text.
+        style = {**(style or {}), "fontWeight": "normal"}
     # Role hints improve local checks. The visible style never depends on data attributes.
-    tag=f'<p data-role="{role}"' if role in ("caption","label","heading") or news else '<p'
+    mark_role = role in ("caption", "label", "heading") or news or (role == "body" and _rich(lines))
+    tag = f'<p data-role="{role}"' if mark_role else '<p'
     if news and role not in ("label","heading"):
         tag+=' style="margin:0"'
-        lines=[s for line in lines for s in line.split("\n") if s.strip()]
-        if not lines:
+        rows = [row for row in rows if any(value.strip() for value, _ in row)]
+        if not rows:
             raise ValueError("新闻稿的正文、图注和署名不使用空段占位")
         style,box=typography.news_styles(role,style,box)
     def para(s):
-        t=html.escape(s,quote=False) or '<br>'
+        t=''.join(_inline(value, bold) for value, bold in s) or '<br>'
         if link: t='<a href="'+html.escape(valid_url(link),quote=True)+'" style="color:inherit;text-decoration:none;">'+t+'</a>'
         return tag+'>'+t+'</p>'
     item = {"_comp":comp("header/1-txt-normal","text-merged",box),
-            "txt1":{"type":"text","text":''.join(map(para,lines)),
+            "txt1":{"type":"text","text":''.join(map(para,rows)),
                     "style":dict(style or {}),"constraint":{}}}
     return _FlowBlock(item, role) if role in ("body", "caption") else item
 
-def paragraph(lines,style=None,box=None,link=None,*,inherited_align="left",news=False):
+def paragraph(lines,style=None,box=None,link=None,*,inherited_align="left",news=False,section=None,theme_color=None):
     """One native paragraph per line. The indent belongs to the text, never to the frame."""
     style=dict(style or {})
     align=style.get("textAlign",(box or {}).get("textAlign",inherited_align))
     style["textIndent"]="0" if str(align).strip().lower()=="center" else "2em"
-    if isinstance(lines,str):
-        lines=lines.split("\n")
-    if isinstance(lines,list) and all(isinstance(line,str) for line in lines):
-        # Drop typographical padding left by Word or an earlier editor.
-        lines=[part.lstrip(" \t\u00a0\u3000") for line in lines for part in line.split("\n")]
-    return text(lines,style,box,link,role="body",news=news)
+    return in_section(text(lines,style,box,link,role="body",news=news), section, theme_color=theme_color)
 
 def caption(lines,style=None,box=None,link=None,*,news=False):
     """图注不跟随正文缩进。普通稿继续使用本期设计。"""
@@ -86,6 +131,25 @@ class _FlowBlock(dict):
     def __init__(self, data, role):
         super().__init__(data)
         self.role = role
+        self.section = getattr(data, "section", None)
+        self.theme_color = getattr(data, "theme_color", None)
+
+
+def in_section(component, section, *, theme_color=None):
+    """Mark the actual introduction, main body or closing without adding a visual wrapper."""
+    if section not in (None, "opening", "body", "closing"):
+        raise ValueError("section 请按排版分区填写 opening、body 或 closing")
+    if theme_color is not None and (not isinstance(theme_color, str)
+                                    or not re.fullmatch(r"#[0-9A-Fa-f]{6}", theme_color)):
+        raise ValueError("请用 #RRGGBB 指定这一段的主题色")
+    if section is None and theme_color is None:
+        return component
+    result = _FlowBlock(component, getattr(component, "role", None))
+    if section is not None:
+        result.section = section
+    if theme_color is not None:
+        result.theme_color = theme_color
+    return result
 
 
 def photo(src, style=None, box=None, link=None):
@@ -221,8 +285,57 @@ def crop(src,size,rect,link=None):
         "width":width,"maxWidth":width,"minWidth":width,"backgroundColor":"transparent"})
     return wrap([frame],{"overflow":"hidden","lineHeight":"0"})
 
-def pack(items):
+_BOLD_TAG = re.compile(r'<strong style="font-weight:700;(?:color:#[0-9a-fA-F]{6};)?">')
+
+
+def _accent_sections(items, layout):
+    """Apply local emphasis in every paragraph of the same sections used for visual design."""
+    audit = _layout()
+    if layout not in audit.LAYOUTS:
+        raise ValueError("请指定稿型 standard、documentary 或 creative")
+    if not any(getattr(n, "role", None) == "body" and _BOLD_TAG.search(n["txt1"]["text"]) for n in walk(items)):
+        return items
+
+    def over(component, parent):
+        style = component.get("style") or {}
+        fill = {re.sub(r"[A-Z]", lambda m: "-" + m[0].lower(), k): str(v)
+                for k, v in style.items() if k.startswith("background")}
+        return audit._paint(fill, parent) if fill else parent
+
+    def apply(nodes, base, parent_section=None, parent_color=None):
+        for node in nodes:
+            section = getattr(node, "section", None) or parent_section
+            color = getattr(node, "theme_color", None)
+            if color is None and section == parent_section:
+                color = parent_color
+            outer = over(node["_comp"], base)
+            if getattr(node, "role", None) == "body" and _BOLD_TAG.search(node["txt1"]["text"]):
+                if section is None:
+                    raise ValueError("有原稿加粗的正文请在段落或外组标明 section，沿用排版的开头、正文或结尾分区")
+                tag = _BOLD
+                if section in ("opening", "closing"):
+                    theme = "#6A005F" if layout == "standard" else color
+                    if not theme:
+                        label = "开头" if section == "opening" else "结尾"
+                        raise ValueError(f"{label}部分有加粗，请给该段或所在组指定 themeColor（Python 用 theme_color）")
+                    ink = typography.accent_ink(theme, over(node["txt1"], outer))
+                    tag = f'<strong style="font-weight:700;color:{ink};">'
+                node["txt1"]["text"] = _BOLD_TAG.sub(tag, node["txt1"]["text"])
+            for key, cell in node.items():
+                if key.startswith("col"):
+                    apply(cell["items"], over(cell, outer), section, color)
+
+    # Users can reuse the source parts to try a different arrangement without carrying over colour.
+    from copy import deepcopy
+    result = deepcopy(items)
+    apply(result, audit.WHITE)
+    return result
+
+
+def pack(items, *, layout=None):
     _components(items,"blocks")
+    if layout is not None:
+        items = _accent_sections(items, layout)
     return {"version":5,"deskVersion":5,"type":"paper","category":"comp","pageRuntimeKey":-1,
             "_comp":{"style":None},"slices":_flow(items)}
 
@@ -234,10 +347,33 @@ def walk(items):
                 yield from walk(cell["items"])
 
 class Clean(HTMLParser):
-    def __init__(self): super().__init__(); self.lines=[]; self.links=[]
-    def handle_data(self,data): self.lines.append(data)
-    def handle_starttag(self,tag,attrs):
-        if tag=="a": self.links.append(valid_url(dict(attrs).get("href")))
+    """Keep one inventory line per paragraph even when inline emphasis splits its text."""
+    def __init__(self):
+        super().__init__()
+        self.lines, self.links, self.current = [], [], []
+
+    def flush(self):
+        if self.current:
+            self.lines.append("".join(self.current))
+            self.current = []
+
+    def handle_data(self, data):
+        self.current.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.links.append(valid_url(dict(attrs).get("href")))
+        if tag in ("p", "br", "div"):
+            self.flush()
+
+    def handle_endtag(self, tag):
+        if tag in ("p", "div"):
+            self.flush()
+
+    def close(self):
+        super().close()
+        self.flush()
+
 
 def inventory(data):
     texts=[]; images=[]; links=[]; slidesizes=[]; ids=set()
@@ -276,6 +412,8 @@ def proof(data,title='图文',*,article=False,layout="documentary",news=False):
     # A standalone chapter need not contain a masthead. A credits block does indicate a full draft.
     visual=""
     whole=article or _brand().has_credits(meta['text'])
+    if whole and _accent_sections(data["slices"], layout) != data["slices"]:
+        raise ValueError("整稿加粗用色与排版分区不符，请调用 native.pack(items, layout=layout) 后重新校对")
     if whole or news:
         report=_layout().check_native(data,layout=layout,title=title,article=whole,news=news).require()
         if layout!="standard":
@@ -331,6 +469,17 @@ def _blocks(items,path,level,in_slide,doc_align=None,news=False,standard=False):
     return [_convert(b,f"{path}[{i}]",level,in_slide,doc_align,news,standard) for i,b in enumerate(_items(items,path))]
 
 def _convert(b,path,level,in_slide,doc_align=None,news=False,standard=False):
+    section = color = None
+    if isinstance(b, dict) and b.get("type") in ("paragraph", "group", "content", "row", "slides",
+                                                "standard_panel", "standard_lead"):
+        b = b.copy()
+        section = b.pop("section", None)
+        color = b.pop("themeColor", None)
+    item = _component(b, path, level, in_slide, doc_align, news, standard)
+    return in_section(item, section, theme_color=color)
+
+
+def _component(b,path,level,in_slide,doc_align,news,standard):
     if level>_MAX_LEVEL: raise ValueError(f"{path} 版块嵌套不能超过 {_MAX_LEVEL} 层")
     if isinstance(b,str): b={"type":"paragraph" if doc_align is not None else "text","lines":b}
     if not isinstance(b,dict): raise ValueError(f"{path} 须为纯文字或包含 type 的对象")
@@ -370,9 +519,8 @@ def _convert(b,path,level,in_slide,doc_align=None,news=False,standard=False):
     if t in ("text","paragraph","caption"):
         lines=b["lines"]
         # The Python builder may use a blank cell for spacing. A JSON text block needs copy.
-        parts=[lines] if isinstance(lines,str) else lines
-        if not isinstance(parts,list) or not all(isinstance(x,str) for x in parts) or not any(x.strip() for x in parts):
-            raise ValueError(f"{path}.lines 须为文字或字符串列表，至少包含一行非空文字")
+        if not _checked(path+".lines", _has_copy, lines):
+            raise ValueError(f"{path}.lines 至少包含一行非空文字")
         if t=="paragraph":
             if standard: s.setdefault("textAlign",doc_align or "justify")
             return paragraph(lines,s,a,link,inherited_align=doc_align or "left",news=news)
@@ -433,7 +581,7 @@ def build(plan):
             raise ValueError("brand 须提供 opening、follow、credits，可另传 source_credits、blank_roles、replace_roles、allow_pending")
         parts=_brand().apply_brand(parts,b["opening"],b["follow"],b["credits"],news=news,
                                    **{k:b[k] for k in flags if k in b})
-    result=pack(parts)
+    result=pack(parts, layout=layout)
     if "brand" in plan or "layout" in plan or news:
         _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title"),news=news).require()
     return result
@@ -458,6 +606,8 @@ def main():
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
         if "brand" in plan and plan.get("layout", "documentary") in ("documentary","standard"):
             print("保存后逐段核对导语和正文首行缩进两字符，居中段落为零，续行和非正文组件不受影响。")
+        if any("<strong" in node.get("txt1", {}).get("text", "") for node in walk(data["slices"])):
+            print("保存重开后对照原稿逐处看加粗范围，开头和结尾部分逐段看本段主题色与衬底，中间正文核对原字色。")
         if plan.get("layout") == "standard":
             print("逐章确认小标题有独立题签框，整组正文和配图有极简文本框。")
         if "layout" in plan or "brand" in plan:
