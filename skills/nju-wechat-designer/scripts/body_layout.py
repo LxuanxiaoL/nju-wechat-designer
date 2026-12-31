@@ -403,6 +403,8 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None):
         report.issues["没有可核对的图文"] = [0]
     if article:
         report.manual.append("原稿有结语时，连看末章、结语和固定落款，确认结语另作设计且未照搬正文框")
+        if layout in ("documentary", "creative"):
+            report.manual.append("遮住首图和固定落款，核对首末段各自的小插画或主题组件，连续滚动检查中段背景是否单调、重复或压字")
     # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
     owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
     used, layered, inset = set(), set(), set()

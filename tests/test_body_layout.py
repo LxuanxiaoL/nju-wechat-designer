@@ -159,6 +159,16 @@ class BodyLayoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             layout.check_native(paper)
 
+    def test_opening_and_closing_art_review_only_for_custom_articles(self):
+        image = '<img src="https://img.xiumi.us/local-test/intro.png">'
+        for kind in ("creative", "documentary", "standard"):
+            for whole in (False, True):
+                summary = layout.check_html(image, layout=kind, article=whole).summary()
+                with self.subTest(layout=kind, article=whole):
+                    expected = whole and kind != "standard"
+                    self.assertEqual("首末段" in summary, expected)
+                    self.assertEqual("中段背景" in summary, expected)
+
     def test_standard_exception_and_creative_image_review(self):
         plain = '<p>会议纪要</p>'
         layout.check_html(plain, layout="standard").require()
