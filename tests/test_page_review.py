@@ -15,7 +15,7 @@ import standard_layout
 
 
 HEAD = '<section style="background:#ede4cd"><img src="cover.png" alt="本期主标题"></section>'
-INNER = '<section style="padding:14px;background:#fffcf2;border:1px solid teal"><p style="text-indent:2em">第一段</p></section>'
+INNER = '<section style="padding:14px;background:#fff;border:1px solid teal"><p style="text-indent:2em">第一段</p></section>'
 PAPER = '<section style="background:#ede4cd;padding:16px 4%">{}</section>'
 
 
@@ -88,7 +88,8 @@ class PageReviewTests(unittest.TestCase):
             self.assertNotIn("page_review.py", result.summary())
         # The creative white-paper rule still applies.
         self.assertIn("白底缺彩色外框", full("<p>原有正文</p>", "creative").issues)
-        full('<p style="text-indent:2em">原有正文</p>', "standard").require()
+        self.assertIn("标准模版正文缺文本框",
+                      full('<p style="text-indent:2em">原有正文</p>', "standard").issues)
 
     def test_native_image_heading_paper_and_footer(self):
         url = "https://img.xiumi.us/local-test/"
@@ -129,7 +130,8 @@ class PageReviewTests(unittest.TestCase):
                 check('<p style="text-indent:2em">甲</p><p style="text-align:center">乙</p>').require()
                 check('<p style="text-align:center;text-indent:0">乙</p>').require()
                 check('<div style="text-indent:2em"><p>甲</p><p>乙</p></div>').require()
-                check('<h2>小标题</h2><p style="text-indent:2em">甲</p><figcaption>图注</figcaption>').require()
+                check('<h2 style="border:1px solid purple">小标题</h2>'
+                      '<p style="text-indent:2em">甲</p><figcaption>图注</figcaption>').require()
                 for bad in ('<p style="text-indent:2em">甲</p><p>乙</p>',
                             '<p style="text-align:center;text-indent:2em">甲</p>',
                             '<p style="text-indent:2.1429em">甲</p>',
@@ -138,8 +140,10 @@ class PageReviewTests(unittest.TestCase):
                     self.assertTrue(check(bad).issues)
         full(PAPER.format(INNER.replace("text-indent:2em", "")), "creative").require()
         self.assertTrue(full(HEAD, "standard").issues)
-        full('<p style="font-weight:700">获奖作品</p><p style="text-indent:2em">介绍。</p>',
-             "standard").require()
+        bare = full('<p style="font-weight:700">获奖作品</p><p style="text-indent:2em">介绍。</p>',
+                    "standard")
+        self.assertIn("标准模版小标题缺独立题签框", bare.issues)
+        self.assertIn("标准模版正文缺文本框", bare.issues)
 
     def test_native_paragraphs_and_inherited_alignment(self):
         for flag in (True, False):

@@ -1,4 +1,4 @@
-"""离线检查纪实稿段首、非标首页图、文字底色和局部文字框。不执行网页，不回显原文。"""
+"""离线核对文字框、90% 图文栏、纪实稿段首与非标首页图。不执行网页，不回显原文。"""
 from __future__ import annotations
 
 import argparse
@@ -39,7 +39,8 @@ class Report:
                  f"正文框 {self.frames}，另计固定落款与署名 {self.footer} 段")
         lines = [stats]
         for name, rows in self.issues.items():
-            lines.append(f"{name} {len(rows)} 处（文字段 {', '.join(map(str, rows))}）")
+            unit = "图片" if name.startswith("框内配图") else "文字段"
+            lines.append(f"{name} {len(rows)} 处（{unit} {', '.join(map(str, rows))}）")
         if self.manual:
             notes = [v for v in self.manual if not v.startswith("文字段 ")]
             pending = [v.split(" ")[1] for v in self.manual if v.startswith("文字段 ")]
@@ -251,6 +252,114 @@ def _space(style):
             for side, fallback in zip(("top", "right", "bottom", "left"), values)]
 
 
+def _centred(node):
+    sides = _expand(node.style.get("margin", "0"))
+    return (all(node.style.get("margin-" + k, sides[i]) == "auto"
+                for k, i in (("left", 3), ("right", 1)))
+            or (node.parent and node.parent.style.get("justify-content") == "center"))
+
+
+def _standard_box(path, fills, strokes, owners, heading_rows, title=False):
+    """The title must have a boundary of its own. A rule below a section is not a box."""
+    for n in path:
+        key = id(n)
+        if (n.tag not in _BLOCK and not (title and n.tag in ("strong", "span"))) or (
+                title and owners[key] > 1 and owners[key] != heading_rows[key]):
+            continue
+        fill = fills[key]
+        if title and fill and not _white(fill) and fill != fills.get(id(n.parent), WHITE):
+            return key
+        if strokes[key][0] >= (2 if title else 3):
+            return key
+        shadow = n.style.get("box-shadow", "").lower()
+        if shadow and "transparent" not in shadow and re.search(r"[1-9][.\d]*px", shadow):
+            color = il.COLOR_RX.search(shadow)
+            if color and not _white(_paint({"background-color": color[0]}, WHITE)):
+                return key
+    return None
+
+
+def _percent(value):
+    if re.fullmatch(r"0+(?:\.0+)?(?:px|em|rem|%)?", value):
+        return 0.
+    if re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)%", value):
+        return float(value[:-1]) / 100
+    return None
+
+
+def _inner_width(path, frame, image=False):
+    """Resolve simple percentage layouts from a text frame's inside edge, not the page.
+    Pixel padding, cropped assets and external layout logic need measurement at reading size.
+    """
+    pos = next(i for i, n in enumerate(path) if id(n) == frame)
+    width, left = 1., 0.
+    for n in reversed(path[:pos + 1]):
+        if n.tag not in _BLOCK and n.tag != "img":
+            continue
+        s = n.style
+        if any(k in s for k in ("padding-inline", "margin-inline", "grid-template-columns", "transform")):
+            return None
+        if n.tag == "img" and any(p.style.get("overflow") == "hidden" for p in path[1:pos]):
+            return None
+        if id(n) != frame:
+            unit = s.get("width", n.attr.get("width", "auto") if n.tag == "img" else "auto")
+            cap = s.get("max-width", "none")
+            if n.tag == "img" and unit == "auto" and cap == "none":
+                return None
+            sides = _expand(s.get("margin", "0"))
+            lm, rm = [s.get("margin-" + k, sides[i]) for k, i in (("left", 3), ("right", 1))]
+            l, r = [_percent("0" if m == "auto" else m) for m in (lm, rm)]
+            if l is None or r is None:
+                return None
+            part = 1 - l - r if unit == "auto" else _percent(unit)
+            maximum = 1. if cap == "none" else _percent(cap)
+            if part is None or maximum is None:
+                return None
+            if cap != "none":
+                part = min(part, maximum)
+            if n.tag == "img" and unit == "auto" and width * part > .90001:
+                return None
+            left += width * ((1 - part) / 2 if _centred(n) else l)
+            width *= part
+        pad = _expand(s.get("padding", "0"))
+        l, r = [_percent(s.get("padding-" + k, pad[i])) for k, i in (("left", 3), ("right", 1))]
+        if l is None or r is None:
+            return None
+        left += width * l
+        width *= 1 - l - r
+    return width, left
+
+
+def _check_columns(report, columns, pictures, sheets):
+    """Only descendants of actual body frames count. Full-bleed images elsewhere stay untouched."""
+    measured, checked = set(), set()
+    for index, path, frame in columns:
+        checked.add(frame)
+        geometry = None if sheets else _inner_width(path, frame)
+        if geometry is None:
+            measured.add(index)
+        elif abs(geometry[0] - .9) > .00001:
+            report.issues.setdefault("正文文字栏应占框内净宽 90%，只收窄一次", []).append(index)
+        elif abs(geometry[1] - .05) > .00001:
+            report.issues.setdefault("正文文字栏须居中，两侧各留 5%", []).append(index)
+    if measured:
+        report.manual.append("实测框内左右各 5% 和正文栏 90%（文字段 " +
+                             ", ".join(map(str, sorted(measured))) + "）")
+    for index, path in enumerate(pictures, 1):
+        frame = next((id(n) for n in path if id(n) in checked), None)
+        if frame is None:
+            continue
+        geometry = None if sheets else _inner_width(path, frame, image=True)
+        if geometry is None:
+            report.manual.append(f"实测第 {index} 张图是否收在框内 90% 文字栏中")
+        elif geometry[0] > .90001:
+            report.issues.setdefault("框内配图超过框内净宽 90%", []).append(index)
+        elif abs(geometry[0] - .81) < .00001:
+            report.manual.append(f"框内第 {index} 张图约为 81%，确认普通单图未重复缩到 90%")
+    if columns:
+        report.manual.append("保存后看正文续行和框内配图的左右边界，图文共用一次 90% 栏")
+
+
 def _inset_panel(path, fills, strokes, spaces, layered):
     """Find an inset sheet on a painted surround. A stroke is never a gutter.
 
@@ -268,6 +377,8 @@ def _inset_panel(path, fills, strokes, spaces, layered):
         for j, side in enumerate((3, 1)):
             inside[j] |= spaces[key][side]
         base = fills.get(id(panel.parent), WHITE)
+        if _centred(panel) and 0 < (_percent(panel.style.get("width", "")) or 0) < 1 and fills[key] == base:
+            inside = [True, True]
         if base is None:
             ambiguous = True
             continue
@@ -449,6 +560,7 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
         strokes[key] = _edges(node.style)
         spaces[key] = _space(node.style)
     rows = {}
+    pictures, columns = [], {}
     cover = False
     for node, text in parser.pieces:
         if id(node) not in visible:
@@ -457,6 +569,7 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
         if any(n.tag == "svg" for n in path):
             continue
         if text is None:
+            pictures.append(path)
             if not rows and _cover_image(node, path):
                 cover = True
             continue
@@ -477,8 +590,6 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
         # The first row is the 16 px nameplate. Apply 12 px only to the staff lines.
         for i, row in enumerate(list(rows.values())[report.count + 1:], report.count + 2):
             _news_check(report, i, row, parser.sheets, credits=True)
-    if layout == "standard" and not article and not news:
-        return report
     if not groups and layout in ("standard", "documentary"):
         report.issues["纪实稿缺可编辑正文"] = [0]
     if not groups and not report.manual and not report.issues:
@@ -489,6 +600,13 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
             report.manual.append("遮住首图和固定落款，核对首末段各自的小插画或主题组件，连续滚动检查中段背景是否单调、重复或压字")
     # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
     owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
+    heading_rows = Counter()
+    if layout == "standard":
+        for line, row in zip(lines, groups):
+            if (re.fullmatch(r"(?:0\d|[1-9]\d)", line)
+                    or any(n.attr.get("data-role") in ("heading", "label")
+                           or n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in row[0][1])):
+                heading_rows.update({id(n) for _, path in row for n in path})
     used, layered, inset = set(), set(), set()
     for node in nodes:
         if _layered_rule(node.style):
@@ -518,6 +636,10 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
                    or (full and size.endswith("px") and _number(size) >= 20)
                    or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36
                        and (emphasis or align == "center")))
+        if layout == "standard":
+            heading = (heading or any(n.attr.get("data-role") == "heading" for n in path)
+                       or (emphasis and len(line) <= 36 and not small and
+                           _inherited(path, "text-indent") not in ("2em", "2.0em")))
         if news:
             _news_check(report, index, row, parser.sheets, heading=heading, small=small)
         if heading:
@@ -526,6 +648,25 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
             _indent_check(report, index, row, parser.sheets, heading, small)
         report.captions += int(small)
         if layout == "standard":
+            if _caption(path) or (small and not heading and not _inherited(path, "text-indent").startswith("2")):
+                continue
+            boundary = _standard_box(path, fills, strokes, owners, heading_rows, title=heading)
+            if heading:
+                if not boundary and not any(n.tag == "h1" for n in path):
+                    report.issues.setdefault("标准模版小标题缺独立题签框", []).append(index)
+                continue
+            if not boundary:
+                if article:
+                    report.issues.setdefault("标准模版正文缺文本框", []).append(index)
+                elif "未组装的标准模版片段须放进正文框后复查" not in report.manual:
+                    report.manual.append("未组装的标准模版片段须放进正文框后复查")
+                continue
+            if fills[boundary] is None or fills[id(path[0])] is None:
+                report.manual.append(f"实图复核第 {index} 段的标准正文框是否白底")
+            elif not _white(fills[boundary]) or not _white(fills[id(path[0])]):
+                report.issues.setdefault("标准模版正文框应为白底，去掉淡紫铺底", []).append(index)
+            used.add(boundary)
+            columns[index] = (index, path, boundary)
             continue
         uncovered, unframed, uncertain = False, False, False
         panel, problem = _inset_panel(path, fills, strokes, spaces, layered) if full else (None, "")
@@ -577,6 +718,8 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
             elif not small and not heading:
                 used.add(frame)
                 anchors.append((index, frame))
+                if article:
+                    columns[index] = (index, path, panel or frame)
         if problem and not (heading or small or uncertain or unframed):
             if problem == "复看" or parser.sheets or index in short_lines:
                 review_layers.add(index)
@@ -589,6 +732,12 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
         elif unframed and not small and not heading and layout == "documentary":
             report.issues.setdefault("正文缺局部文字框", []).append(index)
     if layout == "standard":
+        report.frames = len(used)
+        if heading_ids:
+            report.manual.append("题签保持紫色简约，同级统一。自制的编号、开口边线和反白字逐一复看")
+        if article and groups and not used and not report.issues:
+            report.issues["标准模版缺承载正文的文本框"] = [1]
+        _check_columns(report, columns.values(), pictures, parser.sheets)
         return report
     if lead_candidates and body_start is not None:
         for name in ("正文缺局部文字框", "正文框外缺可见的主题底色"):
@@ -604,6 +753,8 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
         report.manual.append("核对无框前言与封面的衔接、左右留白和第一节的区别（文字段 " +
                              ", ".join(map(str, sorted(lead_candidates))) + "）")
     report.frames = len(used)
+    _check_columns(report, [v for v in columns.values() if v[0] not in lead_candidates or body_start is None],
+                   pictures, parser.sheets)
     # A centred opening verse, inset preface or short closing line on a coloured
     # spread can sit outside the main panels. Never exempt white or mid-story gaps.
     code = "正文缺局部文字框"

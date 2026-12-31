@@ -27,12 +27,16 @@ PARA = '<p style="font-size:14px;line-height:2;letter-spacing:1px;margin:0;text-
 CAPTION = '<figcaption style="font-size:12px;line-height:24px;letter-spacing:1px;margin:0">现场合影</figcaption>'
 
 
+def framed(content):
+    return '<section style="border:1px solid purple;padding:0 5%">' + content + '</section>'
+
+
 def plan(layout):
     return dict(title="活动通讯", layout=layout, blocks=[
         dict(type="picture", src=IMG + "cover.png"),
         dict(type="group", style=dict(border="1px solid #df7868", padding="16px", backgroundColor="#fff"),
              box=dict(backgroundColor="#ffe8db", padding="14px", marginTop="18px"),
-             items=[dict(type="text", lines="第一节", style={"fontSize": "19px", "fontWeight": "bold"}),
+             items=[dict(type="text", lines="第一节", box={"border": "1px solid purple"}, style={"fontSize": "19px", "fontWeight": "bold"}),
                     dict(type="paragraph", lines="现场记录", style=STYLE),
                     dict(type="caption", lines="现场合影", style=STYLE)])], brand=BRAND)
 
@@ -100,7 +104,7 @@ class TypographyTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "正文段前段后"):
                     body_layout.check_native(copy, layout="standard", article=False, news=True).require()
         mark = '<p data-role="label" style="font-size:15px">题签</p>'
-        body_layout.check_html(mark + PARA, layout="standard", article=True, news=True).require()
+        body_layout.check_html(framed(mark + PARA), layout="standard", article=True, news=True).require()
 
     def test_preserves_copy_and_frame_insets(self):
         part = native.paragraph("　首段\n\n \n次段 & 图", {"margin": "10px 6px"},
@@ -121,7 +125,8 @@ class TypographyTests(unittest.TestCase):
     def test_html_inherited_spans_caption_and_credits(self):
         staff = '<section style="font-size:12px;line-height:200%;letter-spacing:1px">' + "".join(
             '<p style="margin:0">{}丨待确认</p>'.format(k) for k in BRAND["credits"]) + "</section>"
-        body = '<h2 style="font-size:22px">小标题</h2>' + PARA + CAPTION + brand.nameplate_html() + staff
+        body = ('<h2 style="font-size:22px;border:1px solid purple">小标题</h2>'
+                + framed(PARA + CAPTION) + brand.nameplate_html() + staff)
         def inspect(html):
             return body_layout.check_html(html, layout="standard", article=True, news=True)
         self.assertEqual(inspect(body).require().footer, 4)
@@ -140,8 +145,8 @@ class TypographyTests(unittest.TestCase):
     def test_cli_checks_saved_copy_without_a_browser(self):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             src, saved = (Path(d) / k for k in ("article.html", "saved.html"))
-            src.write_text(PARA, "utf8")
-            saved.write_text(PARA.replace("14px", "15px"), "utf8")
+            src.write_text(framed(PARA), "utf8")
+            saved.write_text(framed(PARA.replace("14px", "15px")), "utf8")
             args = [str(src), "--layout", "standard", "--news"]
             self.assertEqual(html_workflow.main(args), 0)
             with patch.object(html_workflow, "serve_once"):

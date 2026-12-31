@@ -82,9 +82,12 @@ class ArticleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
             native.build(self.plan)
         self.plan["layout"] = "standard"
+        with self.assertRaisesRegex(ValueError, "标准模版正文缺文本框"):
+            native.build(self.plan)
+        self.plan["blocks"] = [{"type": "standard_panel", "items": ["标准模版正文"]}]
         data = native.build(self.plan)
         native.proof(data, article=True, layout="standard")
-        with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
+        with self.assertRaisesRegex(ValueError, "首段前缺可辨认的文内标题封面"):
             native.proof(data)
         self.plan["layout"] = "other"
         with self.assertRaisesRegex(ValueError, "layout"):

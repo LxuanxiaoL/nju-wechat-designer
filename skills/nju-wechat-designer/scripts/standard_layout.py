@@ -29,13 +29,65 @@ def verify_assets():
     return paths
 
 
+BODY_STYLE = {"fontSize": "14px", "letterSpacing": "1px", "lineHeight": 2, "color": "#3E3E3E"}
+
+
 def body(lines, *, center=False, report=False, news=False):
-    """标准模版段落。保留 report 参数兼容旧调用，会议和常规正文统一缩进。"""
-    return native.paragraph(lines, {
-        "textAlign": "center" if center else "justify",
-        "fontSize": "14px", "letterSpacing": "1px", "lineHeight": 2,
-        "color": "#3E3E3E",
-    }, news=news)
+    """可编辑正文段落，放入 panel 或 lead 后使用。保留 report 参数兼容旧调用。"""
+    return native.paragraph(lines, {**BODY_STYLE, "textAlign": "center" if center else "justify"}, news=news)
+
+
+def heading(lines, variant=None, *, style=None, box=None):
+    """可自行设计紫色题签。通过 box 和 style 自定框与字，方签、圆签只作可选起点。"""
+    if not isinstance(lines, str) or not lines.strip():
+        raise ValueError("每个小标题提供一段非空文字")
+    ink = {"textAlign": "center", "textIndent": "0", "fontWeight": "bold",
+           "lineHeight": 1.8, "wordBreak": "break-word"}
+    sign = {"width": "auto", "maxWidth": "90%", "flex": "0 1 auto", "boxSizing": "border-box",
+            "marginLeft": "auto", "marginRight": "auto"}
+    if variant is None:
+        variant = "custom" if box else "square"
+    if variant == "custom":
+        if not box:
+            raise ValueError("自拟紫色题签请提供独立框体 box")
+        ink.update(fontSize="16px", color="#6A005F", letterSpacing="1px")
+    elif variant == "square":
+        ink.update(fontSize="15px", color="#6A005F", letterSpacing="1px")
+        sign.update(padding="3px 12px", backgroundColor="#FFFFFF", borderStyle="solid",
+                    borderColor="#6A005F", borderWidth="1px 1px 4px")
+    elif variant == "round":
+        ink.update(fontSize="16px", color="#FFFFFF", letterSpacing="2px")
+        sign.update(padding="1px 15px", borderRadius="10px", backgroundColor="rgba(106,0,95,0.76)")
+    else:
+        raise ValueError("自拟紫色题签用 custom，也可从 square 或 round 起步")
+    ink.update(style or {})
+    sign.update(box or {})
+    return native.wrap([native.text(lines, ink, role="heading")], sign,
+                       {"justifyContent": "center", "marginTop": "24px", "marginBottom": "16px"})
+
+
+def _frame(items, style, gap):
+    return native.wrap([native.content_column(items)],
+                       {"boxSizing": "border-box", **style},
+                       {"justifyContent": "center", "marginTop": f"{gap}px"})
+
+
+def panel(items, variant="line", *, gap=0):
+    """同一节的若干段正文、相关配图和图注共用一个框，保留各自编辑能力。"""
+    if type(gap) is not int or gap < 0:
+        raise ValueError("框前间距请用非负整数像素")
+    if variant == "line":
+        frame = {"backgroundColor": "#FFFFFF", "padding": "16px 0",
+                 "border": "1px solid rgba(106,0,95,0.63)"}
+    elif variant == "paper":
+        frame = {"width": "95%", "padding": "16px 0", "backgroundColor": "#FFFFFF",
+                 "border": "1px solid #E5DCEB", "boxShadow": "1px 1px 5px #8064A2"}
+    elif variant == "offset":
+        frame = {"width": "95%", "padding": "18px 0", "backgroundColor": "#FFFFFF",
+                 "border": "1px solid #875882", "boxShadow": "5px 5px 0 -1px #FFFFFF, 5px 5px 0 #94688F"}
+    else:
+        raise ValueError("标准正文框可选 line、paper 或 offset")
+    return _frame(items, frame, gap)
 
 
 def lead(crest_url, items, *, gap=20):
@@ -49,9 +101,9 @@ def lead(crest_url, items, *, gap=20):
     frame = {
         "width": "100%", "boxSizing": "border-box", "borderStyle": "solid",
         "borderWidth": "1px 6px 6px 1px", "borderColor": "rgba(106,0,95,0.63)",
-        "borderRadius": "5px", "padding": "16px 23px", "backgroundColor": "#FFFFFF",
+        "borderRadius": "5px", "padding": "16px 0", "backgroundColor": "#FFFFFF",
     }
-    return native.wrap([crest, *items], frame, {"marginTop": f"{gap}px"})
+    return _frame([crest, *items], frame, gap)
 
 
 def divider(uploaded_url, *, dual=False):

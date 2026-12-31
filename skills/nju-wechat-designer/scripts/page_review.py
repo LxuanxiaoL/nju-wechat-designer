@@ -1,4 +1,4 @@
-"""用非标纪实稿手机预览的实测值核对标题封面、框外铺底和框内留白。不联网。"""
+"""按手机实测检查正文栏和框内配图。非标纪实稿另查文内首图及框外露底。"""
 from __future__ import annotations
 
 import argparse
@@ -37,21 +37,62 @@ def review(width, height, cover, frames):
     return errors, notes
 
 
+def content(columns=(), images=()):
+    """Widths are measured inside the same frame, excluding its strokes. Allow pixel rounding."""
+    errors, notes = [], []
+    for n, row in enumerate(columns, 1):
+        if (len(row) != 3 or not all(math.isfinite(v) and v >= 0 for v in row)
+                or row[1] + row[2] >= row[0]):
+            raise ValueError("正文栏须提供同一框的净宽、左留白和右留白，左右留白不能占满整框")
+        width, left, right = row
+        size = width - left - right
+        notes.append(f"正文框 {n} 的文字栏 {size:g} / {width:g}，占 {size / width:.1%}")
+        if any(abs(v - width * .05) > 1 for v in (left, right)) or abs(size - width * .9) > 1:
+            errors.append(f"正文框 {n} 应居中占 90%，目标栏宽 {width * .9:g}，两侧各留 {width * .05:g}")
+    for n, row in enumerate(images, 1):
+        if len(row) != 2 or not all(math.isfinite(v) and v > 0 for v in row):
+            raise ValueError("框内配图须提供同一框的净宽和图片实际显示宽度，均为正数")
+        width, size = row
+        notes.append(f"框内配图 {n} 的显示宽度 {size:g} / {width:g}，占 {size / width:.1%}")
+        if size > width * .9 + 1:
+            errors.append(f"框内配图 {n} 超过 90%，请收到文字栏内，最大宽度 {width * .9:g}")
+        elif size < width * .9 - 1:
+            notes.append(f"框内配图 {n} 较窄。普通单图与正文对齐，小图可保留。检查是否又缩了一次")
+    return errors, notes
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--screen", nargs=2, type=float, required=True, metavar=("栏宽", "视窗高"))
-    parser.add_argument("--cover", type=float, required=True, help="带字首页图的实占高度，排除刊头、导语和空白")
-    parser.add_argument("--frame", type=float, nargs=4, action="append", required=True,
+    parser.add_argument("--screen", nargs=2, type=float, metavar=("栏宽", "视窗高"))
+    parser.add_argument("--cover", type=float, help="带字首页图的实占高度，排除刊头、导语和空白")
+    parser.add_argument("--frame", type=float, nargs=4, action="append",
                         metavar=("外左", "外右", "内左", "内右"), help="每种正文框可重复传一组。无框前言不传，正文框无可见铺底填 0")
+    parser.add_argument("--column", type=float, nargs=3, action="append", default=[],
+                        metavar=("框净宽", "框内左留白", "框内右留白"), help="量续行文字栏，扣除边线，不含首行缩进")
+    parser.add_argument("--image", type=float, nargs=2, action="append", default=[],
+                        metavar=("框净宽", "图宽"), help="仅同框配图。拼图量整组，横滑量一页")
     args = parser.parse_args(argv)
+    cover_check = args.screen is not None or args.cover is not None or args.frame is not None
+    if cover_check and (not args.screen or args.cover is None or not args.frame):
+        parser.error("非标开场和露底检查需同时提供 --screen、--cover 和 --frame")
+    if not (cover_check or args.column or args.image):
+        parser.error("请提供 --column 或 --image，非标开场可另加 --screen、--cover 和 --frame")
     try:
-        errors, notes = review(*args.screen, args.cover, args.frame)
+        errors, notes = content(args.column, args.image)
+        if cover_check:
+            extra, detail = review(*args.screen, args.cover, args.frame)
+            errors.extend(extra)
+            notes.extend(detail)
     except ValueError as exc:
         parser.error(str(exc))
     for line in notes:
         print(line)
     for line in errors:
         print("需调整", line)
+    if args.column or args.image:
+        print("只查所填框内尺寸，取整误差容许 1 像素。再对照续行左右边界和配图，框外图不计。")
+    if not cover_check:
+        return int(bool(errors))
     if not errors:
         print("所填尺寸达标。仍须逐字校对图内标题，确认未另排标题、封面和首段无实拍。看完整首图，确认标题在画面中部、清晰醒目，再核对低饱和配色及图底与前言、正文两侧的衔接。")
     print("另看首图之后的开头段、正文中段和双黄线之前的结尾段。首末段都要有本篇小插画或组件，检查背景变化与文字留白。")

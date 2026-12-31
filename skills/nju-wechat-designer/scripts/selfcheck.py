@@ -238,17 +238,22 @@ def check_standard_layout():
     line = standard_layout.divider(img + "rule.png")
     duo = standard_layout.divider(img + "duo.png", dual=True)
     col = lead["col1"]
-    mark, body = col["items"]
+    inner = col["items"][0]["col1"]
+    mark, body = inner["items"]
     verify(col["style"]["borderWidth"] == "1px 6px 6px 1px" and
-           col["style"]["padding"] == "16px 23px" and mark["img1"]["style"]["width"] == "40%"
+           col["style"]["padding"] == "16px 0" and inner["style"]["width"] == "90%" and mark["img1"]["style"]["width"] == "40%"
            and body["txt1"]["style"]["fontSize"] == "14px" and
            body["txt1"]["style"]["lineHeight"] == 2 and body["txt1"]["style"]["textIndent"] == "2em" and
            standard_layout.body("居中", center=True)["txt1"]["style"]["textIndent"] == "0" and
            line["img1"]["style"]["width"] == "70%" and duo["img1"]["style"]["width"] == "30%",
            "标准模版导语或徽记参数有误")
     news = native.build({"layout": "standard", "news": True, "blocks": [
-        "纪实新闻稿", {"type": "caption", "lines": "图片说明"}]})
-    body_text, caption_text = (part["txt1"]["style"] for part in news["slices"])
+        {"type": "standard_heading", "lines": "章节小标题"},
+        {"type": "standard_panel", "items": ["纪实新闻稿", {"type": "caption", "lines": "图片说明"}]}]})
+    sign, paper = news["slices"]
+    verify(sign["col1"]["style"]["borderWidth"] == "1px 1px 4px"
+           and paper["col1"]["style"]["backgroundColor"] == "#FFFFFF", "标准题签或正文框异常")
+    body_text, caption_text = (n["txt1"]["style"] for n in native.walk([paper]) if "txt1" in n)
     verify(body_text["fontSize"] == "14px" and caption_text["fontSize"] == "12px"
            and all(t["lineHeight"] == 2 and t["letterSpacing"] == "1px"
                    and t["marginTop"] == t["marginBottom"] == "0" for t in (body_text, caption_text))
@@ -404,7 +409,7 @@ def check():
     verify(not native.text("原文")["txt1"]["style"], "原生文字应使用本篇样式")
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
-    print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
+    print("已核对南大研会标准模版的六篇同款、六个装饰原件、独立题签、白底正文框和 90% 图文栏。")
     print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与纪实稿段首及非标带字封面、无框前言和正文框检查。")
     print("已核对秀米本机页的复制与回读代码、两份品牌原件的文件标记。没有操作系统剪贴板或上传图片。")
     print("已核对署名只问缺项、原稿与补充名单的合并、指定留空、内置首尾组装及双黄线检查。")

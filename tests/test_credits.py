@@ -70,7 +70,7 @@ class AnswerTest(unittest.TestCase):
 
     def test_only_remaining_blank_native_article(self):
         base = 'https://img.xiumi.us/local-test/'
-        data = native.build({'layout':'standard', 'blocks':['本篇正文'], 'brand':{
+        data = native.build({'layout':'standard', 'blocks':[{'type':'standard_panel','items':['本篇正文']}], 'brand':{
             'opening':base+'open.gif', 'follow':base+'tail.gif',
             'source_credits':self.source, 'credits':{'美编':'丙三'}, 'blank_roles':['责编', '审核']}})
         self.assertEqual(native.inventory(data)['text'][-5:], self.expected)

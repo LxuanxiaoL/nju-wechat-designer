@@ -54,6 +54,10 @@ python -B -X utf8 scripts/xiumi_check.py "本篇检查.json" --title "本篇工�
 - 单独写 Python 时，给 `native.paragraph()` 或 `standard_layout.body()`、`native.caption()`、`brand.apply_brand()` 以及整稿 `native.write_proof()` 传 `news=True`。标题和标签用 `native.text(..., role="label")`，保留本篇样式。只在文字组件内去除段距，将章节间距留给外层组。
 - 独立检查新闻稿在 `scripts/body_layout.py` 命令后加 `--news`。未标明用途的短句需对照原稿判断。创意稿不传此开关，入图字号用[手机显示宽度换算](direction.md)。
 
+**所有稿型都按框内宽度排字。** 文字栏居中占文本框净宽 90%，左右各留 5%。同框的正文、图片和图注只放进一层 `native.content_column(items)`。普通单图用 `native.picture(src)` 默认填满此栏。并排图含间隔共占一栏，横滑按可见的一页对齐，必要的小图可更小。框外单图、分隔、文内首图、连续拼接画面、刊头和尾图不受此限。不要全局修改图片宽度。
+
+**标准模版优先组合 `standard_layout.lead()`、`heading()` 和 `panel()`。** 题签、导语和各节正文均可编辑。`lead` 和 `panel` 已自带 90% 内容栏。`body()` 是段落，需放入两者之一。同组图文可共框，大段内容不能只用白页留白代替文本框。正文用白底极简框。简约紫色题签可自拟，使用 `heading(title, box=..., style=...)` 或原生布局自由组合，每个小标题都要有自己的框。详见[标准模版](standard-layout.md)。
+
 **纪实稿的自然段统一用 `native.paragraph(lines, style)`，标准模版用 `standard_layout.body(lines)`。** 从前言到最后一段都要设置，每段首行 `textIndent: "2em"`。居中时传 `{"textAlign":"center"}` 或 `center=True`，缩进归零。分段用数组或换行，勿插空格或用框的内距代替。标题、标签用 `native.text`，图注用 `native.caption`。在秀米里直接排时逐段设置首行缩进，保存重开后核对继承值，尤其是居中、横滑和展开后的文字。
 
 短稿的正文可逐项编辑。**整稿首尾统一按[固定首尾](brand.md)调用 `apply_brand()`。将原稿名单传给 `source_credits`，`credits` 只传本次补充，不能用简短答复替换整份名单。原稿中的署名转入固定落款后不要在正文中重复排。** 下方 JSON 只演示单个正文片段。大量同构图文需要批量制作时使用 `scripts/native.py`，只依赖 Python 3.10 以上标准库。脚本只在本地生成校对页，不会联网、读取登录信息、写秀米或发布。不要把校对页作为成稿交给用户。小例中的短文由示例作者提供，实际使用时换成用户原稿。
@@ -64,11 +68,13 @@ python -B -X utf8 scripts/xiumi_check.py "本篇检查.json" --title "本篇工�
   "layout": "documentary",
   "blocks": [
     {"type":"text","lines":"校园的来信","style":{"fontSize":"22px","color":"#365649","textAlign":"center","fontWeight":"bold","backgroundColor":"#fdf5ec","border":"1px solid #648274","borderRadius":"18px 4px","padding":"8px 14px"},"box":{"backgroundColor":"#e2eee5","padding":"18px 12% 6px"}},
-    {"type":"group","box":{"backgroundColor":"#e2eee5","padding":"12px 4%","boxSizing":"border-box"},"style":{"backgroundColor":"#fdf5ec","border":"1px solid #648274","padding":"18px 15px","boxSizing":"border-box"},"items":[
+    {"type":"group","box":{"backgroundColor":"#e2eee5","padding":"12px 4%","boxSizing":"border-box"},"style":{"backgroundColor":"#fdf5ec","border":"1px solid #648274","padding":"18px 0","boxSizing":"border-box"},"items":[
+      {"type":"content","items":[
       {"type":"paragraph","lines":["晚风吹过操场，","梧桐叶落在信纸上。"],"style":{"textAlign":"center"}},
       {"type":"paragraph","lines":"我们沿着梧桐树下的小路，读完了第一封来信。","style":{"textAlign":"justify"}},
       {"type":"text","lines":"← 左滑翻页","style":{"color":"#705644","fontSize":"13px","textAlign":"right"}},
       {"type":"slides","pages":[["一月，第一封信。"],["二月，第一次回信。"]]}
+      ]}
     ]}
   ]
 }
@@ -93,15 +99,19 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 | text | lines 字符串或分行数组，link 可选 | 章节标题、题签和标签保留本篇样式，不自动加正文缩进。 |
 | picture | src 为已上传秀米图片的公开 HTTPS 地址，link 可选 | 使用原图或动图。图片点击动作在编辑器里单独核对。 |
 | crop | src、size 和 rect，link 可选 | 在原图视口内显示片段。size 为原宽高，rect 为左上角横坐标、纵坐标、宽、高。两者按同一比例。它会保留整张底图，只适合底图全部内容都可用于本稿的情况。 |
+| content | items 为同框的一组图文 | 居中 90% 栏，仅用一层。外框交给上级 group。 |
+| standard_lead | crest 为双辟邪图库地址，items 为导语图文 | 仅 standard，内置一次内容栏。 |
+| standard_heading | lines 为小标题字符串，可用 box 自拟框形、style 自拟字形 | 仅 standard，简约紫色。可自制或从 variant 的 square、round 起步。 |
+| standard_panel | items 为同节图文，variant 可选 line、paper、offset | 仅 standard，白底细线、白纸浅影或错位细线，已含 90% 栏。 |
 | group | items 为版块列表 | 页面底色、内边距和留白用这一层。 |
 | row | columns 是 1–3 个版块列表，可加等长 columnStyles | 给定列宽时合计 100%。标题与图注别压在极窄列里。 |
 | slides | pages 的每一项是一整页的版块列表，至少两页 | 横滑内不要再套横滑。页码、提示与内容保持一致。 |
 
-除 crop 外可加 box 表示整体外框。除 crop 和 row 外可加 style 表示文字、图片或组的样式。键名用 camelCase，间距与字号带单位，行高用数字。除新闻稿指定的三类文字及原有固定组件外，按本篇方案设置字体、字号、行距和颜色，核对继承样式。脚本校验字段，禁止在样式内引用外部资源。常用布局可以在本期脚本中直接导入 paragraph、caption、text、picture、crop、wrap、row、slides、pack、inventory、write_proof。每次独立创建组件，避免多处共享相同标识。
+除 crop 外可加 box 表示整体外框。除 crop 和 row 外可加 style 表示文字、图片或组的样式。键名用 camelCase，间距与字号带单位，行高用数字。除新闻稿指定的三类文字及原有固定组件外，按本篇方案设置字体、字号、行距和颜色，核对继承样式。脚本校验字段，禁止在样式内引用外部资源。常用布局可以在本期脚本中直接导入 paragraph、caption、text、picture、crop、wrap、content_column、row、slides、pack、inventory、write_proof。每次独立创建组件，避免多处共享相同标识。
 
 ### 把本期设计做成原生图文
 
-非标纪实稿的正文用通栏外层铺主题底色，让内页两侧露底，再给内页留文字间距。`native.wrap(items, style, box)` 中 `box` 是外层，`style` 是内层。可在 `box` 设底色与左右内距，在 `style` 设内页颜色、可选描边、内边距和 `boxSizing: border-box`。或把较窄内页放到已铺底的居中父层，不要重复缩进。上例只演示章节片段，其中的小标题不能当整篇标题封面。确认图注、最长一段和横滑最后一张仍有纸边。
+非标纪实稿的正文用通栏外层铺主题底色，让内页两侧露底，再给内页留文字间距。`native.wrap(items, style, box)` 中 `box` 是外层，`style` 是内层。可在 `box` 设底色与左右内距，在 `style` 设内页颜色、可选描边、上下内距和 `boxSizing: border-box`。框内图文共用 `content`，这时内页不另外加左右内距。或把较窄内页放到已铺底的居中父层，不要重复缩进。上例只演示章节片段，其中的小标题不能当整篇标题封面。确认图注、最长一段和横滑最后一张仍有纸边。
 
 - `native.row` 支持一至三列，四项数据可以分两行或另排。白色内页优先一次用 `native.wrap(items, style, box)` 组合，把整组正文、图和图注放进 `items`，白底、完整彩色边框、框内留白放在内层 `style`，通栏主题色和外侧留量放在 `box`。不要把描边当留白，也别为每个样式多包一层空容器。
 - 原稿有结语时，在末章正文组结束后单独组装结语。沿用本篇视觉元素并重排图文与留白，纪实稿用 `native.paragraph` 或标准模版 `body` 保留可编辑文字。结语随正文一起传入 `apply_brand()`，位于固定落款之前。
@@ -114,6 +124,7 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 
 - 组装整稿前按文案核对文字、图片、链接和图注对应关系。JSON 的 `layout` 与 `blocks` 同级。原生整稿默认 `documentary`，选用标准模版才传 `standard`，原创传 `creative`。Python 用 `native.write_proof(output, data, title, article=True, layout=layout, preflight=record)`，其中 `record` 是本篇检查文件路径。整稿先校验固定首尾，再查正文。片段可显式指定类型试查。
 - 独立复查用 `python -B -X utf8 scripts/body_layout.py 组件.json --layout documentary`。组件文件是 `native.pack` 的结果，未套首尾时加 `--fragment`。也能输入已保存的正文 HTML。数字按有效文字段计数，单段内多层着色只计一次。检查透明叠层下的实际底色、局部框和小字。遇图片内字、渐变、嵌套图层和外部样式须看实图，不能靠结构结果判断美观或代替保存复核。
+- 所有稿型在保存重开后实测每种正文框。用 `python scripts/page_review.py --column 360 18 18 --image 360 324`，依次填框净宽和框内左右留白、同一框净宽和图宽。只核对框内图，可重复传多组。实测时排除边线、首行缩进、末行未满部分。
 - 非标纪实整稿的文内封面高度、两侧露底和框内留白按[手机实测](hybrid-layout.md)运行 `scripts/page_review.py`。在秀米实际预览中量，保存后重开同一稿再核对。校对页只展示组件数据，不能在校对页上量。
 
 ## 3　将原生组件放进秀米

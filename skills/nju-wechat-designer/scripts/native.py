@@ -37,14 +37,14 @@ def comp(tpl,menu,style=None,**constraint):
 
 def text(lines,style=None,box=None,link=None,*,role=None,news=False):
     typography.validate(news,"documentary")
-    if role not in (None,"label","body","caption","credits") or (news and role is None):
+    if role not in (None,"label","heading","body","caption","credits") or (news and role is None):
         raise ValueError("新闻稿文字须明确用途，正文用 paragraph，图注用 caption，题签用 label")
     if isinstance(lines,str): lines=lines.split("\n")
     if not isinstance(lines,list) or not lines or not all(isinstance(x,str) for x in lines):
         raise ValueError("text.lines 须为字符串或非空的字符串列表")
     # Role hints improve local checks. The visible style never depends on data attributes.
-    tag=f'<p data-role="{role}"' if role in ("caption","label") or news else '<p'
-    if news and role!="label":
+    tag=f'<p data-role="{role}"' if role in ("caption","label","heading") or news else '<p'
+    if news and role not in ("label","heading"):
         tag+=' style="margin:0"'
         lines=[s for line in lines for s in line.split("\n") if s.strip()]
         if not lines:
@@ -126,6 +126,11 @@ def wrap(items,style=None,box=None):
     _components(items,"group.items")
     if style is not None and not isinstance(style,dict): raise ValueError("group.style 须为样式对象")
     return _make_row([items],[style or {}],box)
+
+def content_column(items):
+    """正文和框内图共用一次居中 90% 栏。栏目、边框、框外图片由上层决定。"""
+    return wrap(items, {"width":"90%", "maxWidth":"90%", "boxSizing":"border-box",
+                        "marginLeft":"auto", "marginRight":"auto"}, {"justifyContent":"center"})
 
 def slides(pages,box=None,style=None):
     _components(pages,"slides.pages")
@@ -253,25 +258,32 @@ def styles(d):
     return d
 
 _FIELDS={"paragraph":{"lines"},"caption":{"lines"},"text":{"lines"},"picture":{"src"},"crop":{"size","rect","src"},
-         "group":{"items"},"row":{"columns"},"slides":{"pages"}}
+         "group":{"items"},"row":{"columns"},"slides":{"pages"},"content":{"items"},
+         "standard_lead":{"crest","items"},"standard_heading":{"lines"},"standard_panel":{"items"}}
 _MAX_LEVEL=32
 
 def _checked(path,fn,*args):
     try: return fn(*args)
     except ValueError as err: raise ValueError(f"{path} {err}") from err
 
-def _blocks(items,path,level,in_slide,doc_align=None,news=False):
-    return [_convert(b,f"{path}[{i}]",level,in_slide,doc_align,news) for i,b in enumerate(_items(items,path))]
+def _blocks(items,path,level,in_slide,doc_align=None,news=False,standard=False):
+    return [_convert(b,f"{path}[{i}]",level,in_slide,doc_align,news,standard) for i,b in enumerate(_items(items,path))]
 
-def _convert(b,path,level,in_slide,doc_align=None,news=False):
+def _convert(b,path,level,in_slide,doc_align=None,news=False,standard=False):
     if level>_MAX_LEVEL: raise ValueError(f"{path} 版块嵌套不能超过 {_MAX_LEVEL} 层")
     if isinstance(b,str): b={"type":"paragraph" if doc_align is not None else "text","lines":b}
     if not isinstance(b,dict): raise ValueError(f"{path} 须为纯文字或包含 type 的对象")
     t=b.get("type")
     if not isinstance(t,str) or t not in _FIELDS:
-        raise ValueError(f"{path}.type 请选择 paragraph、caption、text、picture、crop、group、row 或 slides")
+        raise ValueError(f"{path}.type 请选择 {', '.join(_FIELDS)}")
     allowed={"type"} if t=="crop" else {"type","box","style"}
     if t=="row": allowed={"type","box","columnStyles"}
+    if t=="content": allowed={"type"}
+    if t.startswith("standard_"):
+        if not standard:
+            raise ValueError(f"{path} 只在本篇已选南大研会标准模版时使用 {t}")
+        allowed={"type"} if t=="standard_lead" else {"type","variant"}
+        if t=="standard_heading": allowed.update(("style","box"))
     if t in ("paragraph","caption","text","picture","crop"): allowed.add("link")
     missing=_FIELDS[t]-set(b)
     extra=set(b)-allowed-_FIELDS[t]
@@ -281,6 +293,17 @@ def _convert(b,path,level,in_slide,doc_align=None,news=False):
     a=_checked(path+".box",styles,b.get("box",{}))
     link=b.get("link")
     if "link" in b: _checked(path+".link",valid_url,link)
+    if standard:
+        if __package__:
+            from . import standard_layout as std
+        else:
+            import standard_layout as std
+        if t=="standard_heading":
+            return std.heading(b["lines"],b.get("variant"),style=s,box=a)
+        if t=="paragraph":
+            s={**std.BODY_STYLE,**s}
+        if t=="caption":
+            s={"fontSize":"12px","lineHeight":2,"textAlign":"center","color":"#888888",**s}
     if doc_align is not None:
         doc_align=s.get("textAlign",a.get("textAlign",doc_align))
     if t in ("text","paragraph","caption"):
@@ -290,6 +313,7 @@ def _convert(b,path,level,in_slide,doc_align=None,news=False):
         if not isinstance(parts,list) or not all(isinstance(x,str) for x in parts) or not any(x.strip() for x in parts):
             raise ValueError(f"{path}.lines 须为文字或字符串列表，至少包含一行非空文字")
         if t=="paragraph":
+            if standard: s.setdefault("textAlign",doc_align or "justify")
             return paragraph(lines,s,a,link,inherited_align=doc_align or "left",news=news)
         if t=="caption":
             return caption(lines,s,a,link,news=news)
@@ -303,7 +327,12 @@ def _convert(b,path,level,in_slide,doc_align=None,news=False):
             ):
                 raise ValueError(f"{path}.{name} 须为含 {count} 个有限数值的列表")
         return _checked(path,crop,b["src"],b["size"],b["rect"],link)
-    if t=="group": return wrap(_blocks(b["items"],path+".items",level+1,in_slide,doc_align,news),s,a)
+    if t in ("group","content","standard_lead","standard_panel"):
+        children=_blocks(b["items"],path+".items",level+1,in_slide,doc_align,news,standard)
+        if t=="content": return content_column(children)
+        if t=="standard_lead": return _checked(path,std.lead,b["crest"],children)
+        if t=="standard_panel": return _checked(path,std.panel,children,b.get("variant","line"))
+        return wrap(children,s,a)
     if t=="row":
         cols=_items(b["columns"],path+".columns")
         if len(cols)>3: raise ValueError(f"{path}.columns 每行需要 1 至 3 个非空列")
@@ -313,13 +342,13 @@ def _convert(b,path,level,in_slide,doc_align=None,news=False):
             if len(values)!=len(cols): raise ValueError(f"{path}.columnStyles 须与 columns 等长")
             cs=[_checked(f"{path}.columnStyles[{i}]",styles,x) for i,x in enumerate(values)]
         columns=[_blocks(c,f"{path}.columns[{i}]",level+1,in_slide,
-                         cs[i].get("textAlign",doc_align) if cs and doc_align is not None else doc_align,news)
+                         cs[i].get("textAlign",doc_align) if cs and doc_align is not None else doc_align,news,standard)
                  for i,c in enumerate(cols)]
         return _checked(path,row,columns,cs,a)
     if in_slide: raise ValueError(f"{path} 横滑内不能再嵌套横滑")
     pages=_items(b["pages"],path+".pages")
     if len(pages)<2: raise ValueError(f"{path}.pages 横滑区至少需要两页")
-    return slides([wrap(_blocks(p,f"{path}.pages[{i}]",level+1,True,doc_align,news)) for i,p in enumerate(pages)],a,s)
+    return slides([wrap(_blocks(p,f"{path}.pages[{i}]",level+1,True,doc_align,news,standard)) for i,p in enumerate(pages)],a,s)
 
 def convert(b):
     return _convert(b,"block",1,False)
@@ -334,7 +363,7 @@ def build(plan):
     typography.validate(news,layout)
     if "title" in plan and not isinstance(plan["title"],str): raise ValueError("title 须为字符串")
     is_doc=layout in ("documentary","standard") and ("layout" in plan or "brand" in plan or news)
-    parts=_blocks(plan.get("blocks"),"blocks",1,False,"left" if is_doc else None,news)
+    parts=_blocks(plan.get("blocks"),"blocks",1,False,("justify" if layout=="standard" else "left") if is_doc else None,news,layout=="standard")
     if "brand" in plan:
         b=plan["brand"]
         required={"opening","follow","credits"}
@@ -368,6 +397,10 @@ def main():
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
         if "brand" in plan and plan.get("layout", "documentary") in ("documentary","standard"):
             print("保存后逐段核对导语和正文首行缩进两字符，居中段落为零，续行和非正文组件不受影响。")
+        if plan.get("layout") == "standard":
+            print("逐章确认小标题有独立题签框，整组正文和配图有极简文本框。")
+        if "layout" in plan or "brand" in plan:
+            print("实测框内正文居中占 90%，框内配图与文字栏对齐，不重复缩宽。框外图保留原宽。")
         if plan.get("news"):
             print("纪实新闻稿保存重开后，复核正文 14 px、图注和署名 12 px，行高 2、字距 1 px、段前段后 0。")
         if "brand" in plan and plan.get("layout", "documentary") == "documentary":
