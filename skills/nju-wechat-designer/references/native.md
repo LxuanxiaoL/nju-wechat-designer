@@ -55,7 +55,7 @@ python -B -X utf8 scripts/xiumi_check.py "本篇检查.json" --title "本篇工�
   "title": "四季校园",
   "layout": "documentary",
   "blocks": [
-    {"type":"text","lines":"校园的来信","style":{"fontSize":"22px","color":"#47685b","textAlign":"center","fontWeight":"bold"},"box":{"backgroundColor":"#e2eee5","padding":"18px 12px"}},
+    {"type":"text","lines":"校园的来信","style":{"fontSize":"22px","color":"#365649","textAlign":"center","fontWeight":"bold","backgroundColor":"#fdf5ec","border":"1px solid #648274","borderRadius":"18px 4px","padding":"8px 14px"},"box":{"backgroundColor":"#e2eee5","padding":"18px 12% 6px"}},
     {"type":"group","box":{"backgroundColor":"#e2eee5","padding":"12px 4%","boxSizing":"border-box"},"style":{"backgroundColor":"#fdf5ec","border":"1px solid #648274","padding":"18px 15px","boxSizing":"border-box"},"items":[
       {"type":"paragraph","lines":["晚风吹过操场，","梧桐叶落在信纸上。"],"style":{"textAlign":"center"}},
       {"type":"paragraph","lines":"我们沿着梧桐树下的小路，读完了第一封来信。","style":{"textAlign":"justify"}},
@@ -95,8 +95,8 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 非标纪实稿的正文用通栏外层铺主题底色，让内页两侧露底，再给内页留文字间距。`native.wrap(items, style, box)` 中 `box` 是外层，`style` 是内层。可在 `box` 设底色与左右内距，在 `style` 设内页颜色、可选描边、内边距和 `boxSizing: border-box`。或把较窄内页放到已铺底的居中父层，不要重复缩进。上例只演示章节片段，其中的小标题不能当整篇标题封面。确认图注、最长一段和横滑最后一张仍有纸边。
 
 - 按[混合制作指南](hybrid-layout.md)试出本期的整篇风格后，再选基础操作。用 `native.paragraph` 放正文，`native.text` 放小标题与图注，`native.picture` 放实拍及自己创作的图片，用 `wrap`、`row` 或 `slides` 实现本稿需要的图文关系。外框、留白、图形、题字和交互入口都从本期画面中设计。上面的 JSON 只说明数据格式。
-- 小标题与插画可按本期构图组合。纪实稿的章节小标题用无字图形配可编辑的 `native.text`。若想从两侧围住标题，可用 `native.row` 把自绘图形放在文字左右。若想把字放进一个完整的小组件，可用 `native.wrap` 将上沿插画、可随文字增高的标题区和下沿图形组合起来。单侧题花也可与文字并排。原创创意稿可把题字与插画一起排进画面。
-- 试排最长和最短的小标题，给字留出舒适的空间。标题换行时优先调整图形、留白或分行位置，别强行缩字。保存后在窄屏看围合处是否有断缝、错位或压字。
+- 每个小标题都须有专门设计的文字框。纪实稿用可编辑的 `native.text` 配合标题专属的底色、轮廓与留白，按本期构图加入无字插画或小组件。若想从两侧围住标题，可用 `native.row` 把自绘图形放在文字左右。若想把字放进一个完整的小组件，可用 `native.wrap` 将上沿插画、可随文字增高的标题区和下沿图形组合起来。单侧题花也可与文字并排。原创创意稿可把题字与插画一起排进画面。
+- 每一级分别试排最长和最短的小标题，保持同级的装饰复杂度一致，按文字长短调整框的尺寸和留白。标题换行时优先调整图形、留白或分行位置，别强行缩字。保存后在窄屏逐一核对所有小标题，检查围合处是否有断缝、错位或压字。
 - 可以在本期工作目录写专用的排版代码，统一同篇反复出现的视觉细节。不要把它做成按题材套用的 Skill 函数。跨期可复用文本校对、切图、触发与复位等技术。固定品牌和用户本期选用的标准模版按原规范调用。
 - 片段试排用 `body_layout.check_native(native.pack(parts), article=False).require()` 查结构。用本篇的长章节标题、正文和图注检查增删文字后是否自动增高，检查实图在窄屏上的层次和构图。
 
