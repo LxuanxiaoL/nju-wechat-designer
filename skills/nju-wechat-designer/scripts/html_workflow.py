@@ -356,6 +356,8 @@ def print_result(label, report):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('source',type=Path,help='UTF-8 正文、复制助手、存稿 HTML 或 Safari WebArchive')
+    p.add_argument('--layout',choices=('documentary','standard','creative'),
+                   help='本号新排稿另核主题框、白色内页与图注。仅排查旧网页技术问题时省略')
     mode = p.add_mutually_exclusive_group()
     mode.add_argument('--saved',type=Path,help='同一稿的微信保存后预览，配合 --serve 运行对照')
     mode.add_argument('--optimize',type=Path,metavar='NEW_HTML',help='另存保守优化候选，不覆盖任何已有文件')
@@ -392,6 +394,20 @@ def main(argv=None):
         report.update(candidateSha256=digest(fragment),candidate=after,changes=edits)
         print_result('候选',after)
         print('自动改动 %d 项。请检查剩余问题与原稿交互。' % len(edits))
+    if args.layout:
+        if __package__:
+            from . import body_layout
+        else:
+            import body_layout
+        visual = body_layout.check_html(fragment, layout=args.layout)
+        print('正文结构', visual.summary())
+        report['bodyLayout'] = vars(visual)
+        if args.saved:
+            saved_visual = body_layout.check_html(saved, layout=args.layout)
+            print('保存后正文结构', saved_visual.summary())
+            report['savedBodyLayout'] = vars(saved_visual)
+        if args.optimize or args.copy:
+            visual.require()
     if args.optimize or args.copy:
         if PRIVATE.search(html.unescape(fragment)):
             raise ValueError('检测到会话参数。请先把临时链接换成可交付的公开地址，原始预览仅用于对照。')
@@ -411,6 +427,8 @@ def main(argv=None):
         serve_once(prepared_page(job))
     else:
         print('当前只运行了 Python 校验。用 --serve 并打开本机地址运行官方检测和本号复核。')
+    if args.layout and (visual.issues or (args.saved and saved_visual.issues)):
+        return 1
     return 0
 
 

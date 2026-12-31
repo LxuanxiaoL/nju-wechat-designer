@@ -1,0 +1,434 @@
+"""离线检查非标正文的实际文字底色和局部文字框。不执行网页，不回显原文。"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from dataclasses import dataclass, field
+from html import escape
+import json
+from pathlib import Path
+import re
+
+if __package__:
+    from . import inspect_layout as il
+else:
+    import inspect_layout as il
+
+
+LAYOUTS = ("documentary", "standard", "creative")
+WHITE = (255, 255, 255)
+_BLOCK = {"p", "section", "div", "li", "blockquote", "td", "th", "figcaption", "h1",
+          "h2", "h3", "h4", "h5", "h6", "main", "article", "figure", "aside", "body"}
+_ROLE = re.compile(r"^.{1,12}?[丨｜|:：]\s*\S")
+_ROLES = {"供稿", "来源", "文编", "文案", "摄影", "美编", "审核", "校审", "统稿"}
+
+
+@dataclass
+class Report:
+    layout: str
+    count: int = 0
+    frames: int = 0
+    captions: int = 0
+    footer: int = 0
+    issues: dict = field(default_factory=dict)
+    manual: list = field(default_factory=list)
+
+    def summary(self):
+        stats = (f"文字段 {self.count}，含图注或小字 {self.captions}，"
+                 f"正文框 {self.frames}，另计固定落款与署名 {self.footer} 段")
+        lines = [stats]
+        for name, rows in self.issues.items():
+            lines.append(f"{name} {len(rows)} 处（文字段 {', '.join(map(str, rows))}）")
+        if self.manual:
+            notes = [v for v in self.manual if not v.startswith("文字段 ")]
+            pending = [v.split(" ")[1] for v in self.manual if v.startswith("文字段 ")]
+            if pending:
+                notes.append("图片、渐变或复杂底色所在文字段 " + ", ".join(pending))
+            lines.append("须对照画面核查" + "、".join(notes))
+        return "。".join(lines)
+
+    def require(self):
+        if self.issues:
+            raise ValueError("正文排版需调整。" + self.summary() + "。请看 references/hybrid-layout.md")
+        return self
+
+
+class _Text(il.HTML):
+    def __init__(self):
+        super().__init__()
+        self.pieces = []
+
+    def handle_data(self, text):
+        if text.strip("\u200b\ufeff \t\r\n\xa0"):
+            self.pieces.append((self.stack[-1], text.strip()))
+
+
+def _chain(n, root):
+    while n:
+        yield n
+        if n is root:
+            break
+        n = n.parent
+
+
+def _number(v):
+    match = re.match(r"[+-]?(?:\d+\.?\d*|\.\d+)", v)
+    return float(match[0]) if match else 0
+
+
+def _expand(value):
+    """Expand CSS top/right/bottom/left shorthands, keeping rgb() intact."""
+    parts = re.findall(r"[\w-]+\([^()]*\)|\S+", value)
+    if not parts or len(parts) > 4:
+        return [""] * 4
+    return (parts * 4)[:4] if len(parts) != 3 else [*parts, parts[1]]
+
+
+def _edges(style):
+    """Return visible sides and sides with an explicitly coloured stroke."""
+    sides = ("top", "right", "bottom", "left")
+    edges = [dict() for _ in sides]
+    for key, raw in style.items():
+        m = re.fullmatch(r"border(?:-(top|right|bottom|left))?(?:-(width|style|color))?", key)
+        if not m:
+            continue
+        side, prop = m.groups()
+        for i, edge in enumerate(edges):
+            if side and side != sides[i]:
+                continue
+            if prop:
+                edge[prop] = raw if side else _expand(raw)[i]
+            else:
+                edge.clear()
+                for word in re.findall(r"[\w-]+\([^()]*\)|\S+", raw.lower()):
+                    if word in ("solid", "dashed", "dotted", "double", "ridge", "groove", "none", "hidden"):
+                        edge["style"] = word
+                    elif re.fullmatch(r"[\d.]+(?:[a-z%]+)?|thin|medium|thick", word):
+                        edge["width"] = word
+                    else:
+                        edge["color"] = word
+    visible, coloured = 0, 0
+    for edge in edges:
+        width = edge.get("width", "medium")
+        if edge.get("style", "none") in ("none", "hidden"):
+            continue
+        if width not in ("thin", "medium", "thick") and _number(width) <= 0:
+            continue
+        ink = _paint({"background-color": edge.get("color", "currentcolor")}, WHITE)
+        if _white(ink):
+            continue
+        visible += 1
+        if ink and max(ink) - min(ink) > 3:
+            coloured += 1
+    return visible, coloured
+
+
+def _paint(style, base):
+    """Composite simple inline fills in painting order. None requires visual review."""
+    fill, picture = "", False
+    for k, raw in style.items():
+        value = raw.lower().split("!important")[0].strip()
+        if k in ("background", "background-image"):
+            picture = value not in ("", "none", "initial", "unset", "transparent") and (
+                k == "background-image" or "(" in value and not value.startswith(("rgb", "hsl")))
+        if k in ("background", "background-color"):
+            fill = value
+    if picture:
+        return None
+    if fill in ("", "none", "transparent", "initial", "unset"):
+        return base
+    c = {"purple": "#800080", "orange": "#ffa500", "indigo": "#4b0082", "royalblue": "#4169e1",
+         "teal": "#008080", "navy": "#000080", "maroon": "#800000", "crimson": "#dc143c",
+         "violet": "#ee82ee", "lavender": "#e6e6fa", "skyblue": "#87ceeb", "gold": "#ffd700",
+         "pink": "#ffc0cb", "coral": "#ff7f50", "brown": "#a52a2a"}.get(fill, il.color(fill))
+    if not c:
+        if re.fullmatch(r"#[0-9a-f]{3}0|#[0-9a-f]{6}00|rgba?\([^)]*[,/]\s*0(?:\.0+)?%?\)", fill):
+            return base
+        return None
+    if not re.fullmatch(r"#[a-f0-9]{6}(?:[a-f0-9]{2})?", c):
+        return None
+    rgb = tuple(bytes.fromhex(c[1:7]))
+    if len(c) == 7:
+        return rgb
+    alpha = int(c[7:], 16) / 255
+    if base is None:
+        return None
+    return tuple(round(x * alpha + y * (1 - alpha)) for x, y in zip(rgb, base))
+
+
+def _white(rgb):
+    # Near-white substitutions such as #feffff are indistinguishable from a blank page.
+    return rgb is not None and min(rgb) >= 250 and max(rgb) - min(rgb) <= 3
+
+
+def _layered_rule(style):
+    """W25 uses a matched pair of crisp inner and outer edges. Require visual confirmation."""
+    shadow = style.get("box-shadow", "").lower()
+    if "inset" not in shadow:
+        return False
+    pairs = {}
+    for part in re.split(r",(?![^()]*\))", shadow):
+        match = il.COLOR_RX.search(part)
+        if not match:
+            continue
+        colour = _paint({"background-color": match[0]}, WHITE)
+        if not colour or _white(colour) or max(colour) - min(colour) <= 3:
+            continue
+        terms = (part[:match.start()] + part[match.end():]).replace("inset", "").split()
+        if len(terms) not in (2, 3, 4) or any(_number(t) for t in terms[2:]):
+            continue
+        dx, dy = (_number(t) for t in terms[:2])
+        if dx and dy:
+            pairs.setdefault((colour, dx > 0, dy > 0), set()).add("inset" in part)
+    return any(len(sides) == 2 for sides in pairs.values())
+
+
+def _footer(rows):
+    """Only a terminal masthead followed exclusively by role credits is exempt."""
+    for i in range(len(rows) - 1, -1, -1):
+        if rows[i] != "南大研会":
+            continue
+        credits = rows[i + 1:]
+        names, previous = set(), ""
+        for line in credits:
+            if _ROLE.match(line):
+                previous = re.split("[丨｜|:：]", line)[0].strip()
+                names.update(previous.split("、"))
+            elif previous in ("供稿", "来源") and line.startswith("南京大学") and len(line) <= 40:
+                previous = ""
+            else:
+                break
+        else:
+            if "责编" not in names or not names.intersection(_ROLES):
+                continue
+            return len(rows) - i
+    return 0
+
+
+def _style_dict(style):
+    css = {re.sub("[A-Z]", lambda m: "-" + m[0].lower(), k): str(v)
+           for k, v in (style or {}).items() if v is not None}
+    return escape(";".join(f"{k}:{v}" for k, v in css.items()), quote=True)
+
+
+def _skeleton(nodes):
+    """Project native components onto a private analysis tree. Never export this as article HTML."""
+    for node in nodes:
+        yield '<section style="' + _style_dict(node["_comp"].get("style")) + '">'
+        for key, cell in node.items():
+            if key == "_comp" or not isinstance(cell, dict):
+                continue
+            typ = cell.get("type")
+            if typ == "group" or key.startswith("col"):
+                yield '<section style="' + _style_dict(cell.get("style")) + '">'
+                yield from _skeleton(cell["items"])
+                yield "</section>"
+            elif typ == "text":
+                yield '<div style="' + _style_dict(cell.get("style")) + '">'
+                yield cell["text"]
+                yield "</div>"
+            elif typ in ("image", "editable-svg"):
+                yield "<img>" if typ == "image" else "<svg></svg>"
+        yield "</section>"
+
+def _space(style):
+    values = _expand(style.get("padding", "0"))
+    return [_number(style.get("padding-" + side, fallback)) > 0
+            for side, fallback in zip(("top", "right", "bottom", "left"), values)]
+
+
+def _audit(parser, layout, *, html_footer=False):
+    if layout not in LAYOUTS:
+        raise ValueError("layout 请选择 documentary、standard 或 creative")
+    report = Report(layout)
+    root, _ = il.select(parser.root, None)
+    nodes = list(il.walk(root, body=True))
+    fills, strokes, spaces, visible = {}, {}, {}, set()
+    for node in nodes:
+        key = id(node)
+        visible.add(key)
+        fills[key] = _paint(node.style, fills.get(id(node.parent), WHITE))
+        strokes[key] = _edges(node.style)
+        spaces[key] = _space(node.style)
+    rows = {}
+    for node, text in parser.pieces:
+        if id(node) not in visible:
+            continue
+        path = list(_chain(node, root))
+        if any(n.tag == "svg" for n in path):
+            continue
+        owner = next((n for n in path if n.tag in _BLOCK), node)
+        rows.setdefault(id(owner), []).append((text, path))
+    lines = ["".join(t for t, _ in row) for row in rows.values()]
+    report.footer = _footer(lines) if html_footer else 0
+    report.count = len(lines) - report.footer
+    lines = lines[:report.count]
+    groups = list(rows.values())[:report.count]
+    if any(n.tag in ("img", "svg", "image", "canvas") for n in nodes):
+        report.manual.append("图片、SVG 内字与图注")
+    if parser.sheets:
+        report.manual.append("样式表与最终显示")
+    if layout == "standard":
+        return report
+    if not groups and layout == "documentary":
+        report.issues["纪实稿缺可编辑正文"] = [0]
+    if not groups and not report.manual:
+        report.issues["没有可核对的图文"] = [0]
+    # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
+    owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
+    used, layered, inset = set(), set(), set()
+    for node in nodes:
+        if _layered_rule(node.style):
+            layered.add(id(node))
+    heading_ids, anchors, margins, short_lines = set(), [], set(), set()
+    for index, (line, row) in enumerate(zip(lines, groups), 1):
+        path = row[0][1]
+        size = next((n.style["font-size"] for n in path if "font-size" in n.style), "")
+        small = (size.endswith("px") and 0 < _number(size) <= 13) or any(
+            n.tag == "figcaption" for n in path)
+        align = next((n.style["text-align"] for n in path if "text-align" in n.style), "")
+        if align in ("center", "right") and len(line) <= 24:
+            short_lines.add(index)
+        if index in short_lines or any(
+            owners[id(n)] == 1 and spaces[id(n)][1] and spaces[id(n)][3] for n in path
+        ):
+            margins.add(index)
+        heading = (any(n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in path)
+                   or bool(re.fullmatch(r"(?:第[一二三四五六七八九十\d]+[章节部]|0\d|[1-9]\d)", line))
+                   or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36))
+        if heading:
+            heading_ids.add(index)
+        report.captions += int(small)
+        uncovered, unframed, uncertain = False, False, False
+        for _, path in row:
+            paper = fills[id(path[0])]
+            if paper is None:
+                uncertain = True
+                continue
+            frame = None
+            for n in path:
+                if n.tag not in _BLOCK:
+                    continue
+                key = id(n)
+                if strokes[key][1] == 4:
+                    frame = key
+                    break
+                if key in layered:
+                    frame = key
+                    inset.add(index)
+                    break
+                base = fills.get(id(n.parent), WHITE)
+                fill = fills[key]
+                if fill is None or _white(fill):
+                    continue
+                # A coloured page-wide wash has no local boundary. A coloured mat must
+                # surround a white inset on every side, not just sit behind the page.
+                local = owners[key] < len(lines) or len(lines) == 1
+                if _white(paper):
+                    if local and all(spaces[key]) and fill != base and max(fill) - min(fill) > 3:
+                        frame = key
+                        break
+                elif any(spaces[key]) and (strokes[key][0] or (local and fill != base)):
+                    frame = key
+                    break
+            if not frame:
+                uncovered |= _white(paper)
+                unframed = True
+            elif not small and not heading:
+                used.add(frame)
+                anchors.append((index, frame))
+        if uncertain:
+            report.manual.append(f"文字段 {index} 的图片、渐变或未识别底色")
+        if uncovered:
+            report.issues.setdefault("白底缺彩色外框", []).append(index)
+        elif unframed and not small and not heading and layout == "documentary":
+            report.issues.setdefault("正文缺局部文字框", []).append(index)
+    report.frames = len(used)
+    # A centred opening verse, inset preface or short closing line on a coloured
+    # spread can sit outside the main panels. Never exempt white or mid-story gaps.
+    code = "正文缺局部文字框"
+    if anchors and code in report.issues:
+        first, last = anchors[0][0], anchors[-1][0]
+        ends = {i for i in report.issues[code] if i in margins and (i < first or i > last)}
+        # A separately inset bridge from the opening to a titled chapter, e.g. an
+        # event introduction preceding framed time and venue sections.
+        if len(used) >= 2:
+            ends.update(i for i in report.issues[code] if i in margins and i + 1 in heading_ids
+                        and i - 1 in short_lines and i not in short_lines)
+        if ends:
+            report.manual.append("有色纸面上的开篇、过渡与收尾是否设计完整（文字段 " +
+                                 ", ".join(map(str, sorted(ends))) + "）")
+            report.issues[code] = [i for i in report.issues[code] if i not in ends]
+            if not report.issues[code]:
+                del report.issues[code]
+    if (code in report.issues and not used and set(report.issues[code]) <= short_lines
+            and any(n.tag == "foreignobject" for n in nodes)
+            and any(n.tag in ("animate", "set", "animatetransform") for n in nodes)):
+        report.manual.append("交互页内的主题文字框与短句，须展开逐屏核对")
+        del report.issues[code]
+    if inset:
+        report.manual.append("内外实色阴影是否围合四边（文字段 " +
+                             ", ".join(map(str, sorted(inset))) + "）")
+    if groups and layout == "documentary" and not used and not report.issues:
+        # E.g. a poster plus tiny captions, or a list of headings with no body.
+        if not any(x.startswith(("文字段 ", "交互页内")) for x in report.manual):
+            report.issues["缺承载正文的可编辑文字框"] = [1]
+    if layout == "documentary" and len(used) == 1 and anchors and not report.issues:
+        # Several distinct chapters cannot all use the page surround as their sole frame.
+        first, last = anchors[0][0], anchors[-1][0]
+        splits = [i for i in sorted(heading_ids) if first < i < last]
+        if splits:
+            report.issues["多章只共用一个外框，请分章设计"] = splits
+    return report
+
+
+def check_html(fragment, *, layout="documentary"):
+    parser = _Text()
+    parser.feed(fragment)
+    parser.close()
+    return _audit(parser, layout, html_footer=True)
+
+
+def check_native(data, *, layout="documentary", article=True):
+    parts = data["slices"]
+    if article:
+        if __package__:
+            from . import brand
+        else:
+            import brand
+        brand.verify_brand(data)
+        parts = parts[1:-1]
+    parser = _Text()
+    parser.feed("".join(_skeleton(parts)))
+    parser.close()
+    result = _audit(parser, layout)
+    if article:
+        result.footer = 1 + len(re.findall(r"<p\b", data["slices"][-1]["col1"]["items"][1]["txt1"]["text"]))
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("source", type=Path, help="原生组件 JSON、正文 HTML、微信预览或复制页")
+    p.add_argument("--layout", choices=LAYOUTS, default="documentary")
+    p.add_argument("--fragment", action="store_true", help="仅检查未套首尾的原生组件片段")
+    args = p.parse_args()
+    try:
+        if args.source.suffix.lower() == ".json":
+            data = json.loads(args.source.read_text("utf-8-sig"))
+            result = check_native(data, layout=args.layout, article=not args.fragment)
+        else:
+            if __package__:
+                from . import html_workflow
+            else:
+                import html_workflow
+            result = check_html(html_workflow.read_article(args.source)[0], layout=args.layout)
+    except (ValueError, OSError, TypeError, KeyError, AttributeError, RecursionError) as exc:
+        p.error(str(exc))
+    print(result.summary())
+    print("以上仅核对可判断的结构。还须看实图确认主题、正文框和图注的关系。")
+    return int(bool(result.issues))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

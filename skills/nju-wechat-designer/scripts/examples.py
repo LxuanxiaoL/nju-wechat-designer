@@ -17,6 +17,15 @@ def style_text(s):
     words = [s.get("style", ""), family, *s.get("components", [])]
     if family == "南大研会标准模版":
         words.extend(["南大研会标准模板", "紫框", "紫色细线框", "南大紫细线框", "紫色细框"])
+    if h := s.get("hybrid"):
+        words.extend(["非标参考", "非标模板", "非标模版", "混合制作参考", h["topic"],
+                      "原" + s["approach"], "原" + s["approach"].replace("模板", "模版")])
+        if h["tier"] in ("重点", "同类", "系列"):
+            words.append("非标纪实稿")
+        if h["tier"] == "重点":
+            words.append("非标范例")
+        if h["tier"] == "系列":
+            words.append("专访双篇")
     return norm(" ".join(words))
 
 
@@ -55,9 +64,9 @@ def actions(s):
 
 
 def find(samples, a):
-    ids = {norm(q) for q in a.terms if re.fullmatch(r'[awscetx]\d{2,3}', norm(q))}
+    ids = {norm(q) for q in a.terms if re.fullmatch(r'[awscetxi]\d{2,3}', norm(q))}
     keys = [norm(q) for q in a.terms if norm(q) not in ids]
-    priorities = {'primary': 0, 'history': 1}
+    priorities = {'primary': 0, 'series': 1, 'history': 2}
     for s in sorted(samples, key=lambda x: priorities.get(x.get("role"), 2)):
         if a.verified and not s.get("verified"):
             continue
@@ -80,7 +89,8 @@ def find(samples, a):
         seq = study(s)
         text = ' '.join(s.get(k, "") for k in
                         ("title", "category", "observation", "practice", "date", "evidence", "style", "approach", "motion"))
-        text = norm(" ".join([text, style_text(s), actions(s), *seq.get("labels", []), seq.get("lesson", ""),
+        text = norm(" ".join([text, style_text(s), actions(s), s.get("hybrid", {}).get("transfer", ""),
+                              *seq.get("labels", []), seq.get("lesson", ""),
                               seq.get("timing", ""), *(rt['note'] for rt in seq.get('routes', []))]))
         if all(q in text for q in keys):
             yield s
@@ -89,9 +99,12 @@ def find(samples, a):
 def show(s):
     print(s['id'], s['category'], s['date'], s['title'], "〔" + s['evidence'] + "〕")
     if s.get("style"):
-        print('  美编　' + s["style"] + ' · ' + s["approach"])
+        origin = '原稿归类为' if s.get('hybrid') else ''
+        print('  美编　' + s["style"] + ' · ' + origin + s["approach"])
     if s.get("layout_family"):
         print('  版式　' + s["layout_family"] + ' · references/standard-layout.md')
+    if h := s.get("hybrid"):
+        print('  非标参考　' + h['tier'] + ' · ' + h['topic'] + ' · references/hybrid-layout.md')
     if s.get("components"):
         print('  组件　' + ' · '.join(s["components"]))
     print('  观察　' + s['observation'])
@@ -108,6 +121,9 @@ def show(s):
     elif isinstance(s.get('interaction'), str):
         print('  范围　' + s['interaction'])
     print('  排法　' + s['practice'])
+    if h := s.get("hybrid"):
+        print('  新稿借鉴　' + h['transfer'])
+        print('  非标纪实正文与图注须可编辑并入主题框。白色内页须有彩色外框。')
     short = s.get('short_url')
     print('  来源　' + (short or s['url']))
     if short and s.get('url') and s['url'] != short:
@@ -122,20 +138,25 @@ def main():
     p.add_argument("--cover", action="store_true", help="也允许仅有封面与标题的记录")
     p.add_argument("--category", help="整类筛选，例如 活动回顾")
     p.add_argument("--limit", type=int, help="最多显示几篇。默认 5 篇，同一标准模版的 6 篇可一次查全")
-    p.add_argument("--source", help="W 主清单，X 补充创意，T 节日，A 历史，C/S/E 跨平台对照")
+    p.add_argument("--source", help="W 主清单，X 补充创意，I 系列专访，T 节日，A 历史，C/S/E 跨平台对照")
     p.add_argument("--verified", action="store_true", help="只查已核对完整微信原文的案例，含历史参照")
     p.add_argument("--primary", action="store_true", help="只查本批 39 篇主样本")
     p.add_argument("--include-external", action="store_true", help="纳入已核查的转载与学院来源对照稿")
-    p.add_argument("--style", help="美编风格、模版或组件关键词，如 校园影像、南大研会标准模版、双辟邪")
+    p.add_argument("--style", help="风格或组件关键词，如 非标范例、非标纪实稿、非标参考、原模板为主、原混合制作、南大研会标准模版")
     p.add_argument("--motion", help="动作关键词，如 揭晓、横滑、逐句、换景")
     p.add_argument("--list", action="store_true", help="列出各来源与当前筛选计数")
     a = p.parse_args()
     found = list(find(d["samples"], a))
+    if not a.terms and not a.category and a.style and norm(a.style).startswith(("非标", "混合制作")):
+        tiers = {"重点": 0, "系列": 1, "同类": 2, "补充": 3, "历史": 4}
+        found.sort(key=lambda s: tiers.get(s.get("hybrid", {}).get("tier"), 4))
     if a.list:
         print("资料总表（含对照）")
         for g in d["groups"]:
             print(g["id"], g["label"], g["count"], g["scope"])
         print("当前筛选", len(found), "篇")
+        for name, count in Counter(s["approach"] for s in found if s.get("hybrid")).items():
+            print("非标参考 · 原" + name, count)
         for attr in ("category", "style"):
             for name, count in Counter(s[attr] for s in found if s.get(attr)).items():
                 print(name, count)

@@ -13,11 +13,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import brand
 import browser_check as bc
 import native
+import html_workflow
+import hybrid_layout as design
+import body_layout
 
 
 class ArticleTests(unittest.TestCase):
     def setUp(self):
-        self.plan = {"blocks": ["正文"], "brand": {
+        self.plan = {"blocks": [{"type": "group", "items": ["正文"], "style": {
+            "padding": "16px", "backgroundColor": "#ecf7fb", "border": "1px solid #4d62b1"
+        }}], "brand": {
             "opening": "https://img.xiumi.us/local-test/head.gif",
             "follow": "https://img.xiumi.us/local-test/tail.gif",
             "credits": {"美编": None, "责编": None, "审核": None},
@@ -33,6 +38,52 @@ class ArticleTests(unittest.TestCase):
                          ["正文", "南大研会", "美编丨待确认", "责编丨待确认", "审核丨待确认"])
         with self.assertRaises(ValueError):
             brand.apply_brand(data["slices"], **self.plan["brand"])
+
+    def test_full_article_cannot_bypass_missing_body_by_adding_brand(self):
+        self.plan["blocks"] = ["裸白底正文"]
+        with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
+            native.build(self.plan)
+        self.plan["layout"] = "standard"
+        data = native.build(self.plan)
+        native.proof(data, article=True, layout="standard")
+        with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
+            native.proof(data)
+        self.plan["layout"] = "other"
+        with self.assertRaisesRegex(ValueError, "layout"):
+            native.build(self.plan)
+
+    def test_concrete_story_modules_keep_text_and_images_editable(self):
+        src = "https://img.xiumi.us/local-test/a.jpg"
+        parts = [design.profile("01", "姓名", src, ["院系", "年级"], "主题词", "人物自述")]
+        for i, key in enumerate(("route", "run", "court")):
+            parts.extend([design.sport_heading("0" + str(i + 1), "项目", key),
+                          design.frame([design.body("一段原话"), native.picture(src),
+                                        design.sport_caption("图注", key)], paper="#fff", rule="#624589"),
+                          design.answer("身份", src, ["回答", "补充"], index=i, photo=src, legend="说明")])
+        pack = native.pack(parts)
+        body_layout.check_native(pack, article=False).require()
+        meta = native.inventory(pack)
+        self.assertEqual(meta["images"], [src] * 10)
+        self.assertEqual(meta["text"].count("回答"), 3)
+        self.assertEqual(meta["text"].count("图注"), 3)
+        self.assertEqual(meta["text"][:6], ["01", "姓名", "院系", "年级", "主题词", "人物自述"])
+        with self.assertRaises(ValueError):
+            design.answer("身份", src, "回答", index=1, legend="只有图注")
+
+    def test_html_layout_gate_only_applies_to_requested_design_work(self):
+        with TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):
+            old, target = Path(temp) / "正文.html", Path(temp) / "复制.html"
+            old.write_text("<p>一条现场说明</p>", encoding="utf8")
+            args = [str(old), "--layout", "documentary"]
+            self.assertEqual(html_workflow.main([str(old)]), 0)
+            self.assertEqual(html_workflow.main(args), 1)
+            with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
+                html_workflow.main(args + ["--copy", str(target)])
+            self.assertFalse(target.exists())
+            old.write_text('<section style="border:1px solid #4d62b1"><p>一条现场说明</p></section>',
+                           encoding="utf8")
+            self.assertEqual(html_workflow.main(args + ["--copy", str(target)]), 0)
+            self.assertEqual(html_workflow.read_article(target)[0], old.read_text(encoding="utf8"))
 
     def test_omitted_rule_or_manual_label_rejected_before_file_creation(self):
         with TemporaryDirectory() as temp:

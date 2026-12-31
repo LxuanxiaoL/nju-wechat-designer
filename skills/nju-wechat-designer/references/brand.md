@@ -4,7 +4,7 @@
 
 **秀米整稿统一调用 `scripts.brand.apply_brand()`。** 先用自带函数准备正文，再套首尾一次。禁止凭记忆重写紫字、黄线或分工。现有函数缺少某个组件时才自行补充缺失部分。如果首尾生成失败，先核对输入、素材和本期授权，不能删去黄线后继续交付。
 
-纪实稿按本篇确认结果选正文结构。选用[南大研会标准模版](standard-layout.md)时，双辟邪放在动态刊头下方的导语框中。选用其他版式时仍沿用本页的刊头、署名和尾图。
+纪实稿按本篇确认结果选正文结构。选用[南大研会标准模版](standard-layout.md)时，双辟邪放在动态刊头下方的导语框中。[非标混合制作](hybrid-layout.md)的正文和图注可用有色底，白色内页须有彩色外框。正文框在末段结束，固定落款和署名保留官方白底及原有双黄线。
 
 ## 先核对原件，再上传
 
@@ -26,13 +26,14 @@ from scripts.brand import apply_brand
 from scripts.native import pack, write_proof
 
 
-def compose(parts, uploaded, credits, title, output):
+def compose(parts, uploaded, credits, title, output, *, layout="documentary"):
     items = apply_brand(parts, uploaded["opening"], uploaded["follow"], credits)
     data = pack(items)
-    write_proof(output, data, title, article=True)
+    write_proof(output, data, title, article=True, layout=layout)
     return data
 ```
 
+- `layout` 用本期已确认的稿型。非标纪实用 `documentary`，选用标准模版时用 `standard`，原创用 `creative`。各稿型使用相同的固定首尾。
 - `parts` 只放本期正文，至少一个原生组件。传入原列表即可，函数返回新列表，首尾各增加一个顶层组件。重新排版时始终从原正文开始，避免重复套用。
 - `uploaded` 的 `opening`、`follow` 分别对应上表的两张已上传图片。函数自动执行 `verify_assets()`，不会连接秀米、上传图片、替你保存或发布。
 - `credits` 用普通字典，按插入顺序每岗一行。必须分别列出美编、责编、审核。按实际分工在前面列供稿或来源、策划、文案、摄影、制图、制作等适用岗位。每个岗位填确认的姓名或单位，多人可传字符串列表，程序用顿号连接。请逐一核对当期名单，程序只能排除常见占位写法，不能证明署名真实。
@@ -56,7 +57,9 @@ draft = pack(apply_brand(
 ```json
 {
   "title": "本期标题",
-  "blocks": ["这里仅放正文组件"],
+  "layout": "documentary",
+  "blocks": [{"type":"group","items":["这里替换为本期图文和主题组件"],
+              "style":{"backgroundColor":"#ffffff","border":"1px solid #4d62b1","padding":"16px"}}],
   "brand": {
     "opening": "本期图库中的刊头 HTTPS 地址",
     "follow": "本期图库中的关注尾图 HTTPS 地址",

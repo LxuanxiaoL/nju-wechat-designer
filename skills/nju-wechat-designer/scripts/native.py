@@ -166,11 +166,22 @@ def _brand():
         import brand
     return brand
 
-def proof(data,title='图文',*,article=False):
+def _layout():
+    if __package__:
+        from . import body_layout
+    else:
+        import body_layout
+    return body_layout
+
+
+def proof(data,title='图文',*,article=False,layout="documentary"):
     meta=inventory(data)
     # A standalone chapter need not contain a masthead. A credits block does indicate a full draft.
+    visual=""
     if article or _brand().has_credits(meta['text']):
-        _brand().verify_brand(data)
+        report=_layout().check_native(data,layout=layout).require()
+        if layout!="standard":
+            visual="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
     encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
     info='　'.join((f"{meta['parts']} 个顶层版块",f"{len(meta['images'])} 个图片组件",f"{sum('editableSVG' in n for n in walk(data['slices']))} 个 SVG 组件",f"{len(meta['pages'])} 组横滑",f"{len(set(meta['links']))} 个链接"))
     return f'''<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
@@ -178,12 +189,12 @@ def proof(data,title='图文',*,article=False):
 <title>{html.escape(title)} · 秀米原生组件</title><style>*{{box-sizing:border-box}}body{{font:16px/1.9 system-ui,sans-serif;background:#fcf7ee;color:#3a4943;margin:10vh auto;max-width:760px;padding:22px}}
 small{{letter-spacing:3px;color:#ab5341}}h1{{font-family:serif;font-weight:600}}details{{background:#fffefa;border:1px solid #dbd4bd;padding:20px;margin:20px 0}}summary{{cursor:pointer;font-weight:600}}
 pre{{max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 monospace}}code{{overflow-wrap:anywhere}}</style><small>南大研会　/　秀米校对页</small><h1>{html.escape(title)}</h1>
-<p>{info}</p><details><summary>查看原生组件数据</summary><pre>{encoded}</pre></details>
+<p>{info}</p>{visual}<details><summary>查看原生组件数据</summary><pre>{encoded}</pre></details>
 <p>这是为图文编辑器准备的本地校对页。请核对上方的版块和素材数量。组件需要通过秀米专用剪贴板格式传入，直接复制普通文本会显示代码。</p><code>{MIME}</code></html>'''
 
-def write_proof(p,data,title,*,article=False):
+def write_proof(p,data,title,*,article=False,layout="documentary"):
     p=Path(p)
-    content=proof(data,title,article=article)
+    content=proof(data,title,article=article,layout=layout)
     with p.open("x",encoding="utf-8") as f: f.write(content)
     return p
 
@@ -272,8 +283,11 @@ def convert(b):
     return _convert(b,"block",1,False)
 
 def build(plan):
-    if not isinstance(plan,dict) or set(plan)-{"title","blocks","brand"}:
-        raise ValueError("输入文件只含 title、blocks 和可选的 brand，标题、摘要、封面需在编辑器单独设置")
+    if not isinstance(plan,dict) or set(plan)-{"title","blocks","brand","layout"}:
+        raise ValueError("输入文件只含 title、blocks 和可选的 brand、layout。标题、摘要、封面需在编辑器单独设置")
+    layout=plan.get("layout","documentary")
+    if layout not in _layout().LAYOUTS:
+        raise ValueError("layout 请选择 documentary、standard 或 creative")
     if "title" in plan and not isinstance(plan["title"],str): raise ValueError("title 须为字符串")
     parts=_blocks(plan.get("blocks"),"blocks",1,False)
     if "brand" in plan:
@@ -283,7 +297,10 @@ def build(plan):
             raise ValueError("brand 须提供 opening、follow、credits，获准试排时可加 allow_pending")
         parts=_brand().apply_brand(parts,b["opening"],b["follow"],b["credits"],
                                    allow_pending=b.get("allow_pending",False))
-    return pack(parts)
+    result=pack(parts)
+    if "brand" in plan or "layout" in plan:
+        _layout().check_native(result,layout=layout,article="brand" in plan).require()
+    return result
 
 def main():
     parser=argparse.ArgumentParser(description="制作秀米可编辑组件本地校对页，无网络访问。")
@@ -297,7 +314,8 @@ def main():
         if args.article and (not isinstance(plan,dict) or "brand" not in plan):
             raise ValueError("整稿缺少 brand。提供本期刊头、尾图地址和分工，由 apply_brand() 统一组装")
         data=build(plan); meta=inventory(data)
-        write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan)
+        write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan,
+                    layout=plan.get("layout","documentary"))
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
     except RecursionError:
         parser.error(f"输入嵌套过深，版块最多允许 {_MAX_LEVEL} 层")

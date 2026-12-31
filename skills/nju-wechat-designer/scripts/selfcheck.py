@@ -216,6 +216,15 @@ def check_edition(notes):
            and ids(primary=True, style="紫框", motion="横滑") == {"W09", "W17", "W30"}
            and ids(primary=True, terms=["获奖作品导览", "双辟邪"]) == {"W09"}
            and ids(primary=True, style="双徽渐变") == {"W40"}, "跨栏目标准模版检索或扩展稿隔离有误")
+    studied = {r["id"] for r in notes if r.get("role") in ("primary", "history", "series")
+               and r.get("approach") in ("模板为主", "混合制作")} - standard
+    verify(len(studied) == 45 and ids(style="非标参考") == studied
+           and len(ids(style="原模板为主")) == 16 and len(ids(style="原混合制作")) == 29
+           and len(ids(style="非标纪实稿")) == 22
+           and ids(terms=["I01", "I02"]) == ids(style="专访双篇") == {"I01", "I02"}
+           and ids(style="非标范例") == {"W10", "W13", "W14", "W25", "W43"}
+           and all(r["hybrid"]["transfer"] and len(r["components"]) >= 3 for r in notes if r["id"] in studied),
+           "非标正文样本、重点范例或组件说明不齐")
     todo = dict(read_batch.queue(ROOT / "references/samples.json"))
     verify(len(todo) == 50 and todo["W14"][0] == next(s['short_url'] for s in main if s["id"] == "W14"),
            "样本清单读取范围或短链接优先顺序有误")
@@ -241,12 +250,36 @@ def check_standard_layout():
            "标准模版组装丢失原文或图片")
 
 
+def check_hybrid():
+    if __package__:
+        from . import body_layout as audit, hybrid_layout as design
+    else:
+        import body_layout as audit, hybrid_layout as design
+    base = "https://img.xiumi.us/local-test/"
+    photo = base + "example.jpg"
+    parts = [design.sport_heading("01", "现场", "route"),
+             design.frame([design.body("活动说明"), native.picture(photo),
+                           design.sport_caption("本期图注", "route")],
+                          paper="#fff", rule="#b91718", weight="5px 1px 1px"),
+             design.profile("02", "姓名", photo, "院系", "关键词", "原话"),
+             design.answer("身份", photo, "回答", index=1)]
+    data = native.pack(parts)
+    check = audit.check_native(data, article=False).require()
+    verify(check.frames >= 3 and native.inventory(data)["images"] == [photo] * 3,
+           "非标正文框或图文组件不齐")
+    broken = audit.check_native(native.pack(parts + [native.text("漏在框外的图注", {"fontSize": "12px"})]),
+                                article=False)
+    verify(broken.issues.get("白底缺彩色外框") == [check.count + 1], "未拦下落单图注")
+
+
 def check_brand():
     """Check real assembly and the regression where the closing label was handwritten."""
     base = "https://img.xiumi.us/local-test/"
     cfg = dict(opening=base+"opening.gif", follow=base+"follow.gif",
                credits={"美编": None, "责编": None, "审核": None}, allow_pending=True)
-    data = native.build({"blocks": ["本期正文"], "brand": cfg})
+    data = native.build({"blocks": [{"type": "group", "items": ["本期正文"],
+                        "style": {"padding": "16px", "border": "1px solid #4d62b1",
+                                  "backgroundColor": "#fff"}}], "brand": cfg})
     brand.verify_brand(data, opening=cfg["opening"], follow=cfg["follow"])
     verify("南大研会" in native.proof(data, article=True), "整稿校对页缺少落款")
     markup = brand.nameplate_html()
@@ -272,6 +305,7 @@ def check():
     check_reader()
     check_read_paths()
     check_standard_layout()
+    check_hybrid()
     check_brand()
     for platform, backend, targets in (
             ('win32', 'edge', ['webkit']),
@@ -290,7 +324,8 @@ def check():
             local = (doc.parent / rel).resolve()
             verify(ROOT in local.parents and local.is_file(), f"{doc.name} 的引用有误，请检查 {rel}")
     for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
-                 "scripts/examples.py", "scripts/inspect_layout.py",
+                 "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
+                 "scripts/hybrid_layout.py", "references/hybrid-layout.md",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
                  "scripts/browser_check.cjs", "scripts/system_safari.cjs", "references/browser-check.md"]:
         verify((ROOT / name).is_file(), f"缺少 {name}")
@@ -311,6 +346,7 @@ def check():
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
+    print("已核对 45 篇非标参考、运动章签、两种专访组件、白色内页彩框与漏框图注。")
     print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")
