@@ -40,8 +40,7 @@ def text(lines,style=None,box=None,link=None):
         return '<p>'+t+'</p>'
     return {"_comp":comp("header/1-txt-normal","text-merged",box),
             "txt1":{"type":"text","text":''.join(map(para,lines)),
-                    "style":{"textAlign":"justify","lineHeight":1.9,"fontSize":"15px","letterSpacing":"1px",
-                             "color":"#484943",**(style or {})},"constraint":{}}}
+                    "style":dict(style or {}),"constraint":{}}}
 
 def picture(src,style=None,box=None,link=None):
     p={"_comp":comp("image/img-autowidth","crop-image-merged",{"textAlign":"center","lineHeight":"0",**(box or {})}),

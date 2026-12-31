@@ -252,21 +252,19 @@ def check_standard_layout():
 
 def check_hybrid():
     if __package__:
-        from . import body_layout as audit, hybrid_layout as design
+        from . import body_layout as audit
     else:
-        import body_layout as audit, hybrid_layout as design
-    base = "https://img.xiumi.us/local-test/"
-    photo = base + "example.jpg"
-    parts = [design.sport_heading("01", "现场", "route"),
-             design.frame([design.body("活动说明"), native.picture(photo),
-                           design.sport_caption("本期图注", "route")],
-                          paper="#fff", rule="#b91718", weight="5px 1px 1px"),
-             design.profile("02", "姓名", photo, "院系", "关键词", "原话"),
-             design.answer("身份", photo, "回答", index=1)]
+        import body_layout as audit
+    photo = "https://img.xiumi.us/local-test/example.jpg"
+    parts = [native.wrap([native.text("第一段"), native.picture(photo),
+                          native.text("图注", {"fontSize": "12px"})],
+                         {"backgroundColor": "#fff", "border": "1px solid #426888"}),
+             native.wrap([native.text("第二段")], {"backgroundColor": "#ebf3f9", "padding": "12px"})]
     data = native.pack(parts)
     check = audit.check_native(data, article=False).require()
-    verify(check.frames >= 3 and native.inventory(data)["images"] == [photo] * 3,
-           "非标正文框或图文组件不齐")
+    contents = native.inventory(data)
+    verify(check.frames == 2 and check.captions == 1 and contents["images"] == [photo]
+           and contents["text"] == ["第一段", "图注", "第二段"], "自制正文框或可编辑图文不齐")
     broken = audit.check_native(native.pack(parts + [native.text("漏在框外的图注", {"fontSize": "12px"})]),
                                 article=False)
     verify(broken.issues.get("白底缺彩色外框") == [check.count + 1], "未拦下落单图注")
@@ -325,7 +323,7 @@ def check():
             verify(ROOT in local.parents and local.is_file(), f"{doc.name} 的引用有误，请检查 {rel}")
     for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
                  "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
-                 "scripts/hybrid_layout.py", "references/hybrid-layout.md",
+                 "references/hybrid-layout.md",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
                  "scripts/browser_check.cjs", "scripts/system_safari.cjs", "references/browser-check.md"]:
         verify((ROOT / name).is_file(), f"缺少 {name}")
@@ -337,16 +335,31 @@ def check():
     verify(all(s["observation"] and s["practice"] and s["evidence"] for s in notes),
            "样本缺观察、排法或依据")
     check_edition(notes)
-    tabs = motion.snap_pages([native.wrap([native.text(v)]) for v in ("花开了", "叶子落了")])
-    chapter = motion.fold("book01", "校园小记", [tabs], fixed_px=132)
+    tabs = motion.snap_pages([native.wrap([native.text(v)]) for v in ("第一页", "第二页")])
+    base = "https://img.xiumi.us/local-test/"
+    chapter = motion.fold("testA", [tabs], fixed_px=132, closed=base+"a.png", opened=base+"b.png",
+                          bottom=base+"c.png", head_height=180, bottom_height=150)
     stats = motion.audit(native.pack([chapter]))
     verify(stats["ids"] == stats["referenced_ids"] == 3 and stats["snap_pages"] == [2],
            "展开、收起、页尾或两页横滑组件有误")
-    verify(callable(gallery.nine_grid) and callable(selector.selector), "交互组件未能载入")
+    photos = [base + str(i) + ".jpg" for i in range(9)]
+    grid = gallery.nine_grid("testB", photos, ratios=(4, 3))
+    free = gallery.zoom("testC", photos[:2], height=800, regions=[(0, 0, 600, 800), (600, 0, 480, 480)])
+    switch = selector.selector(
+        "testD", [photos[:2], photos[2:4]], height=1200, index=base+"i.png", controls=base+"j.png",
+        entries=[(0, 0, 540, 1200), (540, 0, 540, 1200)], back=(0, 0, 240, 180),
+        groups=[(240, 0, 420, 180), (660, 0, 420, 180)], pages=[(0, 960, 540, 240), (540, 960, 540, 240)],
+        panel=(0, 180, 1080, 780))
+    combined = native.pack([chapter, grid, free, switch])
+    stats = motion.audit(combined)
+    verify(stats["ids"] == stats["referenced_ids"] == 3 + 18 + 4 + 9, "交互触发或复位编号有误")
+    verify(all("<text" not in n["editableSVG"]["htmlCode"] for n in native.walk(combined["slices"])
+               if "editableSVG" in n), "通用交互不应写入固定字样")
+    verify(not native.text("原文")["txt1"]["style"], "原生文字应使用本篇样式")
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
-    print("已核对 45 篇非标参考、运动章签、两种专访组件、白色内页彩框与漏框图注。")
+    print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框与漏框图注。")
     print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")

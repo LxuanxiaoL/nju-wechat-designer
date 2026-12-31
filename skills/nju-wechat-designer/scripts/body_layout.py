@@ -293,9 +293,14 @@ def _audit(parser, layout, *, html_footer=False):
             owners[id(n)] == 1 and spaces[id(n)][1] and spaces[id(n)][3] for n in path
         ):
             margins.add(index)
+        # Size alone cannot tell a short paragraph from a chapter label. A
+        # standalone visual heading also needs deliberate emphasis or centring.
+        weight = next((n.style["font-weight"] for n in path if "font-weight" in n.style), "")
+        emphasis = weight in ("bold", "bolder") or _number(weight) >= 600
         heading = (any(n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in path)
                    or bool(re.fullmatch(r"(?:第[一二三四五六七八九十\d]+[章节部]|0\d|[1-9]\d)", line))
-                   or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36))
+                   or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36
+                       and (emphasis or align == "center")))
         if heading:
             heading_ids.add(index)
         report.captions += int(small)

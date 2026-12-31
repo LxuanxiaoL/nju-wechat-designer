@@ -1,7 +1,6 @@
-"""九张秀米图库照片，轻触任一缩略图原位放大，再触完整图片返回。纯本地组装。"""
+"""Place zoom targets on the current article's own canvas, without caption styling."""
 from __future__ import annotations
 
-from html import escape
 from math import ceil
 import re
 from urllib.parse import unquote, urlsplit
@@ -13,13 +12,12 @@ else:
     import native
 
 
-_W, _BAR, _OFF = 1080, 84, 2160
-_FONT = "'PingFang SC','Microsoft YaHei',sans-serif"
+_W, _OFF = 1080, 2160
 
 
 def _sources(photos):
-    if not isinstance(photos, (tuple, list)) or len(photos) != 9:
-        raise ValueError("按阅读顺序提供九个已上传的秀米图片地址")
+    if not isinstance(photos, (tuple, list)) or not photos:
+        raise ValueError("按阅读顺序提供已上传的秀米图片地址")
     sources = []
     for i, raw in enumerate(photos, 1):
         try:
@@ -32,7 +30,7 @@ def _sources(photos):
                 raise ValueError("请使用图库中照片的完整地址，不接受 SVG 或预览片段")
         except ValueError as exc:
             raise ValueError(f"第 {i} 张照片地址无效") from exc
-        sources.append(escape(url, quote=True))
+        sources.append(url)
     return sources
 
 
@@ -42,8 +40,8 @@ def _height(ratios, height, gap):
     minimum = 3 * 128 + 2 * gap
     if ratios is None:
         height = 810 if height is None else height
-        if type(height) is not int or not minimum <= height <= 8000 - _BAR:
-            raise ValueError(f"height 须为 {minimum} 至 {8000 - _BAR} 的整数，单位为画布坐标")
+        if type(height) is not int or not minimum <= height <= 8000:
+            raise ValueError(f"height 须为 {minimum} 至 8000 的整数，单位为画布坐标")
         return height
     if height is not None:
         raise ValueError("ratios 和 height 只选一项")
@@ -54,7 +52,7 @@ def _height(ratios, height, gap):
         if not isinstance(pair, (tuple, list)) or len(pair) != 2 or not all(
                 motion._num(v, 65535) > 0 for v in pair):
             raise ValueError("每组比例须为两个正数，顺序为原图宽、高")
-        heights.append(ceil(motion._num(_W * pair[1] / pair[0], 8000 - _BAR)))
+        heights.append(ceil(motion._num(_W * pair[1] / pair[0], 8000)))
     return max(heights)
 
 
@@ -64,47 +62,36 @@ def _spans(extent, gap):
     return [(edge[i] + gap * i, edge[i + 1] - edge[i]) for i in range(3)]
 
 
-def _photo(src, w, h, fit):
-    return (f'<image x="0" y="0" width="{w}" height="{h}" xlink:href="{src}" '
-            f'preserveAspectRatio="xMidYMid {fit}" overflow="hidden" style="overflow:hidden;pointer-events:none;"/>')
-
-
-def _caption(height, ink, index=0):
-    label = f"{index:02d} / 09　·　轻触大图收起" if index else "轻触照片放大　·　再点收起"
-    return (f'<text x="540" y="{height + 56}" fill="{ink}" '
-            f'style="text-anchor:middle;font-family:{_FONT};font-size:40px;">{label}</text>')
-
-
-def _fade(begin):
-    return (f'<animate attributeName="opacity" values="0.45;1" begin="{begin}" dur="0.2s" '
-            'calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" fill="freeze"/>')
-
-
-def nine_grid(key, photos, *, ratios=None, height=None, gap=12, paper="#ffffff", ink="#3e3e3e"):
-    """返回一个原生组件。ratios 传共用的 (宽, 高) 或九个宽高对，height 指 1080 宽的照片区高度。"""
+def zoom(key, photos, *, height, regions, index=None, paper=None):
+    """Connect each region of an original drawing or photo montage to its full image."""
     key = motion._id(key)
-    if len(key) > 30:
-        raise ValueError("九宫格编号最多 30 位，请保留三位给各图的打开和返回编号")
-    paper, ink = motion._color(paper), motion._color(ink)
-    if paper.lower() == ink.lower():
-        raise ValueError("提示字色与背景色不能相同")
-    src = _sources(photos)
-    h = _height(ratios, height, gap)
-    columns, rows = _spans(_W, gap), _spans(h, gap)
-    opens = [motion._id(f"{key}_o{i}") for i in range(1, 10)]
-    closes = [motion._id(f"{key}_c{i}") for i in range(1, 10)]
+    sources = _sources(photos)
+    if not isinstance(regions, (list, tuple)) or len(regions) != len(sources):
+        raise ValueError("每张照片须对应一个热区")
+    motion._regions(regions, height)
+    opens = [motion._id(f"{key}_o{i}") for i in range(1, len(sources) + 1)]
+    closes = [motion._id(f"{key}_c{i}") for i in range(1, len(sources) + 1)]
     show = ";".join(uid + ".click" for uid in opens)
     back = ";".join(uid + ".click" for uid in closes)
-    grid = ["<g>", motion._shift(show, -_OFF), motion._shift(back, 0), _fade(back)]
+    grid = ["<g>", motion._shift(show, -_OFF), motion._shift(back, 0)]
+    if index is not None:
+        grid.append(motion._art(index, _W, height))
     pages = []
-    for i, url in enumerate(src):
-        x, w = columns[i % 3]
-        y, cell_h = rows[i // 3]
-        grid.extend([f'<g transform="translate({x} {y})">', _photo(url, w, cell_h, "slice"),
-                     motion._hit(opens[i], w, cell_h), "</g>"])
-        opened, closed = opens[i] + ".click", closes[i] + ".click"
-        pages.extend([f'<g transform="translate({_OFF} 0)">', motion._shift(opened, 0),
-                      motion._shift(closed, _OFF), _fade(opened), _photo(url, _W, h, "meet"),
-                      _caption(h, ink, i + 1), motion._hit(closes[i], _W, h + _BAR), "</g>"])
-    grid.extend([_caption(h, ink), "</g>"])
-    return motion._component(motion._sheet(h + _BAR, "".join(grid + pages), paper))
+    for i, (url, (x, y, w, h)) in enumerate(zip(sources, regions, strict=True)):
+        if index is None:
+            grid.append(motion._art(url, w, h, x, y, crop=True))
+        grid.append(motion._hit(opens[i], w, h, x, y))
+        pages.extend([f'<g transform="translate({_OFF} 0)">', motion._shift(opens[i] + ".click", 0),
+                      motion._shift(closes[i] + ".click", _OFF), motion._art(url, _W, height),
+                      motion._hit(closes[i], _W, height), "</g>"])
+    grid.append("</g>")
+    return motion._component(motion._sheet(height, "".join(grid + pages), paper))
+
+
+def nine_grid(key, photos, *, ratios=None, height=None, gap=0, paper=None):
+    """Optional equal 3×3 hit geometry for nine photos. Adds no labels or decoration."""
+    if not isinstance(photos, (list, tuple)) or len(photos) != 9:
+        raise ValueError("九宫格须提供九张照片，其他排法使用 zoom")
+    h = _height(ratios, height, gap)
+    regions = [(x, y, w, cell_h) for y, cell_h in _spans(h, gap) for x, w in _spans(_W, gap)]
+    return zoom(key, photos, height=h, regions=regions, paper=paper)

@@ -15,6 +15,21 @@ FRAME = '<section style="background:#fff;border:1px solid #4d62b1"><p>活动安�
 
 
 class BodyLayoutTests(unittest.TestCase):
+    def test_short_editable_copy_can_use_larger_text(self):
+        frame = {"border": "1px solid #652684", "backgroundColor": "#fff"}
+        for size in ("16px", "18px"):
+            with self.subTest(size=size):
+                part = native.wrap([native.text("本期正文", {"fontSize": size})], frame)
+                report = layout.check_native(native.pack([part]), article=False).require()
+                self.assertEqual(report.frames, 1)
+                self.assert_rejected(layout.check_html(f'<p style="font-size:{size}">本期正文</p>'), 1)
+
+    def test_a_single_emphasized_heading_still_needs_body_copy(self):
+        for style in ("font-weight:700", "font-weight:bold", "text-align:center"):
+            with self.subTest(style=style):
+                fragment = f'<p style="border:1px solid #654686;font-size:18px;{style}">标题</p>'
+                self.assert_rejected(layout.check_html(fragment), 1)
+
     def test_coloured_preface_and_closing_review_never_hide_mid_story_gap(self):
         preface = '<section style="padding:0 20px"><p>前言</p></section>'
         ending = '<p style="text-align:right">期待与你相遇</p>'

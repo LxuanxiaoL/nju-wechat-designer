@@ -15,7 +15,6 @@ else:
     from native import comp, wrap, walk, valid_url, inventory, _components
 
 _NS='xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"'
-_CJK="KaiTi,STKaiti,Kaiti SC,Songti SC,SimSun,serif"
 
 def _color(s):
     if not isinstance(s,str) or not re.fullmatch("#[a-fA-F0-9]{6}",s):
@@ -41,17 +40,43 @@ def _component(svg):
     v["style"]={"display":"contents"}
     return {"_comp":v,"editableSVG":{"type":"editable-svg","style":{"display":"contents","width":"100%"},"htmlCode":svg}}
 
-def _sheet(h,contents,bg):
+def _fill(paper):
+    return {"backgroundColor": _color(paper)} if paper is not None else {}
+
+
+def _sheet(h, contents, bg=None):
+    layer = f'<rect width="1080" height="{h}" fill="{_color(bg)}"/>' if bg is not None else ""
     return (f'<svg {_NS} width="100%" viewBox="0 0 1080 {h}" style="display:block;overflow:hidden;vertical-align:top;max-width:100%;cursor:pointer;touch-action:manipulation">'
-            f'<rect width="1080" height="{h}" fill="{bg}"/>{contents}</svg>')
+            f'{layer}{contents}</svg>')
 
-def _words(x,y,s,c,k,weight=700):
-    return (f'<text x="{x}" y="{y}" fill="{c}" font-size="{k}" style="text-anchor:middle;font-size:{k}px;font-family:{_CJK};font-weight:{weight};">'
-            f'{escape(s)}</text>')
 
-def _hit(k,w,h,x=0):
+def _art(url, w, h, x=0, y=0, *, crop=False):
+    """Place one verified gallery image. The caller supplies all artwork."""
+    source = escape(valid_url(url, image=True), quote=True)
+    fit = "slice" if crop else "meet"
+    return (f'<image x="{x}" y="{y}" width="{w}" height="{h}" xlink:href="{source}" '
+            f'preserveAspectRatio="xMidYMid {fit}" overflow="hidden" style="overflow:hidden;pointer-events:none;"/>')
+
+
+def _regions(boxes, height):
+    """Validate distinct clickable areas on the same 1080-wide canvas."""
+    if not _num(height) or not isinstance(boxes, (list, tuple)) or not boxes:
+        raise ValueError("需给出画布高度和本期热区")
+    seen = []
+    for box in boxes:
+        if not isinstance(box, (list, tuple)) or len(box) != 4:
+            raise ValueError("每个热区按 x、y、宽、高填写")
+        x, y, w, h = map(_num, box)
+        if not w or not h or x + w > 1080 or y + h > height:
+            raise ValueError("热区为空或超出画布")
+        if any(x < r and x + w > l and y < b and y + h > t for l, t, r, b in seen):
+            raise ValueError("同屏热区不能重叠")
+        seen.append((x, y, x + w, y + h))
+
+
+def _hit(k,w,h,x=0,y=0):
     return (f'<g id="{k}" style="cursor:pointer;pointer-events:all;">'
-            f'<rect x="{x}" y="0" width="{w}" height="{h}" fill="#fff" opacity="0.003" style="pointer-events:all;"/></g>')
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff" opacity="0.003" style="pointer-events:all;"/></g>')
 
 def _shift(begin,x):
     return (f'<animateTransform attributeName="transform" type="translate" values="{x} 0;{x} 0" '
@@ -63,7 +88,7 @@ def _grow(k,attr,x,y):
                 'calcMode="spline" keyTimes="0;1" keySplines="0.25 0.63 0.40 1" fill="freeze"/>')
     return a(x,y,.42,k+'o.click')+a(y,x,.27,k+'c.click;'+k+'b.click')
 
-def reveal_area(items,key,relative=0,fixed=0,paper='#fffaf2'):
+def reveal_area(items,key,relative=0,fixed=0,paper=None):
     """Clip a static group, allowing live text and snapping photo pages.
 
     The custom button IDs must be key + o (open), c (close), b (bottom close).
@@ -71,10 +96,9 @@ def reveal_area(items,key,relative=0,fixed=0,paper='#fffaf2'):
     """
     _components(items,"展开内容")
     key=_id(key)
-    paper=_color(paper)
     if not (_num(relative)+_num(fixed)):
         raise ValueError("请给出实际测量的展开高度")
-    first=wrap(items,{"backgroundColor":paper})
+    first=wrap(items,{"lineHeight":"normal", **_fill(paper)})
     first["_comp"]["pose"]={"position":"static","height":"0","overflow":"visible"}
     rows=[first]
     style="display:block;vertical-align:top;overflow:hidden;pointer-events:none;max-width:100%;"
@@ -84,39 +108,30 @@ def reveal_area(items,key,relative=0,fixed=0,paper='#fffaf2'):
     if fixed:
         rows.append(_component(f'<svg {_NS} width="100%" height="0" style="{style}">'+
                                _grow(key,"height","0",str(fixed))+'</svg>'))
-    return wrap(rows,{"backgroundColor":paper,"overflow":"hidden","lineHeight":0})
+    return wrap(rows,{**_fill(paper),"overflow":"hidden","lineHeight":0})
 
-def fold(key,title,items,*,fixed_px,relative=0,cover=None,ratio=None,accent="#784932",paper="#fffaf2"):
-    """An independent open/close header with a second close control after the body.
+def fold(key, items, *, closed, opened, bottom, head_height, bottom_height,
+         fixed_px=0, relative=0, paper=None):
+    """Bind original control artwork to a reversible disclosure, in a 1080-wide view.
 
-    Pass cover and ratio=(real_width,real_height) together, or omit both.
+    closed and opened share their canvas. The independent bottom control closes
+    the same section. Keep editable headings and instructions in native.text.
     """
-    key=_id(key)
-    accent,paper=_color(accent),_color(paper)
-    if not isinstance(title,str) or not 0<len(title.strip())<=13 or any(ord(c)<32 for c in title):
-        raise ValueError("使用一至十三字的单行短题")
-    art=""; hdr=0
-    if cover is not None:
-        if not (isinstance(ratio,(tuple,list)) and len(ratio)==2 and all(_num(v,16000)>0 for v in ratio)):
-            raise ValueError("封面请同时给出实际图像宽、高")
-        hdr=round(1080*ratio[1]/ratio[0])
-        if not 1<=hdr<=2160: raise ValueError("封面请选用横图或短竖图")
-        src=escape(valid_url(cover,image=True),quote=True)
-        art=f'<image x="0" y="0" width="1080" height="{hdr}" xlink:href="{src}" preserveAspectRatio="xMidYMid meet"/>'
-    elif ratio is not None:
-        raise ValueError("缺少封面图片")
-    h=hdr+169; opened=key+'o.click'; closed=key+'c.click;'+key+'b.click'
-    heading=art+_words(419,h-63,title,accent,50)
-    opening=('<g>'+_shift(opened,-1200)+_shift(closed,0)+
-             _words(913,h-63,"展开 ﹀",accent,43)+_hit(key+'o',1080,h)+'</g>')
-    closing=('<g transform="translate(1200 0)">'+_shift(opened,0)+_shift(closed,1200)+
-             _words(913,h-63,"收起 ︿",accent,43)+_hit(key+'c',1080,h)+'</g>')
-    face=_component(_sheet(h,heading+opening+closing,paper))
-    tail=_component(_sheet(155,_words(540,97,'收起本节 ︿',accent,44)+_hit(key+'b',620,155,230),paper))
-    return wrap([face,reveal_area(items,key,relative,fixed_px,paper),
-                reveal_area([tail],key,155,0,paper)],{"backgroundColor":paper})
+    key = _id(key)
+    if not _num(head_height) or not _num(bottom_height):
+        raise ValueError("请按 1080 宽画布传入入口和底部收起图的实际高度")
+    show, hide = key + "o.click", key + "c.click;" + key + "b.click"
+    up = (_shift(show, -1200) + _shift(hide, 0) + _art(closed, 1080, head_height)
+          + _hit(key + "o", 1080, head_height))
+    down = (_shift(show, 0) + _shift(hide, 1200) + _art(opened, 1080, head_height)
+            + _hit(key + "c", 1080, head_height))
+    face = _component(_sheet(head_height, f'<g>{up}</g><g transform="translate(1200 0)">{down}</g>', paper))
+    tail = _component(_sheet(bottom_height, _art(bottom, 1080, bottom_height)
+                             + _hit(key + "b", 1080, bottom_height), paper))
+    return wrap([face, reveal_area(items, key, relative, fixed_px, paper),
+                 reveal_area([tail], key, bottom_height, 0, paper)], _fill(paper))
 
-def snap_pages(pages,*,paper="#fffaf2"):
+def snap_pages(pages,*,paper=None):
     """Editable full-width pages, like native.slides but with x-axis snapping."""
     _components(pages,"横滑")
     if len(pages)<2: raise ValueError("横滑至少需要两页")
@@ -131,12 +146,14 @@ def snap_pages(pages,*,paper="#fffaf2"):
             raise ValueError("先调用 wrap([正文]) 把每一页装进独立的单列组")
         style=item["_comp"]["style"]
         for k in ("width","maxWidth"): style.pop(k,None)
+        # The scroller has zero line height to avoid image seams. Reset it for live text.
+        style.setdefault("lineHeight", "normal")
         style.update({"flex":"0 0 100%","minWidth":"100%","scrollSnapAlign":"none start",
                       "alignSelf":"flex-start","whiteSpace":"normal"})
     return wrap(result,{"display":"flex","flexDirection":"row","flexWrap":"nowrap",
             "padding":"0","lineHeight":"0","overflow":"auto hidden","scrollSnapType":"x mandatory",
             "overscrollBehaviorX":"contain","overflowAnchor":"none","alignItems":"flex-start",
-            "backgroundColor":_color(paper)})
+            **_fill(paper)})
 
 def audit(paper):
     """Check locally built components only, without executing markup or fetching media."""

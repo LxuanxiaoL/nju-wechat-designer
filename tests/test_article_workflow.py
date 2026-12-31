@@ -14,7 +14,6 @@ import brand
 import browser_check as bc
 import native
 import html_workflow
-import hybrid_layout as design
 import body_layout
 
 
@@ -52,23 +51,23 @@ class ArticleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "layout"):
             native.build(self.plan)
 
-    def test_concrete_story_modules_keep_text_and_images_editable(self):
+    def test_different_compositions_keep_the_same_material_editable(self):
         src = "https://img.xiumi.us/local-test/a.jpg"
-        parts = [design.profile("01", "姓名", src, ["院系", "年级"], "主题词", "人物自述")]
-        for i, key in enumerate(("route", "run", "court")):
-            parts.extend([design.sport_heading("0" + str(i + 1), "项目", key),
-                          design.frame([design.body("一段原话"), native.picture(src),
-                                        design.sport_caption("图注", key)], paper="#fff", rule="#624589"),
-                          design.answer("身份", src, ["回答", "补充"], index=i, photo=src, legend="说明")])
-        pack = native.pack(parts)
-        body_layout.check_native(pack, article=False).require()
-        meta = native.inventory(pack)
-        self.assertEqual(meta["images"], [src] * 10)
-        self.assertEqual(meta["text"].count("回答"), 3)
-        self.assertEqual(meta["text"].count("图注"), 3)
-        self.assertEqual(meta["text"][:6], ["01", "姓名", "院系", "年级", "主题词", "人物自述"])
-        with self.assertRaises(ValueError):
-            design.answer("身份", src, "回答", index=1, legend="只有图注")
+        stack = native.wrap([native.text("一段原话"), native.picture(src),
+                             native.text("图注", {"fontSize": "12px"})],
+                            {"backgroundColor": "#fff", "border": "2px solid #624589"})
+        columns = native.row([[native.text("一段原话")],
+                              [native.picture(src), native.text("图注", {"fontSize": "12px"})]],
+                             [{"width": "55%", "backgroundColor": "#dbecef", "padding": "12px"},
+                              {"width": "45%", "backgroundColor": "#fdebd6"}])
+        for part in (stack, columns):
+            with self.subTest(structure=part["_comp"]["tplId"]):
+                pack = native.pack([part])
+                report = body_layout.check_native(pack, article=False).require()
+                self.assertEqual((report.frames, report.captions), (1, 1))
+                meta = native.inventory(pack)
+                self.assertEqual(meta["images"], [src])
+                self.assertEqual(meta["text"], ["一段原话", "图注"])
 
     def test_html_layout_gate_only_applies_to_requested_design_work(self):
         with TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):

@@ -14,7 +14,7 @@
 ### 新建图文，按模式制作
 
 - 确认本篇方向后，从秀米「我的图文」新建，核对画布、分组与标题。只修改本次新建或用户明确指定的稿件。记录系统分配的编辑链接。空稿也可能自动保存为“草稿”，不要反复新建。
-- **纪实稿**在建稿或选模版前，用 [Codex 询问框](../SKILL.md) 逐篇确认是否使用 [南大研会标准模版](standard-layout.md)，收到选择后在本轮续排。选用时用本期图库里的通用装饰、基础布局和可编辑文字搭原有栏目，按需找局部组件。这个名称指本号版式，无需账号中预存同名样刊。不使用时，一律按[混合制作](hybrid-layout.md)做足每章正文框与主题组件。可选秀米结构或完全自制。选其他秀米模版时，在「样刊模板」看整体节奏，再在「图文模板」里检索，核对角标、权限与标题图框的风格。
+- **纪实稿**在建稿或选模版前，用 [Codex 询问框](../SKILL.md) 逐篇确认是否使用 [南大研会标准模版](standard-layout.md)，收到选择后在本轮续排。选用时优先用 `standard_layout.lead()`、`body()`、`divider()` 组装导语、正文和分隔，配合本期图库中的通用装饰与可编辑文字，按需找局部组件。这个名称指本号版式，无需账号中预存同名样刊。不使用时，一律按[混合制作](hybrid-layout.md)做足每章正文框与主题组件。可选秀米结构或完全自制。选其他秀米模版时，在「样刊模板」看整体节奏，再在「图文模板」里检索，核对角标、权限与标题图框的风格。
 - **纪实稿全部路径都保留原生文字。** 标题、正文、题签、数字、图注、操作提示、落款与署名用秀米可编辑组件，不随图导出。选到带固定示例字样的图片，替换为干净底图与独立文字组件。保留实拍、证书和标识里的既有字样。用自适应高度的布局容器承载文字框，在容器上设置底色、边线和内边距。框内放可编辑文字组件，检查最长段落换行后边框能随内容增高。
 - **原创创意稿**先确定画面与动作，再到「图文模板」检索所需的小组件。可从空白画布自制，也可为现有开合、切换或横滑结构换图换色。按[创意稿文字入图](direction.md)将题字、连续正文、提示和交互状态分别随画面出图。优先在秀米中组合分图、设置真实动作和跳转。需可编辑的例外信息另设文字组件。先完成一章，确认入口、触发、反馈、复位和字图边距，再复用本期做法。若制作人要求完全自制，使用基础文字、图片、布局、分组与自制 SVG。
 - 在「我的图库」点可见的上传按钮。文件选择器支持多选时一次上传已选定素材，确认上传成功、文件名和预览，再选封面与正文插图。不要把私有草稿链接、临时预览票据或本机文件路径写进文章。模板需付费、会员升级、打开授权等额外操作时先换无需这些条件的方案。
@@ -61,31 +61,14 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 | row | columns 是 1–3 个版块列表，可加等长 columnStyles | 给定列宽时合计 100%。标题与图注别压在极窄列里。 |
 | slides | pages 的每一项是一整页的版块列表，至少两页 | 横滑内不要再套横滑。页码、提示与内容保持一致。 |
 
-除 crop 外可加 box 表示整体外框。除 crop 和 row 外可加 style 表示文字、图片或组的样式。键名用 camelCase，间距与字号带单位，行高用数字。脚本校验字段，禁止在样式内引用外部资源。常用布局可以在本期脚本中直接导入 text、picture、crop、wrap、row、slides、pack、inventory、write_proof。每次独立创建组件，避免多处共享相同标识。
+除 crop 外可加 box 表示整体外框。除 crop 和 row 外可加 style 表示文字、图片或组的样式。键名用 camelCase，间距与字号带单位，行高用数字。原生文字不会预填固定的字体、字号、行距或颜色，按本篇方案显式设置并核对继承样式。脚本校验字段，禁止在样式内引用外部资源。常用布局可以在本期脚本中直接导入 text、picture、crop、wrap、row、slides、pack、inventory、write_proof。每次独立创建组件，避免多处共享相同标识。
 
-### 非标稿的正文组件与校对
+### 把本期设计做成原生图文
 
-按[混合制作指南](hybrid-layout.md)先选语义结构，再组合 [hybrid_layout.py](../scripts/hybrid_layout.py) 里的函数。组件都是秀米原生数据，标题、正文和图注能改字。以下函数接收当期文案和已经上传的真实照片。只在题材对应时使用。
+- 按[混合制作指南](hybrid-layout.md)试出本期的整篇风格后，再选基础操作。用 `native.text` 和 `native.picture` 放当期文字、实拍及自己创作的图片，用 `wrap`、`row` 或 `slides` 实现本稿需要的图文关系。外框、留白、图形、题字和交互入口都从本期画面中设计。上面的 JSON 只说明数据格式。
+- 可以在本期工作目录写专用的排版代码，统一同篇反复出现的视觉细节。不要把它做成按题材套用的 Skill 函数。跨期可复用文本校对、切图、触发与复位等技术。固定品牌和用户本期选用的标准模版按原规范调用。
+- 片段试排用 `body_layout.check_native(native.pack(parts), article=False).require()` 查结构。用本篇的长标题、正文和图注检查增删文字后是否自动增高，检查实图在窄屏上的层次和构图。
 
-```python
-from scripts import body_layout, hybrid_layout as design, native
-
-def athletics(number, heading, paragraphs, photo, legend, kind):
-    # route 对应定向路线，run 对应跑道，court 对应羽毛球
-    parts = [
-        design.sport_heading(number, heading, kind),
-        design.frame([
-            design.body(paragraphs),
-            native.picture(photo, box={"padding": "10px 0 0"}),
-            design.sport_caption(legend, kind),
-        ], paper="#fff9e9", rule="#b95436", weight="1px 1px 1px 4px"),
-    ]
-    body_layout.check_native(native.pack(parts), article=False).require()
-    return parts
-```
-
-- 其他题材用 `frame(items, paper=..., rule=..., weight=..., padding=...)` 组织正文与图片，`caption(lines, paper=..., ink=...)` 接到图下。宪法日 W19 可用 `paper="#ffffff", rule="#b91718", weight="5px 1px 1px"`，W37 可用 `paper="#ffffff", rule="#4d62b1", weight="1px"`。先选真实题签和实用小组件，保留本篇自己的图文节奏。
-- 专访按人排可用 `profile(number, name, portrait, affiliation, keyword, paragraphs)`。按问题排，题签单独放一次，随后每人调用 `answer(identity, avatar, paragraphs, index=i, photo=..., legend=...)`，顺序从 0 起。头像宜用正方形，现场照可省略。姓名、问题与身份用原文。纸色轮换、左右页耳和图文组合属于同一套设计。
 - 组装整稿前按文案核对文字、图片、链接和图注对应关系。JSON 的 `layout` 与 `blocks` 同级。原生整稿默认 `documentary`，选用标准模版才传 `standard`，原创传 `creative`。Python 用 `native.write_proof(output, data, title, article=True, layout=layout)`。整稿先校验固定首尾，再查正文。片段可显式指定类型试查。
 - 独立复查用 `python -B -X utf8 scripts/body_layout.py 组件.json --layout documentary`。组件文件是 `native.pack` 的结果，未套首尾时加 `--fragment`。也能输入已保存的正文 HTML。数字按有效文字段计数，单段内多层着色只计一次。检查透明叠层下的实际底色、局部框和小字。遇图片内字、渐变、嵌套图层和外部样式须看实图，不能靠结构结果判断美观或代替保存复核。
 

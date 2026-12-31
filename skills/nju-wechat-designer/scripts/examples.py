@@ -120,10 +120,9 @@ def show(s):
             print('  续看　' + ' → '.join(path['labels']) + '。' + path['note'])
     elif isinstance(s.get('interaction'), str):
         print('  范围　' + s['interaction'])
-    print('  排法　' + s['practice'])
+    print('  案例笔记　' + s['practice'])
     if h := s.get("hybrid"):
-        print('  新稿借鉴　' + h['transfer'])
-        print('  非标纪实正文与图注须可编辑并入主题框。白色内页须有彩色外框。')
+        print('  细节观察　' + h['transfer'])
     short = s.get('short_url')
     print('  来源　' + (short or s['url']))
     if short and s.get('url') and s['url'] != short:
@@ -164,7 +163,11 @@ def main():
     limit = a.limit
     if limit is None:
         limit = 6 if found and all(s.get("layout_family") for s in found) else 5
-    for s in found[:max(1, limit)]:
+    selected = found[:max(1, limit)]
+    if any(not s.get("layout_family") for s in selected):
+        print("以下是往期案例。题材只用于检索。请从本篇独有的素材出发，"
+              "尝试不同构图，自制图片和小组件，避免照套旧稿。")
+    for s in selected:
         show(s)
     if not found:
         print("未找到相符样本。用 --list 看类别，用 --include-external 查看排除的对照稿。")
