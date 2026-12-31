@@ -98,6 +98,7 @@ async function read(ctx,url,timeout) {
 async function main() {
   const pw=require(process.argv[2]);
   const engine=process.platform==='win32'?'msedge':process.argv[3];
+  if (process.platform!=='win32' && engine==='msedge') throw Error('仅 Windows 人工验证使用 Edge');
   // Keep the OS window resizable. Fixed emulated desktop viewports can crop the
   // bottom of the official widget on scaled Windows displays.
   const args=['--window-size=500,780'];

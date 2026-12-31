@@ -241,17 +241,45 @@ def check_standard_layout():
            "标准模版组装丢失原文或图片")
 
 
+def check_brand():
+    """Check real assembly and the regression where the closing label was handwritten."""
+    base = "https://img.xiumi.us/local-test/"
+    cfg = dict(opening=base+"opening.gif", follow=base+"follow.gif",
+               credits={"美编": None, "责编": None, "审核": None}, allow_pending=True)
+    data = native.build({"blocks": ["本期正文"], "brand": cfg})
+    brand.verify_brand(data, opening=cfg["opening"], follow=cfg["follow"])
+    verify("南大研会" in native.proof(data, article=True), "整稿校对页缺少落款")
+    markup = brand.nameplate_html()
+    verify(markup.count("#ebd089") == 2 and markup.count("border-width:2px 0 0") == 2 and
+           "#6a005f" in markup and markup.count("南大研会") == 1, "HTML 双黄线落款不完整")
+    for column in ("col1", "col3", "manual"):
+        broken = json.loads(json.dumps(data))
+        footer = broken["slices"][-1]["col1"]["items"]
+        if column == "manual":
+            footer[0] = native.text("南大研会", {"textAlign": "center", "color": "#6a005f"})
+        else:
+            del footer[0][column]["style"]["borderColor"]
+        try:
+            native.proof(broken)
+        except ValueError as err:
+            verify("apply_brand()" in str(err), "缺线时应提示复用内置落款")
+        else:
+            raise ValueError("未识别缺少黄线的手写落款或丢失的单侧黄线")
+
+
 def check():
     check_html()
     check_reader()
     check_read_paths()
     check_standard_layout()
+    check_brand()
     for platform, backend, targets in (
             ('win32', 'edge', ['webkit']),
             ('darwin', 'safari', ['--only-shell', 'chromium']),
             ('linux', 'bundled', ['--only-shell', 'webkit', 'chromium'])):
         single=('edge', []) if platform=='win32' else ('bundled', ['--only-shell','chromium'])
-        verify(browser_check.browser_recipe(platform)==single, f'{platform} 默认未只选 Chromium')
+        verify(browser_check.browser_recipe(platform)==('iab', []), f'{platform} 日常排版不应选择独立浏览器')
+        verify(browser_check.browser_recipe(platform, automation=True)==single, f'{platform} 独立测试配置错误')
         verify(browser_check.browser_recipe(platform, dual=True) == (backend, targets),
                f'{platform} 双内核诊断安装项不符合预期')
     assets = brand.verify_assets()
@@ -283,6 +311,7 @@ def check():
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
+    print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")
     print("已核对三种平台的安装选择。本次未访问账号或启动浏览器，实机结果请另跑交互测试。")

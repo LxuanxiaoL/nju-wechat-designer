@@ -24,6 +24,10 @@ _ASSETS = {
 }
 _REQUIRED = ("美编", "责编", "审核")
 _PENDING = "待确认"
+_GOLD = "#ebd089"
+_PURPLE = "#6a005f"
+_CENTERED = {"textAlign": "center", "letterSpacing": "1px", "lineHeight": 2,
+             "fontFamily": "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif"}
 _DUMMY = re.compile(
     r"(?:张三|李四|王五|赵六|某某|某某某|某同学|[\u4e00-\u9fff]?(?:某某|[x×]{2,})|"
     r"姓名\d*|名字|某人|占位(?:符)?|示例(?:姓名)?|待定|待填(?:写)?|待补(?:充)?|"
@@ -110,22 +114,95 @@ def _masthead_or_tail(url):
     return native.picture(url, box={"marginTop": "10px", "marginBottom": "10px"})
 
 
+def nameplate():
+    """局部修复时替换整行。两侧边线直接属于布局列，不靠空格文本的背景撑宽。"""
+    center = {"alignSelf": "center", "verticalAlign": "middle", "boxSizing": "border-box"}
+    rule = {**center, "flex": "100 100 0%", "height": "2px", "overflow": "hidden",
+            "borderStyle": "solid", "borderWidth": "2px 0 0", "borderColor": _GOLD,
+            "lineHeight": 0, "fontSize": "0px"}
+    label = {**center, "flex": "0 0 auto", "marginLeft": "10px", "marginRight": "10px"}
+    name = native.text("南大研会", {**_CENTERED, "fontSize": "16px", "fontWeight": "bold", "color": _PURPLE})
+    # Xiumi requires a child in each cell. The height and ink live on the cell itself.
+    def blank():
+        return native.text("", {"fontSize": "0px", "lineHeight": 0, "letterSpacing": "0px"})
+    title = native.row([[blank()], [name], [blank()]], [rule, label, rule],
+                       {"alignItems": "center", "justifyContent": "center",
+                        "marginTop": "10px", "marginBottom": "10px"})
+    # As in the source articles, measure the label first, then divide the remaining space.
+    for key in ("col1", "col2", "col3"):
+        title[key]["style"]["width"] = "auto"
+    return title
+
+
+def nameplate_html():
+    """仅供 HTML 稿。复用原生落款的受控固定样式，不包含任何项目输入。"""
+    row = nameplate()
+    def section(style, content):
+        css = ";".join(re.sub(r"[A-Z]", lambda m: "-" + m[0].lower(), key) + ":" + str(value)
+                       for key, value in style.items())
+        return f'<section style="{css}">{content}</section>'
+    label = row["col2"]["items"][0]["txt1"]
+    middle = section(row["col2"]["style"], section(label["style"], "南大研会"))
+    return section(row["_comp"]["style"], section(row["col1"]["style"], "<br>") +
+                   middle + section(row["col3"]["style"], "<br>"))
+
+
 def _footline(follow, lines):
-    common = {"textAlign": "center", "letterSpacing": "1px", "lineHeight": 2,
-              "fontFamily": "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif"}
-
-    def gold():
-        return native.text("　", {**common, "fontSize": "1px", "lineHeight": 1},
-                           {"height": "2px", "backgroundColor": "#ebd089", "overflow": "hidden"})
-
-    name = native.text("南大研会", {**common, "fontSize": "16px", "fontWeight": "bold", "color": "#6a005f"})
-    title = native.row([[gold()], [name], [gold()]],
-                       [{"width": w, "alignSelf": "center", "verticalAlign": "middle"}
-                        for w in ("32%", "36%", "32%")],
-                       {"alignItems": "center", "padding": "15px 4% 10px"})
-    roles = native.text(lines, {**common, "fontSize": "12px", "color": "#3e3e3e"})
+    title = nameplate()
+    roles = native.text(lines, {**_CENTERED, "fontSize": "12px", "color": "#3e3e3e"})
     return native.wrap([title, roles, _masthead_or_tail(follow)],
                        {"backgroundColor": "#ffffff", "padding": "4px 0 0"})
+
+
+class BrandError(ValueError):
+    """整稿固定首尾不符合本号要求。"""
+
+
+def has_credits(text):
+    """Identify the official closing signature without mistaking an ordinary mention for it."""
+    lines = [s.strip() for s in text]
+    roles = {m[1] for s in lines if (m := re.match(r'^(美编|责编|审核|供稿|文编|文案|摄影)\s*[丨｜|:：]', s))}
+    return ("南大研会" in lines and bool(roles)) or set(_REQUIRED) <= roles
+
+
+def verify_brand(data, *, opening=None, follow=None):
+    """校验本地整稿的固定首尾。不能替代保存后对可见画面的检查。"""
+    def require(ok, message):
+        if not ok:
+            raise BrandError(message + "。请用 scripts.brand.apply_brand() 从正文重新组装首尾")
+
+    try:
+        parts = data["slices"]
+        require(len(parts) >= 3, "缺少刊头、正文或完整落款")
+        head = parts[0]["img1"]["src"]
+        title, roles, tail = parts[-1]["col1"]["items"]
+        last = tail["img1"]["src"]
+        require(_image_key(head) != _image_key(last), "刊头与关注尾图重复")
+        require((opening is None or opening == head) and (follow is None or follow == last),
+                "首尾图片与本期图库地址不符")
+        require(title["_comp"]["tplId"] == "paper-cp:layout/row1-r1c3" and
+                title["_comp"]["style"].get("display") == "flex", "落款须为左右黄线夹紫字的三栏布局")
+        for key, side in (("col1", "左"), ("col3", "右")):
+            style = title.get(key, {}).get("style", {})
+            require(style.get("borderColor", "").lower() == _GOLD and
+                    style.get("borderStyle") == "solid" and style.get("borderWidth") == "2px 0 0" and
+                    style.get("height") == "2px" and style.get("flex") == "100 100 0%" and
+                    style.get("alignSelf") == "center", side + "侧 2 px 黄线缺失或样式不符")
+        mid = title["col2"]
+        label = mid["items"][0]["txt1"]
+        style = label["style"]
+        require(label["text"] == "<p>南大研会</p>" and style.get("color", "").lower() == _PURPLE and
+                style.get("fontSize") == "16px" and style.get("fontWeight") == "bold" and
+                style.get("textAlign") == "center" and mid["style"].get("width") == "auto" and
+                mid["style"].get("marginLeft") == mid["style"].get("marginRight") == "10px",
+                "落款中央紫字或左右间距不符")
+        credits = native.inventory(native.pack([roles]))["text"]
+        require(all(sum(line.startswith(role + "丨") for line in credits) == 1 for role in _REQUIRED),
+                "美编、责编、审核须各有一行")
+    except BrandError:
+        raise
+    except (KeyError, IndexError, AttributeError, TypeError, ValueError) as exc:
+        raise BrandError("首尾结构不完整。请用 scripts.brand.apply_brand() 排入刊头、双黄线落款、分工和关注尾图") from exc
 
 
 def apply_brand(parts, opening, follow, credits, *, allow_pending=False):
@@ -137,11 +214,12 @@ def apply_brand(parts, opening, follow, credits, *, allow_pending=False):
     body = native.inventory(native.pack(parts))
     if any(_image_key(src, body=True) in assets for src in body["images"]):
         raise ValueError("正文已含刊头或关注尾图，请从未套用首尾的原正文重新生成")
-    if "南大研会" in body["text"] and all(
-            any(line.startswith(role + "丨") for line in body["text"]) for role in _REQUIRED):
+    if has_credits(body["text"]):
         raise ValueError("正文已有南大研会落款及分工，请核实并移除旧署名后再套用")
     verify_assets()
-    return [_masthead_or_tail(opening), *parts, _footline(follow, lines)]
+    result = [_masthead_or_tail(opening), *parts, _footline(follow, lines)]
+    verify_brand(native.pack(result), opening=opening, follow=follow)
+    return result
 
 
 if __name__ == "__main__":

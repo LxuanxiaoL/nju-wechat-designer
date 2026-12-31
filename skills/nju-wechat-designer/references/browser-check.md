@@ -1,14 +1,20 @@
 # 本地交互与网页故障排查
 
-常规预览、读稿、看美编、制作新稿和常规交互打样默认只用 Chromium。Windows 复用系统 Edge，其他平台使用 Chromium 无界面版。读取已有案例不需要逐篇跑回归。仅在排查网页问题或用户明确要求时追加 `--dual`，并按下表使用另一内核。微信 HTML 检测仍按[微信官方结构检测和 wechat-layout 校验](html-workflow.md)进行。先记录原稿表现，修改后重测最终片段，再检查同一版本的保存回读。
+秀米排版、读稿、看美编、交互打样和保存回读优先使用 Codex 内置浏览器。可选浏览器标识时显式选择 `iab`，沿用它提供的本机现有内核，无须指定或另装内核。Mac 即使已有 Edge 登录会话，也不自动启动或接管 Edge、Safari 等外部浏览器。内置浏览器不可用时先说明原因，只有用户指定或同意后才切换。
+
+日常读稿无须逐篇跑自动化。微信 HTML 检测仍按[微信官方结构检测和 wechat-layout 校验](html-workflow.md)进行。先记录原稿表现，修改后重测最终片段，再检查同一版本的保存回读。
 
 ## 看真实素材与动画
 
-有微信图文链接时先按[全文读取与本地预览](reader-guide.md)保存。禁止用自带浏览器打开或点击任何微信线上链接。需要检查真实画面时，在技能根目录运行下列命令。用本地的 `source.html` 和配套 `source_files`，不要传 `preview.html`、在线网址或账号后台。
+有微信图文链接时先按[全文读取与本地预览](reader-guide.md)保存。禁止用内置浏览器打开或点击任何微信线上链接。日常查看只打开隔离的 `preview.html` 或读取器提供的本机预览地址。
+
+内置浏览器只接受 HTTP 时，在技能目录执行 `python -B -X utf8 scripts/browser_check.py "本期原件/source.html" --local-preview --serve`，再由当前 Codex 会话在 `iab` 打开打印的本机地址。该命令复用 `html_workflow.serve_once()`，仅提供本次重建的隔离副本，不开放目录，取页一次或超时后关闭。去掉 `--serve` 可只生成预览文件。两种方式均不会启动外部浏览器。
+
+需要用脚本自动回归时才运行下列命令。`--automation` 显式启用独立的单内核测试。脚本从本地的 `source.html` 和配套 `source_files` 重建隔离页面，不要给脚本传 `preview.html`、在线网址或账号后台。
 
 ~~~sh
-python -B -X utf8 scripts/browser_check.py "本期原件/source.html" --local-preview --widths 390,700 --rounds 3 --report "实景动效.json"
-python -B -X utf8 scripts/browser_check.py "本期原件/source.html" --local-preview --native-events --widths 390,700 --rounds 3 --report "原事件.json"
+python -B -X utf8 scripts/browser_check.py --automation "本期原件/source.html" --local-preview --widths 390,700 --rounds 3 --report "实景动效.json"
+python -B -X utf8 scripts/browser_check.py --automation "本期原件/source.html" --local-preview --native-events --widths 390,700 --rounds 3 --report "原事件.json"
 ~~~
 
 第一条从存档重新生成隔离的本地页面，保留真实图片、背景、字体、SVG、`foreignObject` 与可用样式，完全离线。对匹配的可逆双热区开合自动定位两个入口并反复实测。每次在 `runs[].actions[].transitions` 记录过渡中采样的帧数、不同高度数、最小与最大高度和终态，另验静置稳定性。读取各内核的 `loaded`、`images`、`svg`、`smil`、`foreignObjects`、`uncovered` 与 `blocked`。视口宽度包含预览的页边距。报告标明本地适配组数。
@@ -22,22 +28,22 @@ python -B -X utf8 scripts/browser_check.py "本期原件/source.html" --local-pr
 3. 对复杂切换逐个访问不同状态，跨项往返、逆序返回、快速连续点按、恢复初始状态。核对实际目标和中间帧，停止点按后再看位置是否稳定。瞬时换页可启用逐帧比对。原本有平移动画、渐隐或过渡的组件，按它应有的运动过程另做观察，不把正常过渡判成闪错页。
 4. 同时测窄屏触摸和宽屏鼠标。若只在某个内核异常，保留触发顺序、命中元素、实际高度及异常状态。修改后用同一路径回归，并确认周围正文、图片、链接和其他入口仍可用。
 
-## 执行
+## 单内核自动化回归
 
 命令从技能根目录运行。输入用正文、单按钮复制网页、微信文章预览 HTML 或 Safari 保存的 `.webarchive`。输出使用新文件名。没有另装技能的要求。首次准备需要 Python 3.10+、Node.js 20+、npm 和联网下载。macOS 上可把下列命令的 `python` 换成 `python3`。已有环境从自检开始。
 
 ~~~sh
-python -B -X utf8 scripts/browser_check.py --prepare
-python -B -X utf8 scripts/browser_check.py --self-test
-python -B -X utf8 scripts/browser_check.py "原稿.html" --rounds 3 --report "原稿实测.json"
-python -B -X utf8 scripts/browser_check.py "候选稿.html" --widths 375,677 --plan "本期操作.json" --media-dir "本期图片" --report "候选实测.json"
+python -B -X utf8 scripts/browser_check.py --automation --prepare
+python -B -X utf8 scripts/browser_check.py --automation --self-test
+python -B -X utf8 scripts/browser_check.py --automation "原稿.html" --rounds 3 --report "原稿实测.json"
+python -B -X utf8 scripts/browser_check.py --automation "候选稿.html" --widths 375,677 --plan "本期操作.json" --media-dir "本期图片" --report "候选实测.json"
 ~~~
 
-默认 `--prepare` 仅在当前用户缓存安装固定版 Playwright 和单内核所需组件。在 Windows 上不额外下载 Chromium。不会修改系统浏览器、自动化权限或删除已有 WebKit。`--self-test` 只验证环境和通用样例，不计作文章实测。
+单独运行 `browser_check.py --prepare` 只安装固定版本的 Playwright 运行库，可用于准备人工验证。上面的 `--automation --prepare` 另行准备单内核回归所需组件。单内核自动化测试在 Windows 使用系统 Edge，在其他平台使用无界面 Chromium。不会修改系统浏览器、自动化权限或删除已有 WebKit。`--automation --self-test` 只验证环境和通用样例，不计作文章实测。
 
 ## 排查网页问题时追加另一内核
 
-例如核对展开后无法收起、点击失灵、页面跳动或保存后空白。环境已就绪时跳过第一条。
+只有排查展开后无法收起、点击失灵、页面跳动、保存后空白等网页问题，或用户明确要求双内核测试时，才选 `--dual`。该参数本身即可启用双内核自动化，无需再加 `--automation`。在 Mac 上执行前先说明可能打开 Safari 专用测试窗口。环境已就绪时跳过第一条。
 
 ~~~sh
 python -B -X utf8 scripts/browser_check.py --prepare --dual

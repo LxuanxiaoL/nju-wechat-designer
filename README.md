@@ -40,9 +40,11 @@ python -B -X utf8 scripts/selfcheck.py
 
 **每篇新稿开工前自动检查更新。** 开始新文章或另起一版时，Codex 会先检查本仓库的 `main` 分支，发现新版就自动更新已安装的 Skill，并在这篇稿件中使用新规则。接着改同一篇、恢复登录或只做读稿和排错时不重复检查。无需登录 GitHub，也不会上传文案、图片或账号信息。断网、校验失败或与本地修改冲突时会提示你，并保留当前版本。
 
-做新图文时，把文案、图片和当期署名发给 Codex 即可。**确认本篇方向后，使用秀米排版时会先检查登录状态。** 如果尚未登录或登录已失效，Codex 会暂停并提示你在当前浏览器里自行登录秀米。登录完成后告诉 Codex，它会确认登录状态并接着排版。已登录时会直接继续。只读微信文章或检查微信 HTML 无需登录秀米。
+做新图文时，把文案、图片和当期署名发给 Codex 即可。**排版和预览优先用 Codex 内置浏览器，沿用它提供的本机内核。** 在 Mac 上，即使 Edge 已登录，也不会自动切到 Edge、Chrome 或 Safari。确认本篇方向后，Codex 会在内置浏览器里检查秀米登录。未登录时请在该标签登录，之后接着制作、保存和复查。内置浏览器无法完成某一步时，先说明原因，得到你同意再换用其他浏览器。只读微信文章或检查微信 HTML 无需登录秀米。
 
-**每篇纪实稿开排前，AI 都会先问“这篇纪实稿要使用「南大研会标准模版」吗？”** 收到明确答复后才会排版。批量稿会分别确认。选用时，沿用本号的双辟邪导语框、紫色细线和固定字级，按栏目安排正文。选不用时，再由 AI 另选其他秀米模版或自制简约排版。原创创意稿按题材自主设计。仅阅读旧文、排查页面问题或续改已经确认的同一版时不用重答。
+**两种稿型共用固定首尾。** 秀米整稿调用随附的 [`apply_brand()`](skills/nju-wechat-designer/references/brand.md)，按顺序放入动态刊头、正文、「南大研会」双黄线落款、当期分工与动态关注尾图。选择不用标准模版只影响正文设计。保存后重开，看左右两条 2 px 浅金黄线是否等长，中央紫字是否清晰。
+
+**每篇纪实稿开排前，AI 都会先问“这篇纪实稿要使用「南大研会标准模版」吗？”** 收到明确答复后才会排版。批量稿会分别确认。选用时，沿用本号的双辟邪导语框、紫色细线和固定字级，按栏目安排正文。选不用时，再由 AI 另选秀米模版或自行设计。原创创意稿按题材自主设计。仅阅读旧文、排查页面问题或续改已经确认的同一版时不用重答。
 
 ```text
 请用 $nju-wechat-designer 给附件里的文案排版。根据内容决定风格和秀米模板的使用范围。
@@ -51,14 +53,16 @@ python -B -X utf8 scripts/selfcheck.py
 
 ### 示例一　纪实稿 · 先确认本号标准模版
 
-适合会议纪要、活动回顾等。重点是讲清现场发生了什么，让照片和图注准确对应。 无论选标准模版、其他秀米模版，还是自制简约排版，本期标题、正文、图注、数据和署名都保留可编辑文字，不嵌进图片。原有校徽、证书和实拍中的字保留原样。
+适合会议纪要、活动回顾等。重点是讲清现场发生了什么，让照片和图注准确对应。无论选标准模版、其他秀米模版，还是自行设计，本期标题、正文、图注、数据和署名都保留可编辑文字，不嵌进图片。原有校徽、证书和实拍中的字保留原样。
+
+**南大研会标准模版最简约。** 其他纪实稿的设计层次要比它丰富，整体比原创创意稿克制。即使完全不用模版，也必须有承载实际内容的正文文字框，并搭配同风格小组件。例如，座谈会可用要点框配议程编号和发言人名签，人物专访可用引语框配章节题签和照片图签。
 
 ```text
 使用 $nju-wechat-designer，把附件里的师生交流会回顾做成纪实稿。
 开排前先问我是否使用「南大研会标准模版」，我回答后再排。
 保留现场实拍，按开场、嘉宾分享、学生提问、合影组织正文，把照片与图注对齐。
-如果我选不用，另选非会员也能用的秀米模版，或按材料自制简约排版。
-附上研会动态刊头、落款、美编、责编、审核和关注二维码。
+如果我选不用，另选非会员也能用的秀米模版，或按材料自行设计。用正文文字框承载交流要点，搭配同系列的议程编号和嘉宾名签。
+用 apply_brand() 加入研会动态刊头、双黄线落款、美编、责编、审核和关注二维码。
 缺少的署名先向我核实。保存为一篇新的秀米图文，给我编辑链接，不要发布。
 ```
 
@@ -75,7 +79,7 @@ python -B -X utf8 scripts/selfcheck.py
 在秀米从空白画布开始，不套用整套样刊。可选用能换图换色的局部开合组件。
 把一天的采访排成一台校园收音机。用实拍照片、时间刻度和自制的波形图形贯穿全文。
 点选一个时段展开对应的故事，再点收起。标题、文本框、按钮和尾页沿用同一套设计。
-保留采访原话和可编辑源稿，把题字、对白和正文随画面分段出图。保留研会动态刊头、落款、当期署名和关注二维码。
+保留采访原话和可编辑源稿，把题字、对白和正文随画面分段出图。用 apply_brand() 加入研会动态刊头、双黄线落款、当期署名和关注二维码。
 检查每个时段是否能反复开合。保存为新秀米图文，给我编辑链接，不要发布。
 ```
 
@@ -150,12 +154,18 @@ python -B -X utf8 scripts/selfcheck.py
 python -B -X utf8 scripts/read_article.py "https://mp.weixin.qq.com/s/替换为文章标识" --out-dir "../本期原件" --preview --fetch-assets
 ```
 
-读取文章只需 Python 标准库。自动交互测试还需 Node.js 20+ 和 npm。日常只用 Chromium，Windows 调用现有的 Edge，其他平台准备 Chromium 无界面版。排查网页问题时才给准备和测试命令追加 `--dual`。这时 Windows 加用 Playwright WebKit，macOS 加用系统 Safari。详见[本地测试说明](skills/nju-wechat-designer/references/browser-check.md)。
+读取文章和生成离线预览只需 Python 标准库。日常用 Codex 内置浏览器打开 `preview.html`，无需单独安装浏览器。下面的命令仅重建本地预览，不会打开外部浏览器。内置浏览器只接受 HTTP 时，在命令后加 `--serve`，让 Codex 在内置标签打开一次性本机地址。
 
 ```sh
-python -B -X utf8 scripts/browser_check.py --prepare
-python -B -X utf8 scripts/browser_check.py --self-test
-python -B -X utf8 scripts/browser_check.py "../本期原件/source.html" --local-preview --widths 390,700 --rounds 3
+python -B -X utf8 scripts/browser_check.py "../本期原件/source.html" --local-preview
+```
+
+只有需要独立自动化测试时才使用下面的命令，需 Node.js 20+ 和 npm。排查网页故障或明确要求双内核测试时，使用 `--dual` 代替 `--automation`，Windows 加用 Playwright WebKit，macOS 会使用系统 Safari 测试窗口。详见[本地测试说明](skills/nju-wechat-designer/references/browser-check.md)。
+
+```sh
+python -B -X utf8 scripts/browser_check.py --automation --prepare
+python -B -X utf8 scripts/browser_check.py --automation --self-test
+python -B -X utf8 scripts/browser_check.py --automation "../本期原件/source.html" --local-preview --widths 390,700 --rounds 3
 ```
 
 - **下载失败或提示找不到技能**　确认分支为 `main`，路径为 `skills/nju-wechat-designer`。如果无法直接下载，可改用 `--method git` 或手动下载 ZIP。

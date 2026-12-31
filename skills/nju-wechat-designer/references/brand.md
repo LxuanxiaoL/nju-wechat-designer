@@ -1,6 +1,8 @@
 # 南大研会的刊头、署名与关注尾图
 
-两种排版模式都按同一顺序收稿。第一块放动态刊头，接本期正文。结尾回到白底，按「南大研会」紫色落款、当期分工、动态关注尾图的顺序排。落款和分工常驻可见，不放在横滑或展开区内。
+**固定首尾与正文模版无关。** 每篇原创新稿、纪实稿和整篇重排都保留动态刊头、当期正文、双黄线落款、当期分工和动态关注尾图。选用其他模版或自行设计时也一样。收尾回到白底，落款和分工常驻可见，放在横滑与展开区外。
+
+**秀米整稿统一调用 `scripts.brand.apply_brand()`。** 先用自带函数准备正文，再套首尾一次。禁止凭记忆重写紫字、黄线或分工。现有函数缺少某个组件时才自行补充缺失部分。如果首尾生成失败，先核对输入、素材和本期授权，不能删去黄线后继续交付。
 
 纪实稿按本篇确认结果选正文结构。选用[南大研会标准模版](standard-layout.md)时，双辟邪放在动态刊头下方的导语框中。选用其他版式时仍沿用本页的刊头、署名和尾图。
 
@@ -21,12 +23,14 @@
 
 ```python
 from scripts.brand import apply_brand
-from scripts.native import pack
+from scripts.native import pack, write_proof
 
 
-def compose(parts, uploaded, credits):
+def compose(parts, uploaded, credits, title, output):
     items = apply_brand(parts, uploaded["opening"], uploaded["follow"], credits)
-    return pack(items)
+    data = pack(items)
+    write_proof(output, data, title, article=True)
+    return data
 ```
 
 - `parts` 只放本期正文，至少一个原生组件。传入原列表即可，函数返回新列表，首尾各增加一个顶层组件。重新排版时始终从原正文开始，避免重复套用。
@@ -44,6 +48,30 @@ draft = pack(apply_brand(
 ```
 
 已知岗位仍填真实署名。交接时列出待确认项，发布前补齐并关闭试排选项，重新从原正文生成和核对。
+
+## 从 JSON 组装整稿
+
+在 [原生组件](native.md) 的 JSON 顶层添加 `brand`，与 `blocks` 同级。把下列说明文字替换为本期已核对的地址及分工。只有获准试排时才添加 `"allow_pending": true`，将未知姓名设为 `null`。
+
+```json
+{
+  "title": "本期标题",
+  "blocks": ["这里仅放正文组件"],
+  "brand": {
+    "opening": "本期图库中的刊头 HTTPS 地址",
+    "follow": "本期图库中的关注尾图 HTTPS 地址",
+    "credits": {"美编": "本期美编", "责编": "本期责编", "审核": "本期审核"}
+  }
+}
+```
+
+运行 `python -B -X utf8 scripts/native.py "整稿.json" --article -o "校对/稿件.html"`。它会调用 `apply_brand()` 及 `verify_brand()`，再生成校对页。校验不通过时修正输入，保留 `--article`。纯正文打样可单独生成片段，片段不能代替整稿验收。
+
+## 核对两侧黄线
+
+- 调用 `apply_brand()` 后已经包含完整落款，不再追加。仅修已有秀米稿的一行时，调用 `brand.nameplate()` 替换原落款，保留原署名和尾图。独立 HTML 新排使用 `brand.nameplate_html()` 生成同款行。沿用已排好的合规落款时只核对一次。
+- 白底三栏。中间原生文字「南大研会」为 16 px、加粗、`#6A005F`，左右各空 10 px。左右栏各一条 `#EBD089` 浅金黄线，高 2 px，平分剩余宽度，垂直对齐文字中线。由布局列的实线边框绘制，不靠空格背景、破折号、下划线或图片。窄屏下字不换行，线随宽度伸缩。
+- `verify_brand(data, opening=..., follow=...)` 可以再次检查本地整稿。生成前校验结构，保存后在同一篇预览中逐侧核对实际画面。记录左线、字色字号、右线、当期分工、动态码的核验结果。漏线就替换完整三栏并保存重开。只有文字和图片清单时，标记画面未核验。
 
 ## 关注码的核验范围
 

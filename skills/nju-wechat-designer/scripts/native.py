@@ -158,8 +158,19 @@ def inventory(data):
             slidesizes.append(len(n['col1']['items']))
     return {"parts":len(data['slices']),"components":len(ids),"text":texts,"images":images,"links":links,"pages":slidesizes}
 
-def proof(data,title='图文'):
+def _brand():
+    # Lazy import: brand.py also uses the low-level component builders in this module.
+    if __package__:
+        from . import brand
+    else:
+        import brand
+    return brand
+
+def proof(data,title='图文',*,article=False):
     meta=inventory(data)
+    # A standalone chapter need not contain a masthead. A credits block does indicate a full draft.
+    if article or _brand().has_credits(meta['text']):
+        _brand().verify_brand(data)
     encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
     info='　'.join((f"{meta['parts']} 个顶层版块",f"{len(meta['images'])} 个图片组件",f"{sum('editableSVG' in n for n in walk(data['slices']))} 个 SVG 组件",f"{len(meta['pages'])} 组横滑",f"{len(set(meta['links']))} 个链接"))
     return f'''<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
@@ -170,9 +181,10 @@ pre{{max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;f
 <p>{info}</p><details><summary>查看原生组件数据</summary><pre>{encoded}</pre></details>
 <p>这是为图文编辑器准备的本地校对页。请核对上方的版块和素材数量。组件需要通过秀米专用剪贴板格式传入，直接复制普通文本会显示代码。</p><code>{MIME}</code></html>'''
 
-def write_proof(p,data,title):
+def write_proof(p,data,title,*,article=False):
     p=Path(p)
-    with p.open("x",encoding="utf-8") as f: f.write(proof(data,title))
+    content=proof(data,title,article=article)
+    with p.open("x",encoding="utf-8") as f: f.write(content)
     return p
 
 
@@ -260,21 +272,32 @@ def convert(b):
     return _convert(b,"block",1,False)
 
 def build(plan):
-    if not isinstance(plan,dict) or set(plan)-{"title","blocks"}:
-        raise ValueError("输入文件只含 title 和 blocks，标题、摘要、封面需在编辑器单独设置")
+    if not isinstance(plan,dict) or set(plan)-{"title","blocks","brand"}:
+        raise ValueError("输入文件只含 title、blocks 和可选的 brand，标题、摘要、封面需在编辑器单独设置")
     if "title" in plan and not isinstance(plan["title"],str): raise ValueError("title 须为字符串")
-    return pack(_blocks(plan.get("blocks"),"blocks",1,False))
+    parts=_blocks(plan.get("blocks"),"blocks",1,False)
+    if "brand" in plan:
+        b=plan["brand"]
+        required={"opening","follow","credits"}
+        if not isinstance(b,dict) or not required<=set(b) or set(b)-required-{"allow_pending"}:
+            raise ValueError("brand 须提供 opening、follow、credits，获准试排时可加 allow_pending")
+        parts=_brand().apply_brand(parts,b["opening"],b["follow"],b["credits"],
+                                   allow_pending=b.get("allow_pending",False))
+    return pack(parts)
 
 def main():
     parser=argparse.ArgumentParser(description="制作秀米可编辑组件本地校对页，无网络访问。")
     parser.add_argument("plan",type=Path,help="UTF-8 JSON，见 references/native.md")
+    parser.add_argument("--article",action="store_true",help="本号整稿。要求 brand 参数并自动调用 apply_brand()，不接受手写首尾")
     parser.add_argument("-o","--output",required=True,type=Path,help="尚不存在的本地 .html 校对页")
     args=parser.parse_args()
     try:
         if args.output.suffix.lower()!='.html': raise ValueError("请输出 .html 校对页")
         plan=json.loads(args.plan.read_text(encoding="utf-8-sig"))
+        if args.article and (not isinstance(plan,dict) or "brand" not in plan):
+            raise ValueError("整稿缺少 brand。提供本期刊头、尾图地址和分工，由 apply_brand() 统一组装")
         data=build(plan); meta=inventory(data)
-        write_proof(args.output,data,plan.get('title') or '图文校样')
+        write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan)
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
     except RecursionError:
         parser.error(f"输入嵌套过深，版块最多允许 {_MAX_LEVEL} 层")

@@ -4,6 +4,9 @@ const fs = require('node:fs'), path = require('node:path');
 const core = require('./wechat_preflight.cjs');
 const {webkit,chromium} = require(process.argv[2]);
 const options = JSON.parse(fs.readFileSync(0,'utf8'));
+if (options.automation !== true && options.dual !== true) throw Error('独立测试需要 --automation 或 --dual');
+if (options.backend === 'edge' && process.platform !== 'win32') throw Error('仅 Windows 诊断可调用系统 Edge');
+if (options.backend === 'iab') throw Error('Codex 内置标签由当前会话操作，不能由 Playwright 启动');
 const {plan,local}=options;
 const assets = new Map(), stats = {matched:0,placeholder:0,skipped:0,styleAssets:0};
 if(options.localPreview){
@@ -442,7 +445,7 @@ async function suite(name,lib,launch={}){
     if(process.env.NJU_QA_DEBUG==='1')console.error(name,err.message?.slice(0,220));
     const reason=launch.channel==='msedge'
       ?'系统 Microsoft Edge 无法启动。请确认已安装稳定版且允许本机自动化测试。不会自动安装其他浏览器。'
-      :'Playwright 引擎不可用，请检查运行环境并执行 --prepare'+(options.dual?' --dual':'')+'。';
+      :'Playwright 引擎不可用，请检查运行环境并执行 --prepare'+(options.dual?' --dual':' --automation')+'。';
     runs.push({engine:name,width:null,input:'-',status:'unavailable',errors:[{reason}]});
   }finally{if(b)await b.close()}
   return runs;
