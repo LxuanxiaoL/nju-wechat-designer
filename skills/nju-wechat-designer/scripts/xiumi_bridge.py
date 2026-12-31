@@ -102,7 +102,7 @@ def main(argv=None):
     parser.add_argument('--layout', choices=sorted(body_layout.LAYOUTS), help='与 --paper 配合')
     parser.add_argument('--title', required=True, help='本篇工作标题')
     parser.add_argument('--preflight', required=True, type=Path, help='本篇检查.json')
-    parser.add_argument('--images', type=Path, nargs='+', default=[], help='实际上传的图片文件或专用目录')
+    parser.add_argument('--images', type=Path, nargs='+', default=[], help='实际上传的正文图片文件或专用目录，分享封面拼图在封面栏另行导入')
     parser.add_argument('--client', choices=('auto', 'antigravity'), default='auto',
                         help='Antigravity 整稿只在秀米粘贴一次。检查记录 tool 已注明 Antigravity 时自动识别')
     parser.add_argument('--clipboard', choices=('web', 'direct'), default='web',

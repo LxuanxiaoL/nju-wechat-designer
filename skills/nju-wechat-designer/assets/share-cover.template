@@ -62,7 +62,7 @@ async function compose() {
   }
   statusLine.textContent=(mark ? '两版印章均为 '+config.positions[0][2]+' px，横版距顶 '+config.positions[0][1]
     +' px，方版距顶 '+config.positions[1][1]+' px。请检查印章与顶边、标题的留白。' : '两版均未加印章。')
-    +'下载三张 PNG 直接交付，无需在秀米设置封面。';
+    +'下载并交付三张 PNG。秀米稿仅将拼图导入秀米并设为本篇封面，保存后重开核对。';
 }
 compose().catch(error => {statusLine.textContent='合成失败。'+error.message;});
 </script>

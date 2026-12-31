@@ -48,15 +48,16 @@ def read_image(path):
     return data
 
 
-def manifest(inputs):
-    """Only article assets belong in a Xiumi upload or gallery check."""
+def manifest(inputs, *, allow_cover=False):
+    """Keep body checks separate from a single, explicit cover upload."""
     if __package__:
-        from .share_cover import FILES
+        from . import share_cover
     else:
-        from share_cover import FILES
-    delivery_only = {name.casefold() for name in FILES}
+        import share_cover
+    wide, square, pair = (name.casefold() for name in share_cover.FILES)
+    entries = list(map(Path, inputs))
     result, size, seen = [], 0, set()
-    for entry in map(Path, inputs):
+    for entry in entries:
         if entry.is_symlink():
             raise ValueError('请使用实际上传文件，不跟随链接')
         paths = ([p for p in sorted(entry.iterdir()) if p.suffix.lower() in SUFFIXES and
@@ -66,8 +67,13 @@ def manifest(inputs):
         for path in paths:
             # Duplicate downloads can have a browser-generated " (1)" suffix.
             name = re.sub(r' ?\(\d+\)(?=\.png$)', '', path.name.casefold())
-            if name in delivery_only:
-                raise ValueError('分享封面只交给用户，请从秀米素材中移除横封、方封与拼图，保留文内首图')
+            if name in (wide, square):
+                raise ValueError('分享封面只上传拼图，横版和方版单图留作交付')
+            if name == pair:
+                if not allow_cover or len(entries) != 1 or path != entry:
+                    raise ValueError('分享封面拼图须单独选文件上传，不能混入正文素材或通过目录批量选择')
+                data = share_cover.read_pair(path)
+                return [{'name': path.name, 'key': file_key(data)}]
             if path.absolute() in seen:
                 continue
             seen.add(path.absolute())

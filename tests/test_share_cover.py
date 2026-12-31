@@ -105,14 +105,42 @@ class SharingCover(unittest.TestCase):
         with self.assertRaises(ValueError):
             cover.positions(False, None, 23)
 
-    def test_share_files_stay_out_of_xiumi_uploads(self):
+    def test_pair_can_only_be_uploaded_separately(self):
+        data = drawing(cover.PAIR, (238, 227, 244))
+        for name in (cover.FILES[2], "分享封面-1283x383 (1).PNG"):
+            folder = self.root / name.replace(".","_")
+            folder.mkdir()
+            pair = folder / name
+            pair.write_bytes(data)
+            self.assertEqual(workbuddy_upload.batch([pair]), '"' + str(pair.resolve()) + '"')
+            self.assertEqual(manuscript.manifest([pair], allow_cover=True),
+                             [{"name": name, "key": manuscript.file_key(data)}])
+            with self.assertRaisesRegex(ValueError, "分享封面"):
+                manuscript.manifest([pair])
+            with self.assertRaisesRegex(ValueError, "分享封面"):
+                manuscript.manifest([folder], allow_cover=True)
+            with self.assertRaisesRegex(ValueError, "分享封面"):
+                manuscript.manifest([pair, self.wide], allow_cover=True)
+            pair.write_bytes(self.square.read_bytes())
+            with self.assertRaisesRegex(ValueError, "1283×383"):
+                workbuddy_upload.batch([pair])
+            pair.write_bytes(data[:-12])
+            with self.assertRaisesRegex(ValueError, "1283×383"):
+                workbuddy_upload.batch([pair])
+
+    def test_share_files_stay_out_of_body_and_mixed_uploads(self):
         self.assertIn("直接交给用户", cover.reminder(True))
-        self.assertIn("不在秀米设置", cover.reminder(False))
+        for stamped in (True, False):
+            self.assertIn("拼图导入秀米", cover.reminder(stamped))
+            self.assertIn("保存后重开核对", cover.reminder(stamped))
         self.assertEqual(len(manuscript.manifest([self.wide])), 1)
         self.assertIn(self.wide.name, workbuddy_upload.batch([self.wide]))
         for name in (*cover.FILES, "分享方封-383x383 (1).png"):
             cover_path = self.root/name
             cover_path.write_bytes(self.square.read_bytes())
+            if name != cover.FILES[2]:
+                with self.assertRaisesRegex(ValueError, "分享封面"):
+                    workbuddy_upload.batch([cover_path])
             with self.assertRaisesRegex(ValueError, "分享封面"):
                 manuscript.manifest([self.root])
             with self.assertRaisesRegex(ValueError, "分享封面"):
@@ -132,6 +160,7 @@ class SharingCover(unittest.TestCase):
             self.assertEqual(config["positions"], [[426,18,47],[168,55,47]] if stamp else [])
             self.assertNotIn(str(self.root), html)
             self.assertNotIn("fetch(", html)
+            self.assertIn("拼图导入秀米", html)
             self.assertIn("default-src 'none'", html)
             with self.assertRaises(FileExistsError):
                 cover.export(self.wide, self.square, self.root/str(stamp), stamped=False, browser=True)
@@ -175,6 +204,7 @@ class SharingCover(unittest.TestCase):
             for p in paths:
                 with Image.open(p) as im:
                     pictures.append(im.convert("RGB"))
+            self.assertIn(cover.FILES[2], workbuddy_upload.batch([paths[2]]))
             wide, square, pair = pictures
             self.assertEqual([im.size for im in pictures], [(900,383),(383,383),(1283,383)])
             self.assertEqual(pair.crop((0,0,900,383)).tobytes(),wide.tobytes())

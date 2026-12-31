@@ -73,7 +73,8 @@ def from_plan(plan):
 def reminder(stamped):
     rule = ("两版印章水平居中，按构图选同一个 38–50 px 尺寸。各自在画面顶边与标题文字之间自主选高度，不固定顶距。" if stamped
             else "本期供稿或来源未命中校级研会名称，两版均不加印章。")
-    return ("收尾直接交给用户 900×383 横封、383×383 方封和左横右方 1283×383 拼图。分享封面不上传、不在秀米设置。"
+    return ("收尾将左横右方 1283×383 拼图、900×383 横封、383×383 方封直接交给用户。"
+            "秀米稿只将拼图导入秀米，选作本篇封面，保存后重开核对。分享图不插入正文。"
             "两版主标题优先用生图模型生成艺术字，与文内首图协调。正式新闻稿可自行选黑体、宋体等。逐字核对成图。" + rule)
 
 
@@ -125,6 +126,14 @@ def _image(path, expected):
     if data.startswith(b"\xff\xd8\xff"):
         return "jpeg", data
     raise ValueError("仅接受已经排好标题的 PNG 或 JPEG 封面")
+
+
+def read_pair(path):
+    """Read a standalone exported cover without requiring Pillow or opening a browser."""
+    kind, data = _image(path, PAIR)
+    if kind != "png" or b"IDAT" not in data or not data.endswith(b"\0\0\0\0IEND\xae\x42\x60\x82"):
+        raise ValueError("请使用完整的 1283×383 分享封面拼图 PNG")
+    return data
 
 
 def _compose(images, stamps, Image):
@@ -231,7 +240,7 @@ def main(argv=None):
         if len(files) == 1:
             print("尚未导出成图。请在内置浏览器打开本地合成页，下载三张 PNG 并核对。")
         else:
-            print("已导出三张 PNG。查看缩略图并核对题字及用印留白，直接交付三张成图，无需设置秀米封面。")
+            print("已在本地导出三张 PNG。请核对题字、用印和留白。秀米稿还需将拼图导入秀米并选作本篇封面，保存后重开核对。")
         for file in files:
             print(file)
     except FileExistsError:

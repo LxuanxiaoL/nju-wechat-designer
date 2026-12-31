@@ -42,7 +42,7 @@ def batch(files):
     value = ' '.join('"' + str(p) + '"' for p in resolved)
     if len(value.encode('utf-16-le')) > 30000:
         raise ValueError('路径合计过长，请分批')
-    manuscript.manifest(resolved)
+    manuscript.manifest(resolved, allow_cover=True)
     return value
 
 
@@ -199,7 +199,7 @@ def main(argv=None):
     act.add_argument('--fill', nargs=2, type=int, metavar=('HWND', 'PID'), help='本次检查返回的窗口和进程')
     parser.add_argument('--title')
     parser.add_argument('--preflight', type=Path)
-    parser.add_argument('--images', nargs='+', type=Path)
+    parser.add_argument('--images', nargs='+', type=Path, help='正文图片一批，或单独指定 1283×383 分享封面拼图')
     parser.add_argument('--submit', action='store_true', help='确认路径完全一致后点击一次打开')
     args = parser.parse_args(argv)
     try:
@@ -222,7 +222,7 @@ def main(argv=None):
                 break
             time.sleep(0.1)
         print('窗口仍在，请检查提示。' if api.alive(d.window) else '窗口已关闭。',
-              '仅发起一次选择，须在本篇图库核对上传结果，勿重复提交。')
+              '仅发起一次选择，须在本篇图库核对上传结果，勿重复提交。上传拼图后还要在封面栏选用并保存重开核对。')
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
 
