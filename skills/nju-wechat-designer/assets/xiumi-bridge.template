@@ -126,7 +126,9 @@ function inspect(raw) {
 function counts(r) {
   return '顶层 ' + r.top + ' 组 · 组件 ' + r.rows.length + ' · 文字 ' + r.text + ' · 图片 '
     + r.images.length + ' · SVG ' + r.svg + ' · 链接 ' + r.links
-    + (r.pages.length ? ' · 横滑页数 ' + r.pages.join(' / ') : '');
+    + (r.pages.length ? ' · 横滑页数 ' + r.pages.join(' / ') : '')
+    + (r.images.length > 1 ? '。两张横图禁止静态并排，请上下排或确认能横滑' : '')
+    + (r.links ? '。逐处核对 ' + r.links + ' 个入口的插画箭头或明确点击文字，滑动提示不能代替' : '');
 }
 function compare(a, b) {
   for (let i = 0; i < Math.max(a.rows.length, b.rows.length); i++) {

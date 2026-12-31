@@ -120,10 +120,16 @@ def caption(lines,style=None,box=None,link=None,*,news=False):
     """图注不跟随正文缩进。普通稿继续使用本期设计。"""
     return text(lines,{**(style or {}),"textIndent":"0"},box,link,role="caption",news=news)
 
-def picture(src,style=None,box=None,link=None):
+def picture(src,style=None,box=None,link=None,*,size=None):
     p={"_comp":comp("image/img-autowidth","crop-image-merged",{"textAlign":"center","lineHeight":"0",**(box or {})}),
        "img1":{"type":"image","src":valid_url(src,image=True),"style":{"width":"100%",**(style or {})},"constraint":{}}}
     if link: p["_comp"]["link"]=[{"href":valid_url(link)}]
+    if size is not None:
+        if (not isinstance(size, (list, tuple)) or len(size) != 2 or
+                any(type(v) not in (int, float) or not 0 < v < float("inf") for v in size)):
+            raise ValueError("图片 size 须为实际宽、高两个有限正数")
+        p = _FlowBlock(p, None)
+        p.image_size = tuple(size)
     return p
 
 class _FlowBlock(dict):
@@ -131,6 +137,7 @@ class _FlowBlock(dict):
     def __init__(self, data, role):
         super().__init__(data)
         self.role = role
+        self.image_size = getattr(data, "image_size", None)
         self.section = getattr(data, "section", None)
         self.theme_color = getattr(data, "theme_color", None)
 
@@ -152,9 +159,9 @@ def in_section(component, section, *, theme_color=None):
     return result
 
 
-def photo(src, style=None, box=None, link=None):
+def photo(src, style=None, box=None, link=None, *, size=None):
     """正文实拍，插画、装饰、首图和无缝拼接仍用 picture。"""
-    return _FlowBlock(picture(src, style, box, link), "photo")
+    return _FlowBlock(picture(src, style, box, link, size=size), "photo")
 
 
 def _vertical_px(style, prop, side):
@@ -281,7 +288,7 @@ def crop(src,size,rect,link=None):
     # The anchor wrapping a linked image can cap it at the frame width.
     # Enlarge the inner column first and clip only the outside frame.
     width=pct(100*iw/w)
-    frame=wrap([picture(src,link=link)],{**bounds,"lineHeight":0,"padding":"0",
+    frame=wrap([picture(src,link=link,size=(w,h))],{**bounds,"lineHeight":0,"padding":"0",
         "width":width,"maxWidth":width,"minWidth":width,"backgroundColor":"transparent"})
     return wrap([frame],{"overflow":"hidden","lineHeight":"0"})
 
@@ -386,7 +393,7 @@ def inventory(data):
             texts+=z.lines; links+=z.links
         if 'img1' in n:
             images.append(valid_url(n['img1']['src'],image=True))
-            for item in n['_comp'].get('link',[]): links.append(valid_url(item['href']))
+        for item in n['_comp'].get('link',[]): links.append(valid_url(item['href']))
         if n['_comp']['tplId'].endswith("/horizontal") or n.get('col1',{}).get('style',{}).get('scrollSnapType'):
             slidesizes.append(len(n['col1']['items']))
     return {"parts":len(data['slices']),"components":len(ids),"text":texts,"images":images,"links":links,"pages":slidesizes}
@@ -432,12 +439,15 @@ def proof(data,title='图文',*,article=False,layout="documentary",news=False):
         raise ValueError("整稿加粗用色与排版分区不符，请调用 native.pack(items, layout=layout) 后重新校对")
     if whole or news:
         report=_layout().check_native(data,layout=layout,title=title,article=whole,news=news).require()
-        if layout!="standard":
-            visual="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
+        visual="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
+    else:
+        media = _layout().check_media(data).require()
+        if media.manual:
+            visual = "<p>" + html.escape("。".join(media.manual)) + "</p>"
     if whole:
         visual += "<p>" + html.escape(cover_reminder(data, layout)) + "</p>"
     encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
-    info='　'.join((f"{meta['parts']} 个顶层版块",f"{len(meta['images'])} 个图片组件",f"{sum('editableSVG' in n for n in walk(data['slices']))} 个 SVG 组件",f"{len(meta['pages'])} 组横滑",f"{len(set(meta['links']))} 个链接"))
+    info='　'.join((f"{meta['parts']} 个顶层版块",f"{len(meta['images'])} 个图片组件",f"{sum('editableSVG' in n for n in walk(data['slices']))} 个 SVG 组件",f"{len(meta['pages'])} 组横滑",f"{len(meta['links'])} 处链接入口"))
     return f'''<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <meta name=referrer content=no-referrer><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
 <title>{html.escape(title)} · 秀米原生组件</title><style>*{{box-sizing:border-box}}body{{font:16px/1.9 system-ui,sans-serif;background:#fcf7ee;color:#3a4943;margin:10vh auto;max-width:760px;padding:22px}}
@@ -479,8 +489,8 @@ _FIELDS={"paragraph":{"lines"},"caption":{"lines"},"text":{"lines"},"photo":{"sr
          "standard_lead":{"crest","items"},"standard_heading":{"lines"},"standard_panel":{"items"}}
 _MAX_LEVEL=32
 
-def _checked(path,fn,*args):
-    try: return fn(*args)
+def _checked(path,fn,*args,**kwargs):
+    try: return fn(*args,**kwargs)
     except ValueError as err: raise ValueError(f"{path} {err}") from err
 
 def _blocks(items,path,level,in_slide,doc_align=None,news=False,standard=False):
@@ -513,6 +523,7 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
         allowed={"type"} if t=="standard_lead" else {"type","variant"}
         if t=="standard_heading": allowed.update(("style","box"))
     if t in ("paragraph","caption","text","photo","picture","crop"): allowed.add("link")
+    if t in ("photo", "picture"): allowed.add("size")
     missing=_FIELDS[t]-set(b)
     extra=set(b)-allowed-_FIELDS[t]
     if missing: raise ValueError(f"{path} 的 {t} 缺少字段 {', '.join(sorted(missing))}")
@@ -545,7 +556,8 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
         if t=="caption":
             return caption(lines,s,a,link,news=news)
         return text(lines,s,a,link,role="label" if news else None)
-    if t in ("picture","photo"): return _checked(path+".src",photo if t=="photo" else picture,b["src"],s,a,link)
+    if t in ("picture","photo"):
+        return _checked(path, photo if t=="photo" else picture, b["src"], s, a, link, size=b.get("size"))
     if t=="crop":
         for name,count in (("size",2),("rect",4)):
             values=b[name]
@@ -602,6 +614,8 @@ def build(plan):
     result=pack(parts, layout=layout)
     if "brand" in plan or "layout" in plan or news:
         _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title"),news=news).require()
+    else:
+        _layout().check_media(result).require()
     return result
 
 def main():
@@ -621,7 +635,7 @@ def main():
         data=build(plan); meta=inventory(data)
         write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan,
                     layout=plan.get("layout","documentary"),preflight=args.preflight,news=plan.get("news",False))
-        print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
+        print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(meta['links'])} 处链接入口，横滑页数 {meta['pages']}")
         if "brand" in plan:
             print(cover_reminder(data, plan.get("layout", "documentary")))
         if "brand" in plan and plan.get("layout", "documentary") in ("documentary","standard"):

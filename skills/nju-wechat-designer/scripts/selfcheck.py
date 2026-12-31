@@ -272,6 +272,14 @@ def check_hybrid():
     bad, _ = page_review.review(375, 812, 153, [(0, 0, 14, 14)])
     good, _ = page_review.review(375, 812, 406, [(15, 15, 15, 15)])
     verify(len(bad) == 2 and not good, "标题封面或框外铺底的实测检查失效")
+    src = "https://img.xiumi.us/local-test/media.png"
+    group = [native.photo(src, size=(16, 9)), native.picture(src, size=(4, 3))]
+    verify(audit.check_media(native.pack([native.row([[p] for p in group])])).issues
+           and not audit.check_media(native.pack([native.slides(group)])).issues,
+           "静态双横图与横滑图组区分失效")
+    verify(page_review.interactions(links=2, cues=["arrow", "missing"])[0]
+           and not page_review.interactions(links=2, cues=["arrow", "text"])[0],
+           "逐个链接入口的可见提示检查失效")
     runs = [{"text": "报名，"}, {"text": "报名", "bold": True}, {"text": "。"}]
     opening = native.in_section(native.wrap([native.paragraph(runs),
                                             native.paragraph(runs, theme_color="#752144")]),
@@ -460,6 +468,7 @@ def check():
     print("已核对分享封面尺寸、校院供稿、创意稿用印、印章原件、两版同尺寸水平居中和独立顶距。")
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对正文局部加粗、开头和结尾部分多段着色、同底色加深和中间段落原字色。")
+    print("已核对静态双横图、横滑区分和逐处点击提示检查。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、独立题签、白底正文框和 90% 图文栏。")
     print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与纪实稿段首及非标带字封面、无框前言和正文框检查。")
     print("已核对秀米本机页的复制与回读代码、两份品牌原件的文件标记。没有操作系统剪贴板或上传图片。")

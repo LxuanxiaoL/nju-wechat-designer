@@ -31,6 +31,8 @@ function paste(id) {
 }
 const config = JSON.parse(code.match(/const config = (.*);/)[1]);
 vm.runInNewContext(code, {document}, {timeout:2000});
+assert.match(el('summary').textContent, /两张横图禁止静态并排/);
+assert.match(el('summary').textContent, /逐处核对 2 个入口的插画箭头或明确点击文字/);
 if (config.direct) {
   // No preceding button click for the direct path.
   dt.setData(config.mime, config.payload);

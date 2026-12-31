@@ -40,6 +40,8 @@ class Report:
         lines = [stats]
         for name, rows in self.issues.items():
             unit = "图片" if name.startswith("框内配图") else "文字段"
+            if name.startswith("两张横图"):
+                unit = "图组"
             lines.append(f"{name} {len(rows)} 处（{unit} {', '.join(map(str, rows))}）")
         if self.manual:
             notes = [v for v in self.manual if not v.startswith("文字段 ")]
@@ -52,6 +54,8 @@ class Report:
     def require(self):
         if self.issues:
             guide = "standard-layout" if self.layout == "standard" else "hybrid-layout"
+            if any(k.startswith("两张横图") for k in self.issues):
+                guide = "review"
             raise ValueError("正文排版需调整。" + self.summary() + f"。请看 references/{guide}.md")
         return self
 
@@ -225,13 +229,16 @@ def _skeleton(nodes):
     """Project native components onto a private analysis tree. Never export this as article HTML."""
     for node in nodes:
         marker = ' data-native-text="1"' if "txt1" in node else ''
+        if node["_comp"].get("link"):
+            marker += f' data-native-links="{len(node["_comp"]["link"])}"'
         yield '<section' + marker + ' style="' + _style_dict(node["_comp"].get("style")) + '">'
         for key, cell in node.items():
             if key == "_comp" or not isinstance(cell, dict):
                 continue
             typ = cell.get("type")
             if typ == "group" or key.startswith("col"):
-                yield '<section style="' + _style_dict(cell.get("style")) + '">'
+                slide = ' data-native-slides="1"' if node["_comp"].get("tplId", "").endswith("/horizontal") else ''
+                yield '<section' + slide + ' style="' + _style_dict(cell.get("style")) + '">'
                 yield from _skeleton(cell["items"])
                 yield "</section>"
             elif typ == "text":
@@ -241,10 +248,105 @@ def _skeleton(nodes):
             elif typ in ("image", "editable-svg"):
                 if typ == "image":
                     src = escape(str(cell.get("src") or ""), quote=True)
-                    yield f'<img src="{src}" style="{_style_dict(cell.get("style"))}">'
+                    size = getattr(node, "image_size", None)
+                    dimensions = f' data-w="{size[0]}" data-h="{size[1]}"' if size else ''
+                    yield f'<img src="{src}"{dimensions} style="{_style_dict(cell.get("style"))}">'
                 else:
                     yield "<svg></svg>"
         yield "</section>"
+
+def _landscape(img):
+    """Use identifiable dimensions only. WeChat data-ratio is height / width."""
+    for w, h in (("width", "height"), ("data-w", "data-h")):
+        width, height = img.attr.get(w, ""), img.attr.get(h, "")
+        if w == "width":
+            a, b = img.style.get(w, ""), img.style.get(h, "")
+            if a.endswith("px") and b.endswith("px"):
+                width, height = a, b
+        if all(re.fullmatch(r"\d{1,10}(?:\.\d+)?(?:px)?", v) and _number(v) > 0 for v in (width, height)):
+            return _number(width) > _number(height)
+    ratio = img.attr.get("data-ratio", "")
+    if re.fullmatch(r"\d*(?:\.\d+)?", ratio) and _number(ratio) > 0:
+        return _number(ratio) < 1
+    return None
+
+
+def _scrolls(node):
+    overflow = node.style.get("overflow-x", node.style.get("overflow", "")).lower().split()
+    return node.attr.get("data-native-slides") or (overflow and overflow[0] in ("auto", "scroll", "overlay"))
+
+
+def _media(report, nodes, sheets):
+    """Detect definite static rows. Embedded cues and actual scrolling need visual review."""
+    links = sum(1 for n in nodes if n.tag in ("a", "area") and
+                (n.attr.get("href") or n.attr.get("xlink:href")))
+    links += sum(int(n.attr["data-native-links"]) for n in nodes
+                 if re.fullmatch(r"[0-9]{1,6}", n.attr.get("data-native-links", "")))
+    if links:
+        report.manual.append(f"按出现顺序核对 {links} 处链接入口，每处须有指向它的插画箭头或明确点击文字，滑动提示不能代替")
+    # Track only the images in each immediate column, never count two stacked
+    # photos within a single column as a side-by-side pair.
+    pictures = {}
+    groups = 0
+    uncertain, scrollers = [], False
+    for node in reversed(nodes):
+        if node.tag == "img":
+            pictures[node] = _landscape(node)
+            continue
+        shapes = [pictures[c] for c in node.children if c in pictures]
+        if shapes:
+            pictures[node] = shapes[0] if len(shapes) == 1 else None
+    for node in nodes:
+        columns = [c for c in node.children if c in pictures]
+        if len(columns) < 2:
+            continue
+        style = node.style
+        display = style.get("display", "").lower()
+        flow = style.get("flex-direction", style.get("flex-flow", "row")).lower()
+        if _scrolls(node) or (node.parent and len(node.parent.children) == 1 and _scrolls(node.parent)):
+            scrollers = True
+            continue
+        # A flex/grid container lays out its children even when the img
+        # elements themselves are inline and their text inherits nowrap.
+        flex = display in ("flex", "inline-flex")
+        if flex and "column" in flow:
+            continue
+        table = node.tag == "tr" or display == "table-row"
+        grid = display in ("grid", "inline-grid") and re.fullmatch(
+            r"(?:repeat\(\s*(?:[2-9]|\d{2,})\s*,.+\)|(?:[\d.]+(?:fr|%|px)\s+)+[\d.]+(?:fr|%|px))",
+            style.get("grid-template-columns", ""))
+        inline = display not in ("grid", "inline-grid") and all(
+            c.style.get("display", "") in ("inline-block", "inline-flex") or
+            (c.tag in ("img", "a") and c.style.get("display", "inline") == "inline")
+            for c in columns)
+        if not (flex or table or grid or inline):
+            continue
+        groups += 1
+        known = [pictures[c] for c in columns]
+        if sum(v is not False for v in known) < 2:
+            continue
+        wraps = flex and "wrap" in style.get("flex-wrap", flow).replace("nowrap", "")
+        if sheets or wraps or (inline and not (flex or table or grid or style.get("white-space") == "nowrap")):
+            uncertain.append(groups)
+        elif known.count(True) >= 2:
+            report.issues.setdefault("两张横图禁止静态并排，请上下排或改为真实横滑", []).append(groups)
+        else:
+            uncertain.append(groups)
+    if uncertain:
+        report.manual.append(f"候选并排图组 {', '.join(map(str, uncertain))} 需看实图量宽高，禁止两张横图静态并排")
+    if scrollers:
+        report.manual.append("滑到下一张与末张再滑回，确认图组确实能横滑，逐页核对点击提示")
+
+
+def check_media(data):
+    """A partial native proof can be audited without requiring a whole article."""
+    parser = _Text()
+    parser.feed("".join(_skeleton(data["slices"])))
+    parser.close()
+    report = Report("creative")
+    _media(report, list(il.walk(parser.root, body=True)), parser.sheets)
+    return report
+
 
 def _space(style):
     values = _expand(style.get("padding", "0"))
@@ -584,6 +686,7 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
     groups = list(rows.values())[:report.count]
     if any(n.tag in ("img", "svg", "image", "canvas") for n in nodes):
         report.manual.append("图片、SVG 内字与图注")
+    _media(report, nodes, parser.sheets)
     if parser.sheets:
         report.manual.append("样式表与最终显示")
     if news and report.footer > 1:
