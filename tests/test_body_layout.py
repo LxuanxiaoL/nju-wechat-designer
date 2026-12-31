@@ -146,15 +146,15 @@ class BodyLayoutTests(unittest.TestCase):
         self.assert_rejected(layout.check_html('<p>南大研会</p>' + FRAME + footer), 1)
 
     def test_native_brand_is_verified_before_excluding_it(self):
-        heading = native.text("运动季", {"fontSize": "24px", "backgroundColor": "#ffe8db"})
-        framed = native.wrap([native.text("赛程")],
+        heading = native.picture(PHOTO + "cover-with-title.png")
+        framed = native.wrap([native.paragraph("赛程")],
                              {"border": "1px solid #df7868", "padding": "16px", "backgroundColor": "#fff"},
                              {"backgroundColor": "#ffe8db", "padding": "14px"})
         parts = brand.apply_brand([heading, framed], PHOTO + "head.gif", PHOTO + "tail.gif",
                                   {"美编": None, "责编": None, "审核": None}, allow_pending=True)
         paper = native.pack(parts)
         result = layout.check_native(paper).require()
-        self.assertEqual((result.count, result.footer), (2, 4))
+        self.assertEqual((result.count, result.footer), (1, 4))
         del parts[-1]["col1"]["items"][0]["col3"]
         with self.assertRaises(ValueError):
             layout.check_native(paper)

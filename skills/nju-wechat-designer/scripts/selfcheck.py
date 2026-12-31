@@ -242,7 +242,8 @@ def check_standard_layout():
     verify(col["style"]["borderWidth"] == "1px 6px 6px 1px" and
            col["style"]["padding"] == "16px 23px" and mark["img1"]["style"]["width"] == "40%"
            and body["txt1"]["style"]["fontSize"] == "14px" and
-           body["txt1"]["style"]["lineHeight"] == 2 and
+           body["txt1"]["style"]["lineHeight"] == 2 and body["txt1"]["style"]["textIndent"] == "2em" and
+           standard_layout.body("居中", center=True)["txt1"]["style"]["textIndent"] == "0" and
            line["img1"]["style"]["width"] == "70%" and duo["img1"]["style"]["width"] == "30%",
            "标准模版导语或徽记参数有误")
     inventory = native.inventory(native.pack([lead, line, duo]))
@@ -279,8 +280,9 @@ def check_brand():
     cfg = dict(opening=base+"opening.gif", follow=base+"follow.gif",
                credits={"美编": None, "责编": None, "审核": None}, allow_pending=True)
     data = native.build({"blocks": [
-                        {"type": "text", "lines": "本期标题", "style": {"fontSize": "24px",
-                         "textAlign": "center", "backgroundColor": "#edf7fa"}},
+                        {"type": "picture", "src": base+"cover-with-title.png"},
+                        {"type": "paragraph", "lines": "本期导语",
+                         "box": {"padding": "16px", "backgroundColor": "#edf7fa"}},
                         {"type": "group", "items": ["本期正文"],
                         "box": {"padding": "12px 4%", "backgroundColor": "#edf7fa"},
                         "style": {"padding": "16px", "border": "1px solid #4d62b1",
@@ -368,7 +370,7 @@ def check():
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
-    print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与非标纪实稿的封面和两层间距检查。")
+    print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与纪实稿段首及非标带字封面、无框前言和正文框检查。")
     print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")

@@ -1,4 +1,4 @@
-"""离线检查非标正文的实际文字底色和局部文字框。不执行网页，不回显原文。"""
+"""离线检查纪实稿段首、非标首页图、文字底色和局部文字框。不执行网页，不回显原文。"""
 from __future__ import annotations
 
 import argparse
@@ -50,7 +50,8 @@ class Report:
 
     def require(self):
         if self.issues:
-            raise ValueError("正文排版需调整。" + self.summary() + "。请看 references/hybrid-layout.md")
+            guide = "standard-layout" if self.layout == "standard" else "hybrid-layout"
+            raise ValueError("正文排版需调整。" + self.summary() + f"。请看 references/{guide}.md")
         return self
 
 
@@ -59,9 +60,16 @@ class _Text(il.HTML):
         super().__init__()
         self.pieces = []
 
+    def handle_starttag(self, tag, attrs):
+        parent = self.stack[-1]
+        super().handle_starttag(tag, attrs)
+        if tag == "img":
+            # Keep image/text order even when both are in a single paragraph.
+            self.pieces.append((parent.children[-1], None))
+
     def handle_data(self, text):
-        if text.strip("\u200b\ufeff \t\r\n\xa0"):
-            self.pieces.append((self.stack[-1], text.strip()))
+        if text.strip("\u200b\ufeff \t\r\n\xa0\u3000"):
+            self.pieces.append((self.stack[-1], text))
 
 
 def _chain(n, root):
@@ -229,7 +237,11 @@ def _skeleton(nodes):
                 yield cell["text"]
                 yield "</div>"
             elif typ in ("image", "editable-svg"):
-                yield "<img>" if typ == "image" else "<svg></svg>"
+                if typ == "image":
+                    src = escape(str(cell.get("src") or ""), quote=True)
+                    yield f'<img src="{src}" style="{_style_dict(cell.get("style"))}">'
+                else:
+                    yield "<svg></svg>"
         yield "</section>"
 
 def _space(style):
@@ -287,7 +299,65 @@ def _inset_panel(path, fills, strokes, spaces, layered):
     return None, "内页缺左右内边距" if found else "正文框外缺可见的主题底色"
 
 
-def _audit(parser, layout, *, html_footer=False, article=False):
+def _cover_image(node, path):
+    """Screen out empty/hidden images and the known masthead. Only a human can check the artwork."""
+    src = next((node.attr[key].strip() for key in ("data-src", "src", "data-original")
+                if node.attr.get(key, "").strip()), "")
+    if not src or src.lower().split("?")[0].endswith("nju-opening.gif"):
+        return False
+    width = node.attr.get("data-w", node.attr.get("width", ""))
+    height = node.attr.get("data-h", node.attr.get("height", ""))
+    if width == "896" and (height == "320" or abs(_number(node.attr.get("data-ratio", "")) - 320 / 896) < .0001):
+        return False
+    for parent in path:
+        if parent.style.get("visibility") in ("collapse", "hidden") or parent.style.get("opacity") == "0":
+            return False
+    return not any(re.fullmatch(r"(?:0+(?:\.0+)?(?:px|%|em)?|1(?:px)?)", node.prop(k))
+                   for k in ("width", "height"))
+
+
+def _inherited(path, key, default=""):
+    for n in path:
+        value = n.style.get(key, n.attr.get("align", "") if key == "text-align" else "")
+        value = value.lower().strip()
+        if value not in ("", "inherit", "unset"):
+            return value
+    return default
+
+
+def _indent_check(report, index, row, sheets, heading, small):
+    # Indentation belongs to the paragraph, never to a nested highlighted span.
+    path = row[0][1]
+    blocks = [n for n in path if n.tag in _BLOCK]
+    if not blocks or any(n.tag in ("figcaption", "th", "td", "li", "h1", "h2", "h3", "h4", "h5", "h6") for n in blocks):
+        return
+    align = _inherited(blocks, "text-align", "left")
+    indent = _inherited(blocks, "text-indent")
+    centered = align in ("center", "-webkit-center")
+    # Captions, labels and headings do not need a paragraph indent.
+    if (small or heading) and not centered:
+        return
+    # A short bold tag can be a badge, an award or a caption. Inline emphasis
+    # on a single word is not sufficient to exempt an ordinary body paragraph.
+    strong = _inherited(blocks, "font-weight")
+    label = (not centered and not indent and (strong in ("bold", "bolder") or _number(strong) >= 600)
+             and sum(len(t.strip()) for t, _ in row) <= 24)
+    if label:
+        report.manual.append(f"区分第 {index} 段的短题签与正文，正文首行要缩进两字符")
+        return
+    if sheets or "(" in indent or "(" in align or blocks[0].tag != "p":
+        report.manual.append(f"第 {index} 段按实图核对正文首行缩进")
+        return
+    if centered:
+        if indent and indent != "initial" and not re.fullmatch(r"0+(?:\.0+)?(?:[a-z]+|%)?", indent):
+            report.issues.setdefault("居中段落应取消首行缩进", []).append(index)
+    elif not re.fullmatch(r"2(?:\.0+)?em", indent):
+        report.issues.setdefault("纪实正文首行应缩进两字符（2em）", []).append(index)
+    if re.match(r"^[ \t\r\n]*(?:\u3000|\xa0{2})", row[0][0]):
+        report.issues.setdefault("去掉段首手工空格，避免重复缩进或居中偏移", []).append(index)
+
+
+def _audit(parser, layout, *, html_footer=False, article=False, title=None):
     if layout not in LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")
     report = Report(layout)
@@ -301,15 +371,20 @@ def _audit(parser, layout, *, html_footer=False, article=False):
         strokes[key] = _edges(node.style)
         spaces[key] = _space(node.style)
     rows = {}
+    cover = False
     for node, text in parser.pieces:
         if id(node) not in visible:
             continue
         path = list(_chain(node, root))
         if any(n.tag == "svg" for n in path):
             continue
+        if text is None:
+            if not rows and _cover_image(node, path):
+                cover = True
+            continue
         owner = next((n for n in path if n.tag in _BLOCK), node)
         rows.setdefault(id(owner), []).append((text, path))
-    lines = ["".join(t for t, _ in row) for row in rows.values()]
+    lines = ["".join(t.strip() for t, _ in row) for row in rows.values()]
     report.footer = _footer(lines) if html_footer else 0
     if report.footer and any(_BLANK_ROLE.fullmatch(line) for line in lines[-report.footer:]):
         report.manual.append("末尾有空缺的署名，请向制作人核对")
@@ -320,11 +395,11 @@ def _audit(parser, layout, *, html_footer=False, article=False):
         report.manual.append("图片、SVG 内字与图注")
     if parser.sheets:
         report.manual.append("样式表与最终显示")
-    if layout == "standard":
+    if layout == "standard" and not article:
         return report
-    if not groups and layout == "documentary":
+    if not groups and layout in ("standard", "documentary"):
         report.issues["纪实稿缺可编辑正文"] = [0]
-    if not groups and not report.manual:
+    if not groups and not report.manual and not report.issues:
         report.issues["没有可核对的图文"] = [0]
     # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
     owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
@@ -334,7 +409,8 @@ def _audit(parser, layout, *, html_footer=False, article=False):
             layered.add(id(node))
     full = article and layout == "documentary"
     heading_ids, anchors, margins, short_lines = set(), [], set(), set()
-    review_layers, title_rows, kickers = set(), set(), set()
+    review_layers = set()
+    lead_candidates, body_start = set(), None
     for index, (line, row) in enumerate(zip(lines, groups), 1):
         path = row[0][1]
         size = next((n.style["font-size"] for n in path if "font-size" in n.style), "")
@@ -359,13 +435,21 @@ def _audit(parser, layout, *, html_footer=False, article=False):
                        and (emphasis or align == "center")))
         if heading:
             heading_ids.add(index)
-        if not ordinal and (heading or (emphasis and len(line) <= 36)):
-            title_rows.add(index)
-        if (small or index in short_lines) and not re.search(r"[。！？]$", line):
-            kickers.add(index)
+        if article and layout in ("standard", "documentary"):
+            _indent_check(report, index, row, parser.sheets, heading, small)
         report.captions += int(small)
+        if layout == "standard":
+            continue
         uncovered, unframed, uncertain = False, False, False
         panel, problem = _inset_panel(path, fills, strokes, spaces, layered) if full else (None, "")
+        if panel and not heading and not small and body_start is None:
+            body_start = index
+        if full and cover and body_start is None and not heading_ids and not small:
+            # A coloured introduction may continue the artwork without an inset
+            # sheet. Only recognise it when a real body panel follows below.
+            if (all(fills[id(p[0])] is not None and not _white(fills[id(p[0])]) for _, p in row)
+                    and not any(strokes[id(n)][0] or id(n) in layered for n in path)):
+                lead_candidates.add(index)
         for _, path in row:
             paper = fills[id(path[0])]
             if paper is None:
@@ -417,13 +501,29 @@ def _audit(parser, layout, *, html_footer=False, article=False):
             report.issues.setdefault("白底缺彩色外框", []).append(index)
         elif unframed and not small and not heading and layout == "documentary":
             report.issues.setdefault("正文缺局部文字框", []).append(index)
+    if layout == "standard":
+        return report
+    if lead_candidates and body_start is not None:
+        for name in ("正文缺局部文字框", "正文框外缺可见的主题底色"):
+            if name in report.issues:
+                remaining = [n for n in report.issues[name] if n not in lead_candidates]
+                if remaining:
+                    report.issues[name] = remaining
+                else:
+                    del report.issues[name]
+        anchors = [(i, frame) for i, frame in anchors if i not in lead_candidates]
+        used = {frame for _, frame in anchors}
+        review_layers.difference_update(lead_candidates)
+        report.manual.append("核对无框前言与封面的衔接、左右留白和第一节的区别（文字段 " +
+                             ", ".join(map(str, sorted(lead_candidates))) + "）")
     report.frames = len(used)
     # A centred opening verse, inset preface or short closing line on a coloured
     # spread can sit outside the main panels. Never exempt white or mid-story gaps.
     code = "正文缺局部文字框"
     if anchors and code in report.issues:
         first, last = anchors[0][0], anchors[-1][0]
-        ends = {i for i in report.issues[code] if i in margins and (i < first or i > last)}
+        ends = {i for i in report.issues[code] if i in margins and
+                (i > last or (i < first and not any(k < i for k in heading_ids)))}
         # A separately inset bridge from the opening to a titled chapter, e.g. an
         # event introduction preceding framed time and venue sections.
         if len(used) >= 2:
@@ -454,18 +554,15 @@ def _audit(parser, layout, *, html_footer=False, article=False):
         if splits:
             report.issues["多章只共用一个外框，请分章设计"] = splits
     if full and groups:
-        # A short kicker or a series label may precede a multi-line title.
-        # Only the rendered preview can establish actual visual height.
-        first_title = min(title_rows, default=len(lines) + 1)
-        if first_title >= len(lines) or any(i not in kickers for i in range(1, first_title)):
-            if parser.sheets:
-                report.manual.append("核实首段前确有可编辑的文内大标题")
-            else:
-                report.issues["首段前缺可辨认的文内标题封面"] = [1]
+        if not cover:
+            report.issues["首段前缺可辨认的文内标题封面"] = [1]
+        elif (any(n.tag == "h1" for n in groups[0][0][1])
+              or (title and re.sub(r"\s+", "", title) == re.sub(r"\s+", "", lines[0]))):
+            report.issues["首页标题应合入图片，移除重复的独立标题"] = [1]
         if review_layers:
             report.manual.append("实图核对外层铺底与框内留白（文字段 " +
                                  ", ".join(map(str, sorted(review_layers))) + "）")
-        report.manual.append("核对本期自制首页主图、可编辑标题及封面和首段无实拍。用 scripts/page_review.py 实测文内标题封面至少半屏、框外底色和框内留白")
+        report.manual.append("逐字核对带字首页图、无重复标题、封面和首段无实拍、图底与前言及正文两侧自然相接。用 scripts/page_review.py 实测文内标题封面至少半屏、框外底色和框内留白")
     return report
 
 
@@ -476,7 +573,7 @@ def check_html(fragment, *, layout="documentary", article=False):
     return _audit(parser, layout, html_footer=True, article=article)
 
 
-def check_native(data, *, layout="documentary", article=True):
+def check_native(data, *, layout="documentary", article=True, title=None):
     parts = data["slices"]
     if article:
         if __package__:
@@ -488,7 +585,7 @@ def check_native(data, *, layout="documentary", article=True):
     parser = _Text()
     parser.feed("".join(_skeleton(parts)))
     parser.close()
-    result = _audit(parser, layout, article=article)
+    result = _audit(parser, layout, article=article, title=title)
     if article:
         result.footer = 1 + len(re.findall(r"<p\b", data["slices"][-1]["col1"]["items"][1]["txt1"]["text"]))
     return result

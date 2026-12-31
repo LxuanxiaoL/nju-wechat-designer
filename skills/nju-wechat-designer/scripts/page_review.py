@@ -16,7 +16,7 @@ def review(width, height, cover, frames):
     errors = []
     notes = [f"文内标题封面 {cover:g} / {height:g}，占 {cover / height:.1%}"]
     if cover < height / 2:
-        errors.append(f"标题封面不足半屏，至少应有 {height / 2:g}。重做题字与主画面，勿用空白补高")
+        errors.append(f"标题封面不足半屏，至少应有 {height / 2:g}。重排带字首页图，勿用空白补高")
     elif cover > height:
         notes.append("封面超过一屏，复看题目是否在首屏可读、进入正文是否太慢")
     for n, frame in enumerate(frames, 1):
@@ -40,9 +40,9 @@ def review(width, height, cover, frames):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--screen", nargs=2, type=float, required=True, metavar=("栏宽", "视窗高"))
-    parser.add_argument("--cover", type=float, required=True, help="题字和主画面的实占高度，排除刊头、导语和空白")
+    parser.add_argument("--cover", type=float, required=True, help="带字首页图的实占高度，排除刊头、导语和空白")
     parser.add_argument("--frame", type=float, nargs=4, action="append", required=True,
-                        metavar=("外左", "外右", "内左", "内右"), help="每种正文框可重复传一组。无可见铺底填 0")
+                        metavar=("外左", "外右", "内左", "内右"), help="每种正文框可重复传一组。无框前言不传，正文框无可见铺底填 0")
     args = parser.parse_args(argv)
     try:
         errors, notes = review(*args.screen, args.cover, args.frame)
@@ -53,7 +53,7 @@ def main(argv=None):
     for line in errors:
         print("需调整", line)
     if not errors:
-        print("所填尺寸达标。仍须对照本期自制主图与实际首屏，确认题字可编辑、封面和首段无实拍，复核字图关系、底色与换行。")
+        print("所填尺寸达标。仍须逐字校对图内标题，确认未另排标题、封面和首段无实拍。复看低饱和配色、题字对比度和图底、前言和正文两侧的接缝。")
     return int(bool(errors))
 
 

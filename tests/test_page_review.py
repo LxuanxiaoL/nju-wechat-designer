@@ -11,10 +11,11 @@ import body_layout
 import brand
 import native
 import page_review
+import standard_layout
 
 
-HEAD = '<section style="background:#25605c"><img><h1>本期主标题</h1></section>'
-INNER = '<section style="padding:14px;background:#fffcf2;border:1px solid teal"><p>第一段</p></section>'
+HEAD = '<section style="background:#ede4cd"><img src="cover.png" alt="本期主标题"></section>'
+INNER = '<section style="padding:14px;background:#fffcf2;border:1px solid teal"><p style="text-indent:2em">第一段</p></section>'
 PAPER = '<section style="background:#ede4cd;padding:16px 4%">{}</section>'
 
 
@@ -37,7 +38,7 @@ class PageReviewTests(unittest.TestCase):
             with self.subTest(fill=fill):
                 full(HEAD + PAPER.format(section)).require()
         # A single painted sheet can support a number of separate insets.
-        group = '<section style="padding:16px;background:white"><p>现场内容</p></section>'
+        group = '<section style="padding:16px;background:white"><p style="text-indent:2em">现场内容</p></section>'
         report = full(HEAD + PAPER.format(group + '<h2>下一节</h2>' + group)).require()
         self.assertEqual(report.frames, 2)
 
@@ -57,7 +58,7 @@ class PageReviewTests(unittest.TestCase):
             full(HEAD + PAPER.replace("16px 4%", "0").format(card)).require()
         nested = '<section style="width:92%;margin:0 auto">' + INNER + '</section>'
         full(HEAD + PAPER.replace("16px 4%", "0").format(nested)).require()
-        white = '<section style="width:92%;margin:0 auto;padding:15px;background:white"><p>内文</p></section>'
+        white = '<section style="width:92%;margin:0 auto;padding:15px;background:white"><p style="text-indent:2em">内文</p></section>'
         full(HEAD + PAPER.replace("16px 4%", "12px 0").format(white)).require()
         with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
             full(HEAD + PAPER.replace("16px 4%", "0").format(white)).require()
@@ -70,9 +71,14 @@ class PageReviewTests(unittest.TestCase):
         self.assertIn("首段前缺可辨认的文内标题封面", full(PAPER.format(INNER) + HEAD).issues)
         self.assertIn("首段前缺可辨认的文内标题封面", full(PAPER.format(INNER) + HEAD + PAPER.format(INNER)).issues)
         intro = '<p style="font-size:12px;background:#dbe6fc">栏目名称</p>'
-        full(intro + HEAD + PAPER.format(INNER)).require()
-        self.assertIn("首段前缺可辨认的文内标题封面",
-                      full(HEAD.replace("本期主标题", "01") + PAPER.format(INNER)).issues)
+        for bad in (intro + HEAD, "<h1>本期主标题</h1>", '<img src="nju-opening.gif">',
+                    '<img data-w="896" data-ratio="0.357143" data-src="logo.gif">',
+                    '<img hidden src="cover.png">', '<img src="">', '<img src="a" width="1">'):
+            with self.subTest(bad=bad):
+                self.assertIn("首段前缺可辨认的文内标题封面", full(bad + PAPER.format(INNER)).issues)
+        full(HEAD.replace("img src=", "img data-src=") + PAPER.format(INNER)).require()
+        with self.assertRaisesRegex(ValueError, "重复的独立标题"):
+            full(HEAD + "<h1>本期主标题</h1>" + PAPER.format(INNER)).require()
         self.assertIn("page_review.py", full(HEAD + PAPER.format(INNER)).require().summary())
 
     def test_check_flow_does_not_restyle_other_layouts_or_fragments(self):
@@ -82,22 +88,73 @@ class PageReviewTests(unittest.TestCase):
             self.assertNotIn("page_review.py", result.summary())
         # The creative white-paper rule still applies.
         self.assertIn("白底缺彩色外框", full("<p>原有正文</p>", "creative").issues)
-        full("<p>原有正文</p>", "standard").require()
+        full('<p style="text-indent:2em">原有正文</p>', "standard").require()
 
-    def test_native_editable_heading_paper_and_footer(self):
+    def test_native_image_heading_paper_and_footer(self):
         url = "https://img.xiumi.us/local-test/"
-        blocks = [native.picture(url + "scene.png"),
-                  native.text("活动回顾", {"fontSize": "27px", "backgroundColor": "#edf4ff"}),
-                  native.wrap([native.text("纪实段落")],
+        blocks = [native.picture(url + "cover.png"),
+                  native.wrap([native.paragraph("纪实段落")],
                               {"backgroundColor": "#fff", "border": "1px solid #579bef", "padding": "15px"},
                               {"backgroundColor": "#edf4ff", "padding": "12px 4%"})]
         branded = brand.apply_brand(blocks, url + "h.gif", url + "f.gif",
                                     {"美编": None, "责编": None, "审核": None}, allow_pending=True)
         data = native.pack(branded)
         native.proof(data, article=True)
+        branded.insert(2, native.text("活动回顾", {"fontSize": "27px", "backgroundColor": "#edf4ff"}))
+        with self.assertRaisesRegex(ValueError, "重复的独立标题"):
+            native.proof(data, "活动回顾", article=True)
+        branded.pop(2)
         branded[-2]["_comp"]["style"]["padding"] = "12px 0"
         with self.assertRaisesRegex(ValueError, "正文框外缺"):
             native.proof(data, article=True)
+
+    def test_preface_may_continue_cover_but_cannot_replace_a_body_panel(self):
+        lead = ('<section style="padding:0 20px 15px;background:#ede4cd">'
+                '<p style="text-indent:2em">第一段前言</p><p style="text-align:center">第二段前言</p></section>')
+        chapter = '<h2 style="background:#ede4cd">第一节</h2>' + PAPER.format(INNER)
+        report = full(HEAD + lead + chapter).require()
+        self.assertEqual(report.frames, 1)
+        self.assertIn("无框前言", report.summary())
+        full(HEAD + '<p style="background:#ede4cd;text-indent:2em">没有框的前言。</p>' + chapter).require()
+        for bad in (lead, lead.replace("#ede4cd", "#fff") + chapter,
+                    chapter + lead + chapter, lead + '<p>没有正文框</p>'):
+            with self.subTest(bad=bad):
+                self.assertTrue(full(HEAD + bad).issues)
+
+    def test_all_documentary_paragraphs_use_two_em_except_centered(self):
+        for layout in ("standard", "documentary"):
+            def check(p):
+                return full(HEAD + PAPER.format(INNER.replace('<p style="text-indent:2em">第一段</p>', p)), layout)
+            with self.subTest(layout=layout):
+                check('<p style="text-indent:2em">甲</p><p style="text-align:center">乙</p>').require()
+                check('<p style="text-align:center;text-indent:0">乙</p>').require()
+                check('<div style="text-indent:2em"><p>甲</p><p>乙</p></div>').require()
+                check('<h2>小标题</h2><p style="text-indent:2em">甲</p><figcaption>图注</figcaption>').require()
+                for bad in ('<p style="text-indent:2em">甲</p><p>乙</p>',
+                            '<p style="text-align:center;text-indent:2em">甲</p>',
+                            '<p style="text-indent:2.1429em">甲</p>',
+                            '<p style="text-indent:2em">　　甲</p>',
+                            '<p><span style="text-indent:2em">甲</span></p>'):
+                    self.assertTrue(check(bad).issues)
+        full(PAPER.format(INNER.replace("text-indent:2em", "")), "creative").require()
+        self.assertTrue(full(HEAD, "standard").issues)
+        full('<p style="font-weight:700">获奖作品</p><p style="text-indent:2em">介绍。</p>',
+             "standard").require()
+
+    def test_native_paragraphs_and_inherited_alignment(self):
+        for flag in (True, False):
+            self.assertEqual(standard_layout.body("甲", report=flag)["txt1"]["style"]["textIndent"], "2em")
+            self.assertEqual(standard_layout.body("甲", center=True, report=flag)["txt1"]["style"]["textIndent"], "0")
+        p = native.paragraph("　　甲\n乙", {"textAlign": "justify"})["txt1"]
+        self.assertEqual((p["text"], p["style"]["textIndent"]), ("<p>甲</p><p>乙</p>", "2em"))
+        data = native.build({"layout": "standard", "blocks": [
+            "正文", {"type": "group", "style": {"textAlign": "center"}, "items": [
+                "居中", {"type": "paragraph", "lines": "左对齐", "style": {"textAlign": "left"}}]},
+            {"type": "row", "columns": [["左栏"], ["右栏"]], "columnStyles": [{}, {"textAlign": "center"}]},
+            {"type": "slides", "pages": [["甲"], ["乙"]]}]})
+        values = [n["txt1"]["style"]["textIndent"] for n in native.walk(data["slices"]) if "txt1" in n]
+        self.assertEqual(values, ["2em", "0", "2em", "2em", "0", "2em", "2em"])
+        self.assertNotIn("textIndent", native.text("图注")["txt1"]["style"])
 
     def test_empty_footer_credit_is_not_body_paper(self):
         credits = "<p>南大研会</p><p>美编丨姓名</p><p>责编丨</p><p>审核丨</p>"

@@ -21,10 +21,10 @@ import body_layout
 
 class ArticleTests(unittest.TestCase):
     def setUp(self):
-        self.plan = {"blocks": [
-            {"type": "picture", "src": "https://img.xiumi.us/local-test/scene.jpg"},
-            {"type": "text", "lines": "活动标题", "style": {
-                "fontSize": "26px", "textAlign": "center", "backgroundColor": "#e6effa"}},
+        self.plan = {"title": "活动标题", "blocks": [
+            {"type": "picture", "src": "https://img.xiumi.us/local-test/cover-with-title.png"},
+            {"type": "paragraph", "lines": "前言", "box": {
+                "padding": "0 20px 16px", "backgroundColor": "#dbe7ef"}},
             {"type": "group", "items": ["正文"],
              "box": {"padding": "16px 4%", "backgroundColor": "#dbe7ef"}, "style": {
             "padding": "16px", "backgroundColor": "#ecf7fb", "border": "1px solid #4d62b1"
@@ -73,7 +73,7 @@ class ArticleTests(unittest.TestCase):
             native.proof(data, article=True)
             assemble.assert_called_once()
         self.assertEqual(native.inventory(data)["text"],
-                         ["活动标题", "正文", "南大研会", "美编丨待确认", "责编丨待确认", "审核丨待确认"])
+                         ["前言", "正文", "南大研会", "美编丨待确认", "责编丨待确认", "审核丨待确认"])
         with self.assertRaises(ValueError):
             brand.apply_brand(data["slices"], **self.plan["brand"])
 
@@ -123,10 +123,10 @@ class ArticleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "框外缺"):
                 html_workflow.main(args + ["--copy", str(target)])
             self.assertFalse(target.exists())
-            old.write_text('<h1 style="background:#e6effa">活动主题</h1>'
+            old.write_text('<img src="https://mmbiz.qpic.cn/example.png" alt="活动主题">'
                            '<section style="padding:12px 4%;background:#dbe7ef">'
                            '<section style="padding:15px;border:1px solid #4d62b1;background:#fff">'
-                           '<p>一条现场说明</p></section></section>', encoding="utf8")
+                           '<p style="text-indent:2em">一条现场说明</p></section></section>', encoding="utf8")
             self.assertEqual(html_workflow.main(args + ["--copy", str(target)]), 0)
             self.assertEqual(html_workflow.read_article(target)[0], old.read_text(encoding="utf8"))
 

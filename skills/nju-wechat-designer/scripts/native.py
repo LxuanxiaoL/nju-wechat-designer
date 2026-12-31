@@ -47,6 +47,18 @@ def text(lines,style=None,box=None,link=None):
             "txt1":{"type":"text","text":''.join(map(para,lines)),
                     "style":dict(style or {}),"constraint":{}}}
 
+def paragraph(lines,style=None,box=None,link=None,*,inherited_align="left"):
+    """One native paragraph per line. The indent belongs to the text, never to the frame."""
+    style=dict(style or {})
+    align=style.get("textAlign",(box or {}).get("textAlign",inherited_align))
+    style["textIndent"]="0" if str(align).strip().lower()=="center" else "2em"
+    if isinstance(lines,str):
+        lines=lines.split("\n")
+    if isinstance(lines,list) and all(isinstance(line,str) for line in lines):
+        # Drop typographical padding left by Word or an earlier editor.
+        lines=[part.lstrip(" \t\u00a0\u3000") for line in lines for part in line.split("\n")]
+    return text(lines,style,box,link)
+
 def picture(src,style=None,box=None,link=None):
     p={"_comp":comp("image/img-autowidth","crop-image-merged",{"textAlign":"center","lineHeight":"0",**(box or {})}),
        "img1":{"type":"image","src":valid_url(src,image=True),"style":{"width":"100%",**(style or {})},"constraint":{}}}
@@ -183,7 +195,7 @@ def proof(data,title='图文',*,article=False,layout="documentary"):
     # A standalone chapter need not contain a masthead. A credits block does indicate a full draft.
     visual=""
     if article or _brand().has_credits(meta['text']):
-        report=_layout().check_native(data,layout=layout).require()
+        report=_layout().check_native(data,layout=layout,title=title).require()
         if layout!="standard":
             visual="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
     encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
@@ -224,7 +236,7 @@ def styles(d):
             raise ValueError("请使用单项字面样式值 "+k)
     return d
 
-_FIELDS={"text":{"lines"},"picture":{"src"},"crop":{"size","rect","src"},
+_FIELDS={"paragraph":{"lines"},"text":{"lines"},"picture":{"src"},"crop":{"size","rect","src"},
          "group":{"items"},"row":{"columns"},"slides":{"pages"}}
 _MAX_LEVEL=32
 
@@ -232,19 +244,19 @@ def _checked(path,fn,*args):
     try: return fn(*args)
     except ValueError as err: raise ValueError(f"{path} {err}") from err
 
-def _blocks(items,path,level,in_slide):
-    return [_convert(b,f"{path}[{i}]",level,in_slide) for i,b in enumerate(_items(items,path))]
+def _blocks(items,path,level,in_slide,doc_align=None):
+    return [_convert(b,f"{path}[{i}]",level,in_slide,doc_align) for i,b in enumerate(_items(items,path))]
 
-def _convert(b,path,level,in_slide):
+def _convert(b,path,level,in_slide,doc_align=None):
     if level>_MAX_LEVEL: raise ValueError(f"{path} 版块嵌套不能超过 {_MAX_LEVEL} 层")
-    if isinstance(b,str): b={"type":"text","lines":b}
+    if isinstance(b,str): b={"type":"paragraph" if doc_align is not None else "text","lines":b}
     if not isinstance(b,dict): raise ValueError(f"{path} 须为纯文字或包含 type 的对象")
     t=b.get("type")
     if not isinstance(t,str) or t not in _FIELDS:
-        raise ValueError(f"{path}.type 请选择 text、picture、crop、group、row 或 slides")
+        raise ValueError(f"{path}.type 请选择 paragraph、text、picture、crop、group、row 或 slides")
     allowed={"type"} if t=="crop" else {"type","box","style"}
     if t=="row": allowed={"type","box","columnStyles"}
-    if t in ("text","picture","crop"): allowed.add("link")
+    if t in ("paragraph","text","picture","crop"): allowed.add("link")
     missing=_FIELDS[t]-set(b)
     extra=set(b)-allowed-_FIELDS[t]
     if missing: raise ValueError(f"{path} 的 {t} 缺少字段 {', '.join(sorted(missing))}")
@@ -253,12 +265,16 @@ def _convert(b,path,level,in_slide):
     a=_checked(path+".box",styles,b.get("box",{}))
     link=b.get("link")
     if "link" in b: _checked(path+".link",valid_url,link)
-    if t=="text":
+    if doc_align is not None:
+        doc_align=s.get("textAlign",a.get("textAlign",doc_align))
+    if t in ("text","paragraph"):
         lines=b["lines"]
         # The Python builder may use a blank cell for spacing. A JSON text block needs copy.
         parts=[lines] if isinstance(lines,str) else lines
         if not isinstance(parts,list) or not all(isinstance(x,str) for x in parts) or not any(x.strip() for x in parts):
             raise ValueError(f"{path}.lines 须为文字或字符串列表，至少包含一行非空文字")
+        if t=="paragraph":
+            return paragraph(lines,s,a,link,inherited_align=doc_align or "left")
         return text(lines,s,a,link)
     if t=="picture": return _checked(path+".src",picture,b["src"],s,a,link)
     if t=="crop":
@@ -269,7 +285,7 @@ def _convert(b,path,level,in_slide):
             ):
                 raise ValueError(f"{path}.{name} 须为含 {count} 个有限数值的列表")
         return _checked(path,crop,b["src"],b["size"],b["rect"],link)
-    if t=="group": return wrap(_blocks(b["items"],path+".items",level+1,in_slide),s,a)
+    if t=="group": return wrap(_blocks(b["items"],path+".items",level+1,in_slide,doc_align),s,a)
     if t=="row":
         cols=_items(b["columns"],path+".columns")
         if len(cols)>3: raise ValueError(f"{path}.columns 每行需要 1 至 3 个非空列")
@@ -278,12 +294,14 @@ def _convert(b,path,level,in_slide):
             values=_items(b["columnStyles"],path+".columnStyles")
             if len(values)!=len(cols): raise ValueError(f"{path}.columnStyles 须与 columns 等长")
             cs=[_checked(f"{path}.columnStyles[{i}]",styles,x) for i,x in enumerate(values)]
-        columns=[_blocks(c,f"{path}.columns[{i}]",level+1,in_slide) for i,c in enumerate(cols)]
+        columns=[_blocks(c,f"{path}.columns[{i}]",level+1,in_slide,
+                         cs[i].get("textAlign",doc_align) if cs and doc_align is not None else doc_align)
+                 for i,c in enumerate(cols)]
         return _checked(path,row,columns,cs,a)
     if in_slide: raise ValueError(f"{path} 横滑内不能再嵌套横滑")
     pages=_items(b["pages"],path+".pages")
     if len(pages)<2: raise ValueError(f"{path}.pages 横滑区至少需要两页")
-    return slides([wrap(_blocks(p,f"{path}.pages[{i}]",level+1,True)) for i,p in enumerate(pages)],a,s)
+    return slides([wrap(_blocks(p,f"{path}.pages[{i}]",level+1,True,doc_align)) for i,p in enumerate(pages)],a,s)
 
 def convert(b):
     return _convert(b,"block",1,False)
@@ -295,7 +313,8 @@ def build(plan):
     if layout not in _layout().LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")
     if "title" in plan and not isinstance(plan["title"],str): raise ValueError("title 须为字符串")
-    parts=_blocks(plan.get("blocks"),"blocks",1,False)
+    is_doc=layout in ("documentary","standard") and ("layout" in plan or "brand" in plan)
+    parts=_blocks(plan.get("blocks"),"blocks",1,False,"left" if is_doc else None)
     if "brand" in plan:
         b=plan["brand"]
         required={"opening","follow","credits"}
@@ -305,7 +324,7 @@ def build(plan):
                                    allow_pending=b.get("allow_pending",False))
     result=pack(parts)
     if "brand" in plan or "layout" in plan:
-        _layout().check_native(result,layout=layout,article="brand" in plan).require()
+        _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title")).require()
     return result
 
 def main():
@@ -326,8 +345,10 @@ def main():
         write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan,
                     layout=plan.get("layout","documentary"),preflight=args.preflight)
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
+        if "brand" in plan and plan.get("layout", "documentary") in ("documentary","standard"):
+            print("保存后逐段核对导语和正文首行缩进两字符，居中段落为零，续行和非正文组件不受影响。")
         if "brand" in plan and plan.get("layout", "documentary") == "documentary":
-            print("请核对自制首页主图已从当前账号图库插入、题字可编辑、封面和首段无实拍。在秀米窄屏预览和保存重开后用 scripts/page_review.py 实测标题封面、外层底色和框内留白。")
+            print("请核对标题随自制首页图上传且无重复题字，优先低饱和配色，图底与正文两侧衔接，封面和首段无实拍。在秀米窄屏预览和保存重开后用 scripts/page_review.py 实测标题封面、外层底色和框内留白。")
     except RecursionError:
         parser.error(f"输入嵌套过深，版块最多允许 {_MAX_LEVEL} 层")
     except (OSError,KeyError,TypeError,ValueError) as err:
