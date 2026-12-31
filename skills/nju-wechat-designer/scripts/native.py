@@ -318,10 +318,11 @@ def build(plan):
     if "brand" in plan:
         b=plan["brand"]
         required={"opening","follow","credits"}
-        if not isinstance(b,dict) or not required<=set(b) or set(b)-required-{"allow_pending"}:
-            raise ValueError("brand 须提供 opening、follow、credits，获准试排时可加 allow_pending")
+        flags={"allow_pending","source_credits","blank_roles","replace_roles"}
+        if not isinstance(b,dict) or not required<=set(b) or set(b)-required-flags:
+            raise ValueError("brand 须提供 opening、follow、credits，可另传 source_credits、blank_roles、replace_roles、allow_pending")
         parts=_brand().apply_brand(parts,b["opening"],b["follow"],b["credits"],
-                                   allow_pending=b.get("allow_pending",False))
+                                   **{k:b[k] for k in flags if k in b})
     result=pack(parts)
     if "brand" in plan or "layout" in plan:
         _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title")).require()

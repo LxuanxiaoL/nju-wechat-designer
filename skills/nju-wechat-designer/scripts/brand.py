@@ -10,9 +10,10 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 if __package__:
-    from . import native
+    from . import native, credits as roster
 else:
     import native
+    import credits as roster
 
 
 _ASSET_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -22,7 +23,7 @@ _ASSETS = {
     "follow": ("nju-follow.gif", b"GIF87a", 900, 666,
                "ec5144c9c4a5976ed76708d27cb3bf2265af8c7697372bd747307df386614b20"),
 }
-_REQUIRED = ("美编", "责编", "审核")
+_REQUIRED = roster.REQUIRED
 _PENDING = "待确认"
 _GOLD = "#ebd089"
 _PURPLE = "#6a005f"
@@ -69,7 +70,7 @@ def _one_line(value, label):
     return value.strip()
 
 
-def _credit_lines(credits, allow_pending):
+def _credit_lines(credits, allow_pending, blank_roles=()):
     if not isinstance(credits, dict) or type(allow_pending) is not bool:
         raise ValueError("credits 须为有序字典，allow_pending 须为布尔值")
     missing = [role for role in _REQUIRED if role not in credits]
@@ -80,6 +81,9 @@ def _credit_lines(credits, allow_pending):
         if (_one_line(role, "岗位") != role or not any(c.isalpha() for c in role)
                 or _DUMMY.fullmatch(role) or role == _PENDING):
             raise ValueError("请填写本期实际岗位，不要使用占位文字或首尾空格")
+        if role in blank_roles and value is None:
+            lines.append(role + "丨")
+            continue
         if value is None or (isinstance(value, str) and value.strip() in ("", _PENDING)):
             if not allow_pending:
                 raise ValueError(f"{role} 缺少已确认署名。只有获准的试排稿可使用待确认")
@@ -165,7 +169,7 @@ def has_credits(text):
     return ("南大研会" in lines and bool(roles)) or set(_REQUIRED) <= roles
 
 
-def verify_brand(data, *, opening=None, follow=None):
+def verify_brand(data, *, opening=None, follow=None, expected_lines=None):
     """校验本地整稿的固定首尾。不能替代保存后对可见画面的检查。"""
     def require(ok, message):
         if not ok:
@@ -199,15 +203,26 @@ def verify_brand(data, *, opening=None, follow=None):
         credits = native.inventory(native.pack([roles]))["text"]
         require(all(sum(line.startswith(role + "丨") for line in credits) == 1 for role in _REQUIRED),
                 "美编、责编、审核须各有一行")
+        if expected_lines is not None:
+            require(credits == list(expected_lines), "落款与本期原稿及补充答复合并后的名单不符")
     except BrandError:
         raise
     except (KeyError, IndexError, AttributeError, TypeError, ValueError) as exc:
         raise BrandError("首尾结构不完整。请用 scripts.brand.apply_brand() 排入刊头、双黄线落款、分工和关注尾图") from exc
 
 
-def apply_brand(parts, opening, follow, credits, *, allow_pending=False):
+def credit_lines(credits, *, source_credits=None, blank_roles=(), replace_roles=(), allow_pending=False):
+    """Combine original sign-offs and replies, retaining every filled source role by default."""
+    source = {} if source_credits is None else source_credits
+    combined = roster.merge(source, credits, blank_roles=blank_roles, replace_roles=replace_roles)
+    return _credit_lines(combined, allow_pending, blank_roles)
+
+
+def apply_brand(parts, opening, follow, credits, *, allow_pending=False, source_credits=None,
+                blank_roles=(), replace_roles=()):
     """接收未加首尾的正文组件列表，按字典顺序排署名。返回新列表，原正文不变。"""
-    lines = _credit_lines(credits, allow_pending)
+    lines = credit_lines(credits, source_credits=source_credits, allow_pending=allow_pending,
+                         blank_roles=blank_roles, replace_roles=replace_roles)
     assets = {_image_key(opening), _image_key(follow)}
     if len(assets) != 2:
         raise ValueError("刊头和关注尾图必须是两份不同的已上传文件")
@@ -218,7 +233,7 @@ def apply_brand(parts, opening, follow, credits, *, allow_pending=False):
         raise ValueError("正文已有南大研会落款及分工，请核实并移除旧署名后再套用")
     verify_assets()
     result = [_masthead_or_tail(opening), *parts, _footline(follow, lines)]
-    verify_brand(native.pack(result), opening=opening, follow=follow)
+    verify_brand(native.pack(result), opening=opening, follow=follow, expected_lines=lines)
     return result
 
 

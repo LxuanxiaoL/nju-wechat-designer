@@ -289,6 +289,14 @@ def check_brand():
                                   "backgroundColor": "#fff"}}], "brand": cfg})
     brand.verify_brand(data, opening=cfg["opening"], follow=cfg["follow"])
     verify("南大研会" in native.proof(data, article=True), "整稿校对页缺少落款")
+    from_source = {"供稿": "本期单位", "文编": ["甲一", "乙二"]}
+    answers = {"美编": "丙三"}
+    blank = ["责编", "审核"]
+    expected = ["供稿丨本期单位", "文编丨甲一、乙二", "美编丨丙三", "责编丨", "审核丨"]
+    combined = brand.apply_brand([native.paragraph("本篇正文")], cfg["opening"], cfg["follow"],
+                                 answers, source_credits=from_source, blank_roles=blank)
+    brand.verify_brand(native.pack(combined), expected_lines=expected)
+    verify(brand.roster.review("美编丨甲一\n责编丨乙二")["missing"] == ["审核"], "未能只补问原稿缺项")
     markup = brand.nameplate_html()
     verify(markup.count("#ebd089") == 2 and markup.count("border-width:2px 0 0") == 2 and
            "#6a005f" in markup and markup.count("南大研会") == 1, "HTML 双黄线落款不完整")
@@ -350,7 +358,7 @@ def check():
     for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
                  "scripts/recover_update.py", "scripts/install.py", "scripts/xiumi_check.py",
                  "references/clients.md", "references/update.md", "references/workbuddy.md",
-                 "references/xiumi-transfer.md", "scripts/xiumi_bridge.py", "scripts/manuscript.py",
+                 "references/xiumi-transfer.md", "scripts/xiumi_bridge.py", "scripts/manuscript.py", "scripts/credits.py",
                  "scripts/workbuddy_upload.py", "assets/xiumi-bridge.template",
                  "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
                  "references/hybrid-layout.md", "scripts/page_review.py",
@@ -391,7 +399,7 @@ def check():
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
     print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与纪实稿段首及非标带字封面、无框前言和正文框检查。")
     print("已核对秀米本机页的复制与回读代码、两份品牌原件的文件标记。没有操作系统剪贴板或上传图片。")
-    print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
+    print("已核对署名只问缺项、原稿与补充名单的合并、指定留空、内置首尾组装及双黄线检查。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")
     print("已核对 Windows、macOS 和 Linux 的浏览器测试配置。本次未访问账号或启动浏览器，实机结果请另跑交互测试。")

@@ -30,7 +30,7 @@ REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py
             "scripts/selfcheck.py", "scripts/install.py", "scripts/recover_update.py", "scripts/xiumi_check.py",
             "references/clients.md", "references/native.md", "references/style-selection.md",
             "references/workbuddy.md", "references/xiumi-transfer.md", "assets/xiumi-bridge.template",
-            "scripts/manuscript.py", "scripts/workbuddy_upload.py", "scripts/xiumi_bridge.py",
+            "scripts/manuscript.py", "scripts/credits.py", "scripts/workbuddy_upload.py", "scripts/xiumi_bridge.py",
             "scripts/body_layout.py", "scripts/page_review.py", "references/hybrid-layout.md"}
 
 
@@ -320,7 +320,7 @@ def main():
             return 2 if names else 0
         if names:
             print("请从安装目录重新读取 SKILL.md 和本次所需指南，同一任务无需循环更新。")
-        print("新排、整篇重排或另起一版时，立即用询问框同轮确认风格和文末署名名单。纪实稿逐篇选模版，已给的信息不重复问。")
+        print("新排、整篇重排或另起一版时，先读本期文案末尾和表格里的署名。用询问框同轮只问未定风格和缺失岗位，署名齐全就不问名单。纪实稿逐篇选模版。")
         print("收到答复后，秀米交付再检查浏览器、登录、本篇编辑器和保存入口。受阻先告知，禁止改交本地 HTML。")
         print("非标纪实稿首页优先用扁平插画或手绘，也可简洁拟物。自主构图，标题合入首图中部，避开图顶和图底。秀米稿上传后插在刊头之后，展示半屏到一屏，不另排标题。优先低饱和主色，让图底衔接正文两侧底色。封面和首段不用实拍。前言可去框承接封面，正文分章设框。见 references/hybrid-layout.md。")
         print("所有纪实稿的前言与正文每段首行缩进两字符（2em），居中段落为零。")
