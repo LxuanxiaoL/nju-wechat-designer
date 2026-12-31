@@ -401,6 +401,8 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None):
         report.issues["纪实稿缺可编辑正文"] = [0]
     if not groups and not report.manual and not report.issues:
         report.issues["没有可核对的图文"] = [0]
+    if article:
+        report.manual.append("原稿有结语时，连看末章、结语和固定落款，确认结语另作设计且未照搬正文框")
     # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
     owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
     used, layered, inset = set(), set(), set()

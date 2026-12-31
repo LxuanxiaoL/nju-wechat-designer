@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-@@NONCE@@'; style-src 'nonce-@@NONCE@@'; form-action 'none'; base-uri 'none'">
+<title>秀米组件核对 · 南大研会</title>
+<style nonce="@@NONCE@@">
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(16px,4vw,40px);max-width:800px;color:#302736;background:#faf8f5;font:15px/1.7 system-ui,sans-serif}
+header{border-top:4px solid #682454;padding-top:18px}
+small{color:#7a4f27;letter-spacing:.1em}
+h1{font-size:clamp(20px,4vw,27px);line-height:1.45;margin:.4em 0}
+h2{font-size:17px;margin:0 0 5px;color:#65264f}
+p{margin:5px 0 12px}
+section{background:#fff;border:1px solid #e0d8dc;border-radius:14px;margin:16px 0;padding:clamp(14px,3vw,24px)}
+textarea,button{font:inherit;border-radius:8px}
+textarea{display:block;resize:vertical;width:100%;min-height:58px;padding:12px;background:#faf9fc;border:1px dashed #977e97}
+button{cursor:pointer;background:#692651;color:#fff;border:0;padding:9px 20px;margin-bottom:12px}
+button:disabled{opacity:.5;cursor:default}
+textarea:focus,button:focus-visible{outline:3px solid #d5a653;outline-offset:2px}
+output{display:block;margin-top:9px;font-size:14px;white-space:pre-line}
+output[data-state=review]{color:#86501e}output[data-state=ok]{color:#146449}output[data-state=bad]{color:#9e3329}
+#catalog{list-style:none;padding:0;margin:12px 0 0;font-size:14px}
+li{border-top:1px solid #eee8e8;padding:9px 0}
+code{display:block;color:#4d4651;font-size:13px;white-space:pre-wrap}
+h1,li,output,code{overflow-wrap:anywhere}
+footer{font-size:13px;color:#635b64}
+</style>
+</head>
+<body>
+<header>
+<small>南大研会　/　秀米组件核对</small>
+<h1 id="title">正在准备本机页</h1>
+<p id="summary">若此行一直未更新，请检查本机页能否运行脚本，暂勿粘贴。</p>
+</header>
+<section id="send" hidden>
+<h2>复制并在本页核对</h2>
+<p>先点击按钮，再在下框正常粘贴。确认组件一致后切回本篇秀米，退出文字输入状态，在目标位置粘贴一次。</p>
+<button id="copy" type="button" disabled>复制秀米原生组件</button>
+<textarea id="loop" rows="1" aria-label="本页复制核对" placeholder="在这里按 Ctrl+V 或 ⌘V" autocomplete="off" spellcheck="false"></textarea>
+<output id="local" role="status"></output>
+</section>
+<section>
+<h2>从秀米回读</h2>
+<p>在秀米选中本篇组件并复制，再点下框粘贴。每次单独核对，图库地址在本页内累积。</p>
+<textarea id="received" rows="1" aria-label="粘贴秀米复制的组件" placeholder="只粘贴在秀米刚刚复制的组件" autocomplete="off" spellcheck="false"></textarea>
+<output id="check" role="status"></output>
+<output id="tally"></output>
+<ul id="catalog"></ul>
+</section>
+<footer>只处理主动粘贴的秀米组件。结果留在本页，关闭标签即清空。仍须保存、重开同一篇并查看窄屏预览。</footer>
+<script nonce="@@NONCE@@">
+'use strict';
+(() => {
+const config = @@DATA@@;
+const byId = id => document.getElementById(id);
+const say = (id, text, state = '') => {
+  const el = byId(id);
+  el.textContent = text;
+  el.dataset.state = state;
+};
+const payload = config.payload;
+const observed = new Set();
+let pending = false;
+const fail = () => { throw new Error('invalid'); };
+const normalize = value => value.startsWith('//') ? 'https:' + value : value;
+function galleryAddress(src) {
+  // Only show direct, unsigned gallery URLs. Never create a hyperlink or request an image.
+  const s = normalize(src);
+  if (s.length > 600 || !/^https:\/\/img\.xiumi\.us\/[a-z\d./_-]+(?:\?x-oss-process=style\/[a-z\d_-]+)?$/i.test(s)
+      || /\/\.{1,2}\//.test(s)) return null;
+  return s;
+}
+function inspect(raw) {
+  if (!raw || raw.length > 8 * 1024 * 1024) fail();
+  const data = JSON.parse(raw);
+  if (data?.version !== 5 || data.type !== 'paper' || data.category !== 'comp'
+      || !Array.isArray(data.slices) || !data.slices.length) fail();
+  const r = {rows:[], top:data.slices.length, images:[], links:0, text:0, svg:0, pages:[]};
+  function walk(list, depth, prefix) {
+    if (!Array.isArray(list) || depth > 64) fail();
+    list.forEach((node, i) => {
+      const tpl = node?._comp?.tplId, pos = prefix + (i + 1);
+      if (typeof tpl !== 'string' || !tpl || r.rows.length >= 10000) fail();
+      const row = {'位置': pos, '组件':tpl};
+      const links = node._comp.link ?? [];
+      if (!Array.isArray(links) || links.some(k => typeof k?.href !== 'string')) fail();
+      row['组件链接'] = links.map(k => k.href);
+      r.links += links.length;
+      const children = [];
+      for (const k of Object.keys(node).sort()) {
+        const v = node[k];
+        if (/^col\d+$/.test(k)) {
+          if (!Array.isArray(v?.items)) fail();
+          children.push(k);
+          row[k] = v.items.length;
+          if (tpl.endsWith('/horizontal') || v.style?.scrollSnapType) r.pages.push(v.items.length);
+        } else if (/^img\d+$/.test(k) || v?.type === 'image') {
+          if (typeof v?.src !== 'string' || !v.src) fail();
+          row['图片 ' + k] = normalize(v.src);
+          r.images.push(normalize(v.src));
+        } else if (/^txt\d+$/.test(k) || v?.type === 'text') {
+          if (typeof v?.text !== 'string') fail();
+          row['文字及行内链接 ' + k] = v.text;
+          r.text++;
+          r.links += (v.text.match(/<a\b[^>]*\bhref\s*=/gi) || []).length;
+        } else if (k === 'editableSVG' || v?.type === 'editable-svg') {
+          if (typeof v?.htmlCode !== 'string') fail();
+          row['SVG ' + k] = v.htmlCode;
+          r.svg++;
+        }
+      }
+      r.rows.push(row);
+      for (const k of children) walk(node[k].items, depth + 1, pos + '.' + k + '.');
+    });
+  }
+  walk(data.slices, 0, '');
+  return r;
+}
+function counts(r) {
+  return '顶层 ' + r.top + ' 组 · 组件 ' + r.rows.length + ' · 文字 ' + r.text + ' · 图片 '
+    + r.images.length + ' · SVG ' + r.svg + ' · 链接 ' + r.links
+    + (r.pages.length ? ' · 横滑页数 ' + r.pages.join(' / ') : '');
+}
+function compare(a, b) {
+  for (let i = 0; i < Math.max(a.rows.length, b.rows.length); i++) {
+    const x = a.rows[i], y = b.rows[i];
+    if (!x || !y) return '第 ' + (i + 1) + ' 个组件起数量不一致';
+    for (const key of new Set([...Object.keys(x), ...Object.keys(y)])) {
+      if (JSON.stringify(x[key]) !== JSON.stringify(y[key]))
+        return '第 ' + (i + 1) + ' 个组件的' + key + '有变化，请按选区和顺序核对';
+    }
+  }
+  return JSON.stringify(a.pages) === JSON.stringify(b.pages) ? '' : '横滑页数有变化';
+}
+function catalog(images) {
+  const safe = images.map(galleryAddress).filter(Boolean);
+  const hidden = images.length - safe.length;
+  const next = new Set([...observed, ...safe]);
+  if (next.size > 1500) fail();
+  for (const url of safe) observed.add(url);
+  const grouped = new Map();
+  for (const url of observed) {
+    const key = url.match(/\/i\/([0-9a-f]{32}-sz_\d+)\.[a-z0-9]+(?:\?|$)/i)?.[1]?.toLowerCase();
+    if (key) {
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(url);
+    }
+  }
+  const list = byId('catalog');
+  list.replaceChildren();
+  const show = (name, urls) => {
+    const line = document.createElement('li');
+    line.textContent = name;
+    for (const url of urls) {
+      const code = document.createElement('code');
+      code.textContent = url;
+      line.append(code);
+    }
+    list.append(line);
+  };
+  const names = new Map();
+  for (const f of config.files) {
+    if (!names.has(f.key)) names.set(f.key, []);
+    names.get(f.key).push(f.name);
+  }
+  let matched = 0;
+  const used = new Set();
+  for (const [key, files] of names) {
+    const urls = grouped.get(key) || [];
+    if (urls.length === 1) matched += files.length;
+    for (const u of urls) used.add(u);
+    const status = !urls.length ? '待回读或核实转码' : urls.length > 1 ? '多地址待查' : '标记吻合';
+    show(status + '　' + files.join('、') + (files.length > 1 ? '（同一文件内容）' : ''), urls);
+  }
+  for (const url of observed) {
+    if (!used.has(url)) show(names.size ? '本期清单未匹配，核对来源' : '已读图库地址', [url]);
+  }
+  say('tally', '累计读出 ' + observed.size + ' 个不同图库地址'
+      + (names.size ? '，标记唯一吻合 ' + matched + ' / ' + config.files.length + ' 个文件' : '')
+      + (hidden ? '。本次另有 ' + hidden + ' 个非标准或带参数的地址未展示' : ''));
+}
+const initial = payload ? inspect(payload) : null;
+say('title', config.title);
+say('summary', initial ? counts(initial) : '仅回读图库与组件，不写剪贴板。');
+catalog([]);
+if (initial) {
+  const button = byId('copy');
+  byId('send').hidden = false;
+  button.disabled = false;
+  button.addEventListener('click', () => {
+    pending = false;
+    say('check', '');
+    let wrote = false;
+    function onCopy(e) {
+      e.preventDefault();
+      if (!e.clipboardData) return;
+      e.clipboardData.setData(config.mime, payload);
+      wrote = true;
+    }
+    document.addEventListener('copy', onCopy, true);
+    try { document.execCommand('copy'); }
+    catch { wrote = false; }
+    finally { document.removeEventListener('copy', onCopy, true); }
+    if (!wrote) {
+      say('local', '未收到复制事件。请聚焦此页后再试，暂勿粘入秀米。', 'bad');
+      return;
+    }
+    pending = true;
+    say('local', '已尝试写入。请在上框粘贴核对，暂勿切到秀米。');
+    byId('loop').focus();
+  });
+}
+function receive(e) {
+  e.preventDefault();
+  const local = e.currentTarget.id === 'loop';
+  const id = local ? 'local' : 'check';
+  const dt = e.clipboardData;
+  const types = Array.from(dt?.types || []);
+  const mime = types.find(t => t.toLowerCase().replace(/\s+/g,'') === config.mime.replace(/\s+/g,''));
+  if (!local && pending) {
+    say(id, '请先在上方复制核对框粘贴，确认本机数据。', 'bad');
+    return;
+  }
+  if (local && !pending) {
+    say(id, '请先点复制按钮再在此框核对。', 'bad');
+    return;
+  }
+  if (local) pending = false;
+  if (!mime || (local && types.some(t => /^text\//i.test(t)))) {
+    say(id, '缺少专用格式或混有普通文字。暂停粘入秀米，核对焦点和复制方式。', 'bad');
+    return;
+  }
+  try {
+    const raw = dt.getData(mime);
+    const actual = inspect(raw);
+    if (local) {
+      if (raw !== payload) {
+        say(id, '剪贴板内容与本篇不一致，暂勿粘贴。', 'bad');
+        return;
+      }
+      say(id, '本页核对一致。可回到目标画布粘贴一次。尚未核实秀米写入或保存。', 'ok');
+      return;
+    }
+    if (payload && raw === payload) {
+      say(id, '待确认来源。数据与本机原稿逐字节相同，剪贴板可能尚未更新。请核实确实从重开的秀米选区复制。此次不计入图库。', 'review');
+      return;
+    }
+    catalog(actual.images);
+    const diff = initial && compare(initial, actual);
+    let note = '';
+    if (diff) note = diff + '。仅复制局部时不与整稿等同。先检查，勿重复粘贴。';
+    else if (initial) note = '已核对的内容和顺序相符。仍须确认复制来自重开后的秀米，另看样式与交互。';
+    say(id, '本次回读　' + counts(actual) + '\n' + note, diff ? 'bad' : 'ok');
+  } catch {
+    say(id, '组件数据无效、不完整或超出本页限制。请检查来源与本次选区，暂勿粘入秀米。', 'bad');
+  }
+}
+for (const id of ['loop','received']) {
+  const input = byId(id);
+  input.addEventListener('paste', receive);
+  for (const evt of ['drop', 'beforeinput']) input.addEventListener(evt, e => e.preventDefault());
+}
+})();
+</script>
+</body></html>

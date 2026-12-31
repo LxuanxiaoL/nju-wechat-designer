@@ -19,6 +19,8 @@ git ls-remote --exit-code --refs https://github.com/LxuanxiaoL/nju-wechat-design
 python -B -X utf8 scripts/recover_update.py REVISION
 ```
 
+若 Git 查询超时、返回 504 或无法使用，可直接用当前获准的网页读取工具查看 `https://api.github.com/repos/LxuanxiaoL/nju-wechat-designer/commits/main`，只取响应 JSON 顶层 `sha` 的完整 40 位小写十六进制值，不取父提交或目录树编号。先用它执行上述 `recover_update.py REVISION`，需要拉取时再按下节处理。
+
 第二条命令只读本机。退出码 0 表示提交号、发行清单和逐文件校验都一致，可继续。退出码 2 表示应独立拉取。比对工具无法运行、缓存不完整、版本不明时也要尝试拉取。不要只看本机 Git 分支或时间戳。
 
 ## 3　需要更新或无法确认时，自行拉取

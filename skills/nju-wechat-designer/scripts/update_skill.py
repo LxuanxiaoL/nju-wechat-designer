@@ -29,6 +29,8 @@ RETRY_SECONDS = 2
 REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py",
             "scripts/selfcheck.py", "scripts/install.py", "scripts/recover_update.py", "scripts/xiumi_check.py",
             "references/clients.md", "references/native.md", "references/style-selection.md",
+            "references/workbuddy.md", "references/xiumi-transfer.md", "assets/xiumi-bridge.template",
+            "scripts/manuscript.py", "scripts/workbuddy_upload.py", "scripts/xiumi_bridge.py",
             "scripts/body_layout.py", "scripts/page_review.py", "references/hybrid-layout.md"}
 
 

@@ -307,7 +307,24 @@ def check_brand():
             raise ValueError("未识别缺少黄线的手写落款或丢失的单侧黄线")
 
 
+def check_transfer():
+    if __package__:
+        from . import manuscript, xiumi_bridge
+    else:
+        import manuscript, xiumi_bridge
+    template = xiumi_bridge.TEMPLATE.read_text('utf-8')
+    verify(template.count('@@DATA@@') == 1 and 'clipboardData.setData(config.mime, payload)' in template
+           and 'dt.getData(mime)' in template and 'innerHTML' not in template,
+           '秀米本机回读页面缺少专用格式写入或验证')
+    names = ('nju-opening.gif', 'nju-follow.gif')
+    files = manuscript.manifest([ROOT / 'assets' / name for name in names])
+    verify(len(files) == 2 and len({x['key'] for x in files}) == 2 and
+           all(re.fullmatch(r'[0-9a-f]{32}-sz_[0-9]+', x['key']) for x in files),
+           '上传素材标记未能区分两份原件')
+
+
 def check():
+    check_transfer()
     check_html()
     check_reader()
     check_read_paths()
@@ -332,7 +349,9 @@ def check():
             verify(ROOT in local.parents and local.is_file(), f"{doc.name} 的引用有误，请检查 {rel}")
     for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
                  "scripts/recover_update.py", "scripts/install.py", "scripts/xiumi_check.py",
-                 "references/clients.md", "references/update.md",
+                 "references/clients.md", "references/update.md", "references/workbuddy.md",
+                 "references/xiumi-transfer.md", "scripts/xiumi_bridge.py", "scripts/manuscript.py",
+                 "scripts/workbuddy_upload.py", "assets/xiumi-bridge.template",
                  "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
                  "references/hybrid-layout.md", "scripts/page_review.py",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
@@ -371,6 +390,7 @@ def check():
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、导语和分隔组件。")
     print("已核对 45 篇非标参考、自制图文的可编辑性、白色内页彩框、漏框图注与纪实稿段首及非标带字封面、无框前言和正文框检查。")
+    print("已核对秀米本机页的复制与回读代码、两份品牌原件的文件标记。没有操作系统剪贴板或上传图片。")
     print("已核对内置首尾组装、双黄线与纯文字落款、单边缺线的拦截。")
     print("已核对微信检测页脚本和许可、wechat-layout 全部 25 条规则编号、提取、候选稿及单按钮复制往返。")
     print("已核对全量读取、SVG、样式、隐藏层、动画、子链接选择、预览隔离、短链优先、长链回退与验证页排除。")
