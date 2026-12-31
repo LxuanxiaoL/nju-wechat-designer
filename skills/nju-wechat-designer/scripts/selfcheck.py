@@ -364,7 +364,30 @@ def check_transfer():
            '上传素材标记未能区分两份原件')
 
 
+def check_share_cover():
+    if __package__:
+        from . import share_cover as cover
+    else:
+        import share_cover as cover
+    verify(cover.seal_bytes().startswith(b"\xff\xd8\xff"), "分享封面印章原件不符")
+    verify(cover.WIDE == (900, 383) and cover.SQUARE == (383, 383) and cover.PAIR == (1283, 383),
+           "分享封面三种尺寸有误")
+    for layout in ("standard", "documentary"):
+        for alias in ("南大研会", "南大研究生会", "南京大学研会", "南京大学研究生会"):
+            verify(cover.needs_seal(layout, {"供稿": alias + "某中心"}), "漏掉校级研会供稿")
+        verify(not cover.needs_seal(layout, {"来源": ["南大文学院研会", "南京大学物理学院研究生会"],
+                                            "图片来源": "南大研会"}), "不应对院级稿件或无关岗位用印")
+    verify(cover.needs_seal("creative", {}) and cover.positions(False, None) == [], "创意稿或无章判断异常")
+    for size in range(38, 51):
+        positions = cover.positions(True, size)
+        verify(len(positions) == 2 and all(s == size and 0 <= y < 38 and abs(2*x + s - width) <= 1
+               for (x,y,s), width in zip(positions, (900,383))), "两版印章必须同尺寸且各自顶部居中")
+    verify((ROOT / "assets/share-cover.template").read_text("utf8").count("@@CONFIG@@") == 1,
+           "分享封面离线合成页缺失")
+
+
 def check():
+    check_share_cover()
     check_transfer()
     check_html()
     check_reader()
@@ -428,6 +451,7 @@ def check():
                if "editableSVG" in n), "通用交互不应写入固定字样")
     verify(not native.text("原文")["txt1"]["style"], "原生文字应使用本篇样式")
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
+    print("已核对分享封面尺寸、校院供稿、创意稿用印、印章原件和两版同尺寸居中。")
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对正文局部加粗、开头和结尾部分多段着色、同底色加深和中间段落原字色。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、独立题签、白底正文框和 90% 图文栏。")

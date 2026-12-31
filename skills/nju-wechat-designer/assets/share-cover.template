@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>南大研会 · 分享封面合成</title>
+<style>
+* {box-sizing:border-box}
+body {margin:6vh auto;padding:0 4%;max-width:1440px;background:#faf8f7;color:#322736;font:16px/1.65 system-ui,sans-serif}
+h1 {font:600 27px/1.5 serif;margin:0}
+#result {margin:.5em 0 1.6em}
+canvas {max-width:100%;height:auto;display:block;background:#fff}
+nav {display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+a {display:inline-block;text-decoration:none;padding:.6em 1.25em;color:#6a005f;border:1px solid #6a005f;border-radius:6px}
+a:first-child {background:#6a005f;color:#fff}
+</style>
+<h1>分享封面</h1>
+<p id="result" role="status">正在核对两张底图…</p>
+<main></main><nav></nav>
+<script>
+"use strict";
+const config = @@CONFIG@@;
+const statusLine = document.querySelector('#result');
+async function load(src) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+}
+async function compose() {
+  const canvases = config.sizes.map(([w,h]) => {
+    const c = document.createElement('canvas');
+    c.width=w; c.height=h;
+    return c;
+  });
+  const mark = config.seal ? await load(config.seal) : null;
+  for (let i=0; i<2; i++) {
+    const art = await load(config.art[i]);
+    const c = canvases[i];
+    if (art.naturalWidth !== c.width || art.naturalHeight !== c.height)
+      throw Error((i ? '方版' : '横版')+'尺寸不对，请按 '+c.width+' × '+c.height+' 单独设计导出。');
+    const ctx = c.getContext('2d');
+    ctx.drawImage(art, 0, 0);
+    if (mark) {
+      const [x,y,s] = config.positions[i];
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(mark, x, y, s, Math.round(s * mark.naturalHeight / mark.naturalWidth));
+    }
+  }
+  const pair = canvases[2].getContext('2d');
+  pair.drawImage(canvases[0], 0, 0);
+  pair.drawImage(canvases[1], canvases[0].width, 0);
+  document.querySelector('main').append(canvases[2]);
+  for (const i of [2,0,1]) {
+    const a = document.createElement('a');
+    a.download=config.files[i];
+    a.href=canvases[i].toDataURL('image/png');
+    a.textContent=['横版 900 × 383','方版 383 × 383','下载拼图 1283 × 383'][i];
+    document.querySelector('nav').append(a);
+  }
+  statusLine.textContent=(mark ? '两版印章均为 '+config.positions[0][2]+' px。' : '两版均未加印章。')
+    +'核对标题、构图与顶部留白后，分别下载三张 PNG。';
+}
+compose().catch(error => {statusLine.textContent='合成失败。'+error.message;});
+</script>
+</html>

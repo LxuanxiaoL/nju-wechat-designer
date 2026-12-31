@@ -7,9 +7,9 @@ from pathlib import Path
 import secrets
 
 if __package__:
-    from . import body_layout, native, xiumi_check, manuscript
+    from . import body_layout, native, xiumi_check, manuscript, share_cover
 else:
-    import body_layout, native, xiumi_check, manuscript
+    import body_layout, native, xiumi_check, manuscript, share_cover
 
 TEMPLATE = Path(__file__).resolve().parents[1] / 'assets' / 'xiumi-bridge.template'
 LIMIT = 8 * 1024 * 1024
@@ -89,6 +89,10 @@ def main(argv=None):
             raise ValueError('缺少排版或组件数据')
         content = page(args.title, args.preflight, plan=plan, paper=paper,
                        layout=args.layout, images=args.images, news=args.news)
+        if plan is not None:
+            print(share_cover.reminder(share_cover.from_plan(plan)))
+        elif paper is not None:
+            print(native.cover_reminder(paper, args.layout))
         if args.serve:
             if __package__:
                 from .html_workflow import serve_once

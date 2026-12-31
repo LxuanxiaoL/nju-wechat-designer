@@ -1,0 +1,162 @@
+"""Local test drawings only. No live account, browser or network is needed here."""
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1] / "skills" / "nju-wechat-designer"
+sys.path.insert(0, str(ROOT / "scripts"))
+import credits
+import native
+import share_cover as cover
+
+try:
+    from PIL import Image, ImageChops
+except ImportError:
+    Image = None
+
+
+def drawing(size, ink):
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+    w, h = size
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w,h,8,2,0,0,0))
+            + chunk(b"IDAT", zlib.compress((b"\0" + bytes(ink) * w) * h)) + chunk(b"IEND", b""))
+
+
+class SharingCover(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.wide, self.square = self.root / "横 封.png", self.root / "方 封.png"
+        self.wide.write_bytes(drawing((900,383), (246,244,240)))
+        self.square.write_bytes(drawing((383,383), (227,245,250)))
+
+    def test_roles_exact_entities_and_mixed_sources(self):
+        for layout in ("standard","documentary"):
+            for name in ("南大研会","南大研究生会","南京大学研会","南京大学研究生会"):
+                for suffix in ("", "综合服务中心", "某部门"):
+                    self.assertTrue(cover.needs_seal(layout, {"供稿": name+suffix}))
+                    self.assertTrue(cover.needs_seal(layout, {"来源": ["友校", name+suffix]}))
+            for name in ("南京大学商学院研会", "南大物理学院研究生会", "南京大学文学院研究生会",
+                         "南大某学院研会", "南京大学某系研究生会", "研会", None):
+                self.assertFalse(cover.needs_seal(layout, {"来源": name, "摄影": "南大研会",
+                                 "主办": "南京大学研会", "图片来源": "南京大学研究生会"}))
+            self.assertTrue(cover.needs_seal(layout, {"供稿":"南大法学院研会、南大研会某中心"}))
+            self.assertFalse(cover.needs_seal(layout, {"来源":["南京大学","研究生会"]}))
+            self.assertFalse(cover.needs_seal(layout, {}))
+        self.assertTrue(cover.needs_seal("creative", {"来源": "南大历史学院研会"}))
+        self.assertTrue(cover.needs_seal("creative", {}))
+        for role in credits.SOURCE_ROLES:
+            roster, _ = credits.scan(role + "丨南京大学 研究生会宣传中心")
+            self.assertTrue(cover.needs_seal("standard", roster))
+        with self.assertRaises(ValueError):
+            cover.needs_seal("other", {})
+
+    def test_final_credit_correction_matches_proof(self):
+        base = "https://img.xiumi.us/local-test/"
+        plan = {"title":"南大研会", "layout":"standard",
+                "blocks":[{"type":"standard_panel","items":["文内提及南京大学研会"]}],
+                "brand":{"opening":base+"opening.gif", "follow":base+"tail.gif",
+                         "source_credits":{"来源":"南京大学研究生会某中心"},
+                         "credits":{"美编":None, "责编":None, "审核":None}, "allow_pending":True}}
+        self.assertTrue(cover.from_plan(plan))
+        self.assertIn("同一个", native.proof(native.build(plan), layout="standard", article=True))
+        plan["brand"]["credits"]["来源"] = "南京大学物理学院研究生会"
+        with self.assertRaises(ValueError):
+            cover.from_plan(plan)
+        plan["brand"]["replace_roles"] = ["来源"]
+        self.assertFalse(cover.from_plan(plan))
+        self.assertIn("均不加印章", native.proof(native.build(plan), layout="standard", article=True))
+
+    def test_one_explicit_size_with_independent_centres(self):
+        self.assertEqual(cover.positions(False, None), [])
+        for s in range(38, 51):
+            positions = cover.positions(True, s)
+            for (x,y,side), width in zip(positions, (900,383), strict=True):
+                self.assertEqual((y,side), (12,s))
+                self.assertLessEqual(abs(x + side/2 - width/2), .5)
+        for bad in (None, 37, 51, 40.5, "42", True, (39,42)):
+            with self.assertRaises(ValueError):
+                cover.positions(True, bad)
+        with self.assertRaises(ValueError):
+            cover.positions(False, 40)
+
+    def test_fallback_is_offline_and_private(self):
+        for stamp in (True,False):
+            with patch.dict(sys.modules, {"PIL":None}):
+                page, = cover.export(self.wide, self.square, self.root/str(stamp),
+                                     stamped=stamp, size=47 if stamp else None)
+            html = page.read_text("utf8")
+            config = json.loads(re.search(r"const config = (.*);", html)[1])
+            self.assertEqual(config["sizes"], [[900,383],[383,383],[1283,383]])
+            self.assertEqual(bool(config["seal"]), stamp)
+            self.assertEqual(config["positions"], [[426,12,47],[168,12,47]] if stamp else [])
+            self.assertNotIn(str(self.root), html)
+            self.assertNotIn("fetch(", html)
+            self.assertIn("default-src 'none'", html)
+            with self.assertRaises(FileExistsError):
+                cover.export(self.wide, self.square, self.root/str(stamp), stamped=False, browser=True)
+
+    def test_reject_wrong_canvas_and_tampered_seal(self):
+        dest = self.root/"bad"
+        with self.assertRaisesRegex(ValueError, "900×383"):
+            cover.export(self.square, self.wide, dest, stamped=False, browser=True)
+        fake = self.root/"seal.jpg"
+        fake.write_bytes(b"x" * len(cover.seal_bytes()))
+        with patch.object(cover,"SEAL",fake), self.assertRaisesRegex(ValueError,"校验失败"):
+            cover.export(self.wide, self.square, dest, stamped=True, size=40, browser=True)
+        self.assertFalse(dest.exists())
+
+    def test_command_requires_explicit_common_size(self):
+        plan = self.root / "稿件.json"
+        plan.write_text(json.dumps({"brand":{"source_credits":{"供稿":"南大研会"}}}), "utf8")
+        args = ["--plan",str(plan),"--wide",str(self.wide),"--square",str(self.square),
+                "-o",str(self.root/"输出"),"--browser"]
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(cover.main(args[:2]), 0)
+            with self.assertRaises(SystemExit):
+                cover.main(args)
+            with self.assertRaises(SystemExit):
+                cover.main(args+["--size","40","46"])
+            with self.assertRaises(SystemExit):
+                cover.main(args+["--size","40","--size","46"])
+            self.assertEqual(cover.main(args+["--size","45"]), 0)
+
+    @unittest.skipUnless(Image, "PNG pixel check uses the optional Pillow renderer")
+    def test_join_lossless_no_seam_and_identical_stamps(self):
+        for size in [None, *range(38,51)]:
+            paths = cover.export(self.wide, self.square, self.root/str(size),
+                                 stamped=size is not None, size=size)
+            pictures = []
+            for p in paths:
+                with Image.open(p) as im:
+                    pictures.append(im.convert("RGB"))
+            wide, square, pair = pictures
+            self.assertEqual([im.size for im in pictures], [(900,383),(383,383),(1283,383)])
+            self.assertEqual(pair.crop((0,0,900,383)).tobytes(),wide.tobytes())
+            self.assertEqual(pair.crop((900,0,1283,383)).tobytes(),square.tobytes())
+            logos = []
+            for im, path in ((wide,self.wide),(square,self.square)):
+                with Image.open(path) as original:
+                    box = ImageChops.difference(im,original).getbbox()
+                if size is None:
+                    self.assertIsNone(box)
+                    continue
+                left = (im.width-size)//2
+                self.assertEqual(box,(left,12,left+size,12+size))
+                logos.append(im.crop(box).tobytes())
+            if size is not None:
+                self.assertEqual(logos[0],logos[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -407,6 +407,22 @@ def _layout():
     return body_layout
 
 
+def cover_reminder(data, layout):
+    """Read only the roster from the already verified footer. Do not search all article text."""
+    if __package__:
+        from . import share_cover
+    else:
+        import share_cover
+    staff = data["slices"][-1]["col1"]["items"][1]
+    lines = inventory(pack([staff]))["text"]
+    roster = {}
+    for line in lines:
+        role, sep, value = line.partition("丨")
+        if sep:
+            roster.setdefault(role, []).append(value)
+    return share_cover.reminder(share_cover.needs_seal(layout, roster))
+
+
 def proof(data,title='图文',*,article=False,layout="documentary",news=False):
     meta=inventory(data)
     # A standalone chapter need not contain a masthead. A credits block does indicate a full draft.
@@ -418,6 +434,8 @@ def proof(data,title='图文',*,article=False,layout="documentary",news=False):
         report=_layout().check_native(data,layout=layout,title=title,article=whole,news=news).require()
         if layout!="standard":
             visual="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
+    if whole:
+        visual += "<p>" + html.escape(cover_reminder(data, layout)) + "</p>"
     encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
     info='　'.join((f"{meta['parts']} 个顶层版块",f"{len(meta['images'])} 个图片组件",f"{sum('editableSVG' in n for n in walk(data['slices']))} 个 SVG 组件",f"{len(meta['pages'])} 组横滑",f"{len(set(meta['links']))} 个链接"))
     return f'''<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
@@ -604,6 +622,8 @@ def main():
         write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan,
                     layout=plan.get("layout","documentary"),preflight=args.preflight,news=plan.get("news",False))
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
+        if "brand" in plan:
+            print(cover_reminder(data, plan.get("layout", "documentary")))
         if "brand" in plan and plan.get("layout", "documentary") in ("documentary","standard"):
             print("保存后逐段核对导语和正文首行缩进两字符，居中段落为零，续行和非正文组件不受影响。")
         if any("<strong" in node.get("txt1", {}).get("text", "") for node in walk(data["slices"])):

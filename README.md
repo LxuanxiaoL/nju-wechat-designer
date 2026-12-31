@@ -1,10 +1,10 @@
 # nju-wechat-designer · 南大研会图文设计
 
-给南京大学研究生会的美编使用。把文案、照片和署名交给 AI，制作并保存可继续编辑的秀米图文。也可单独读往期文章、检测微信 HTML、排查动效或保存后空白。四个客户端共用同一份设计规范、案例库、脚本与素材。默认保存草稿，不发布。
+给南京大学研究生会的美编使用。把文案、照片和署名交给 AI，制作并保存可继续编辑的秀米图文，另交横封、方封和拼接长图。也可单独读往期文章、检测微信 HTML、排查动效或保存后空白。四个客户端共用同一份设计规范、案例库、脚本与素材。默认保存草稿，不发布。
 
 ## 1. 安装与首次调用
 
-**只选你正在用的客户端。** 复制对应的安装指令交给 AI，或按下方命令手动安装。需要本地文件和运行 Python 3.10+ 的权限。脚本只用 Python 标准库，基本安装不需要 Node.js、生图密钥或秀米会员。安装不会代你登录或配置其他客户端。
+**只选你正在用的客户端。** 复制对应的安装指令交给 AI，或按下方命令手动安装。需要本地文件和运行 Python 3.10+ 的权限。安装、更新和自检只用 Python 标准库，基本安装不需要 Node.js、生图密钥或秀米会员。安装不会代你登录或配置其他客户端。
 
 | 客户端 | 默认个人安装位置 | 新对话如何指定技能 |
 | --- | --- | --- |
@@ -265,6 +265,14 @@ python -B -X utf8 scripts/examples.py --primary W08 X03 W49
 
 最后一组可以看到点开之后的步骤。W08 先进入空书阁，再逐轮出现对白。X03 先展开任务，再点建筑看叶色变化。W49 从侧签进入不同照片页。笔记会标明动作时序、固定的画面元素、本地适配及未能稳定复现的行为。仓库保留公开文章地址和编排笔记，现场截图和本地网页留在本地。
 
+### 每篇收尾的双版分享封面
+
+每篇完整图文另交付 **900 × 383 横封、383 × 383 方封和 1283 × 383 拼图**。横版在左、方版在右。两版独立构图，标题置于各自画面中间。标准模版按首图的美术要求另行创作，非标纪实稿和原创创意稿延续文内首图的风格。
+
+原创创意稿都使用[南大研会印章原件](skills/nju-wechat-designer/assets/nju-seal.jpg)。纪实稿只在供稿或来源含“南大研会”“南大研究生会”“南京大学研会”“南京大学研究生会”时使用，后面接部门或中心都可以。学院研会单独供稿不加。印章位于两版各自顶部正中，AI 按两张构图共同选择一个 38–50 px 的尺寸。拼图上应有两枚等大的印章或完全无章。
+
+AI 按[双版封面流程](skills/nju-wechat-designer/references/share-cover.md)核对来源、用印和拼接。环境中已有 Pillow 时可直接导出三张 PNG。没有 Pillow 时可用内置浏览器离线合成并下载。两种方式都保留独立成图，封面不插入正文末尾。
+
 ## 3. 文章读取和预览
 
 微信文章由随附脚本先保存到本地。所有客户端的浏览器工具只打开隔离后的本地微信预览，不访问微信线上站点，也不点击页面内的微信外链。要看另一篇关联文章时，先单独保存目标文章，再预览它的本地副本。
@@ -337,5 +345,6 @@ python -B -X utf8 scripts/browser_check.py --automation "../本期原件/source.
 - [全文读取、资源保存与本地预览](skills/nju-wechat-designer/references/reader-guide.md)
 - [HTML 联合检测和优化](skills/nju-wechat-designer/references/html-workflow.md)
 - [视觉与动效验收](skills/nju-wechat-designer/references/review.md)
+- [分享封面与用印](skills/nju-wechat-designer/references/share-cover.md)
 
 随包保留 [read-wechat-articles 的 MIT 许可](skills/nju-wechat-designer/scripts/vendor/read_wechat_articles/LICENSE)、[wechat-layout 的 MIT 许可](skills/nju-wechat-designer/scripts/vendor/wechat_layout/LICENSE)及微信结构检测器内附的第三方许可。品牌标识、关注码和样本资料请按各自授权范围使用。

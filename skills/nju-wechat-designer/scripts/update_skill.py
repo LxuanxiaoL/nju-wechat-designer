@@ -31,6 +31,7 @@ REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py
             "references/clients.md", "references/native.md", "references/style-selection.md",
             "references/workbuddy.md", "references/xiumi-transfer.md", "assets/xiumi-bridge.template",
             "scripts/manuscript.py", "scripts/credits.py", "scripts/workbuddy_upload.py", "scripts/xiumi_bridge.py",
+            "scripts/share_cover.py", "references/share-cover.md", "assets/nju-seal.jpg", "assets/share-cover.template",
             "scripts/body_layout.py", "scripts/typography.py", "scripts/page_review.py", "references/hybrid-layout.md"}
 
 
@@ -328,6 +329,7 @@ def main():
         print("标准与非标正文居中占框内净宽 90%，两侧各留 5%。仅框内图限宽，与文字共用一次 90% 栏。框外图片和固定首尾保持原宽。")
         print("沿用排版的开头、正文、结尾分区，逐处保留文案加粗。开头和结尾部分可各含多段，粗体用所在段落的主题色，标准模版用研会紫。与底色接近时用同色系深色。中间正文只加粗，原字色不变。")
         print("正文到实拍图、实拍图到图注、图注到下段正文、图注到下张实拍图，额外留白依次至少为 10、5、5、10 px。可按版面加大，只补不足。")
+        print("每篇收尾另做 900×383 横封、383×383 方封，左横右方无缝拼成 1283×383。标准模版按首图要求另创，其他两类延续首图风格。创意稿必加印章，纪实稿按供稿和来源判断。两版各自顶部居中，按构图共同选一个 38–50 px 的尺寸。详见 references/share-cover.md。")
         print("每个小标题至少配特色文字框。同级尽量共用一套框形和排字样式，可换小插画，视觉复杂度一致。不同层级可区分繁简。保存后按层级复查。")
         return 0
     except FAILURES as exc:
