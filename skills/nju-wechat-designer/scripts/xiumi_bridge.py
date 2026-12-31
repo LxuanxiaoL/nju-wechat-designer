@@ -1,4 +1,4 @@
-"""Prepare a local Xiumi clipboard check. No live editor, browser APIs or system clipboard access."""
+"""Prepare a local Xiumi check. Only --clipboard direct can replace the Windows clipboard."""
 from __future__ import annotations
 
 import argparse
@@ -7,12 +7,12 @@ from pathlib import Path
 import secrets
 
 if __package__:
-    from . import body_layout, native, xiumi_check, manuscript, share_cover
+    from . import body_layout, native, xiumi_check, manuscript, share_cover, xiumi_clipboard_win
 else:
-    import body_layout, native, xiumi_check, manuscript, share_cover
+    import body_layout, native, xiumi_check, manuscript, share_cover, xiumi_clipboard_win
 
 TEMPLATE = Path(__file__).resolve().parents[1] / 'assets' / 'xiumi-bridge.template'
-LIMIT = 8 * 1024 * 1024
+LIMIT = xiumi_clipboard_win.MAX_PAYLOAD
 
 
 def read_json(path):
@@ -31,11 +31,13 @@ def validate(data, title, layout, *, news=False):
     body_layout.check_native(data, layout=layout, title=title, article=True, news=news).require()
 
 
-def page(title, record, *, plan=None, paper=None, layout=None, images=(), news=False):
+def prepare(title, record, *, plan=None, paper=None, layout=None, images=(), news=False, client="auto"):
     """Build only after an observed editor check. None means an inspection-only receiver."""
     if not isinstance(title, str) or not title.strip():
         raise ValueError('填写与检查记录相同的本篇工作标题')
-    xiumi_check.require(record, title)
+    check = xiumi_check.require(record, title)
+    if client not in ("auto", "antigravity"):
+        raise ValueError("请按实际客户端选择核对流程")
     if news and paper is None:
         raise ValueError('仅 --paper 可加 --news，使用 --plan 时在排版文件中设置 news')
     if layout is not None and paper is None:
@@ -58,12 +60,36 @@ def page(title, record, *, plan=None, paper=None, layout=None, images=(), news=F
     if len(payload.encode('utf-8')) > LIMIT:
         raise ValueError('组件超过 8 MiB，请检查重复内容或内嵌图片，改用上传后的真实图库地址')
     config = dict(title=title, mime=native.MIME, payload=payload, files=manuscript.manifest(images))
+    if payload and (client == "antigravity" or "antigravity" in check["tool"].casefold()):
+        config["client"] = "antigravity"
+    return config
+
+
+def render(config):
     literal = json.dumps(config, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
     nonce = secrets.token_urlsafe(24)
     template = TEMPLATE.read_text('utf-8').replace('@@NONCE@@', nonce)
     if template.count('@@DATA@@') != 1:
         raise ValueError('缺少秀米回读页模板标记')
     return template.replace('@@DATA@@', literal.replace('<', r'\u003c')).encode('utf-8')
+
+
+def page(title, record, **options):
+    """The normal page API never touches the system clipboard."""
+    return render(prepare(title, record, **options))
+
+
+def direct_copy(payload):
+    try:
+        raw = xiumi_clipboard_win.encode(payload)
+        xiumi_clipboard_win.write_verified(raw)
+    except (ImportError, OSError, ValueError, AttributeError) as exc:
+        reason = str(exc) if isinstance(exc, OSError) else type(exc).__name__
+        print(f'未确认直写成功（{reason}）。改用同一核对页的复制按钮，先在本机粘贴核对，暂勿粘进秀米。')
+        return False
+    print(f'Windows 已写入并回读一致（{len(raw)} 字节）。先直接在本机第一个框粘贴，不点复制。'
+          '本页一致后，单击秀米画布正文输入区，再粘贴一次。尚未验证秀米插入和保存。')
+    return True
 
 
 def main(argv=None):
@@ -77,34 +103,58 @@ def main(argv=None):
     parser.add_argument('--title', required=True, help='本篇工作标题')
     parser.add_argument('--preflight', required=True, type=Path, help='本篇检查.json')
     parser.add_argument('--images', type=Path, nargs='+', default=[], help='实际上传的图片文件或专用目录')
+    parser.add_argument('--client', choices=('auto', 'antigravity'), default='auto',
+                        help='Antigravity 整稿只在秀米粘贴一次。检查记录 tool 已注明 Antigravity 时自动识别')
+    parser.add_argument('--clipboard', choices=('web', 'direct'), default='web',
+                        help='默认 web。direct 将替换 Windows 剪贴板，仅用于已确认的 Chromium 内核和本篇整稿')
     out = parser.add_mutually_exclusive_group(required=True)
+    out.add_argument('--dry-run', action='store_true', help='只检查整稿和专用格式编码，不操作剪贴板或创建页面')
     out.add_argument('--serve', action='store_true', help='临时单页，限本机读取一次')
     out.add_argument('-o', '--output', type=Path, help='保存为新的本地 .html 文件')
     args = parser.parse_args(argv)
+    direct = args.clipboard == 'direct'
+    if args.reader and (direct or args.dry_run):
+        parser.error('图库回读模式只读，专用格式写入与试算只适用于 --plan 或 --paper')
     try:
         xiumi_check.require(args.preflight, args.title)
         plan = read_json(args.plan) if args.plan else None
         paper = read_json(args.paper) if args.paper else None
         if not args.reader and plan is None and paper is None:
             raise ValueError('缺少排版或组件数据')
-        content = page(args.title, args.preflight, plan=plan, paper=paper,
-                       layout=args.layout, images=args.images, news=args.news)
+        config = prepare(args.title, args.preflight, plan=plan, paper=paper,
+                         layout=args.layout, images=args.images, news=args.news, client=args.client)
+        antigravity = config.get("client") == "antigravity"
+        if antigravity and direct:
+            raise ValueError("Antigravity 用网页复制，去掉 --clipboard direct，由代理先在秀米正文尝试粘贴")
         if plan is not None:
             print(share_cover.reminder(share_cover.from_plan(plan)))
         elif paper is not None:
             print(native.cover_reminder(paper, args.layout))
+        if args.dry_run:
+            raw = xiumi_clipboard_win.encode(config['payload'])
+            print(f'整稿检查与编码自检通过（{len(raw)} 字节）。未操作剪贴板，未写入秀米。')
+            return
+        if direct:
+            config['direct'] = True
+        content = render(config)
         if args.serve:
             if __package__:
                 from .html_workflow import serve_once
             else:
                 from html_workflow import serve_once
-            serve_once(content, delivered_message='本机页已送达，服务已停止。请在原标签回读，另查秀米保存状态。')
+            serve_once(content, delivered_message='本机页已送达，服务已停止。核对实际插入与秀米保存状态。')
         else:
             if args.output.suffix.lower() != '.html':
                 raise ValueError('输出文件名必须以 .html 结尾')
             with args.output.open('xb') as f:
                 f.write(content)
-            print('已生成本地工具页。含本期数据，请勿公开。秀米仍须单独保存和回读。')
+            print('已生成本地工具页。含本期数据，请勿公开。秀米仍须单独保存并重开核对。')
+        # Prepare the local verifier first. A bad path or a timed out server must not write anything.
+        if direct:
+            direct_copy(config['payload'])
+        elif antigravity:
+            print('Antigravity 整稿模式。点击页面复制按钮，确认复制事件后切回本篇秀米。'
+                  '代理先单击画布正文输入区并主动粘贴一次，直接核对画布。仅失败且确认未插入时请用户粘贴，无需本机试粘。')
     except FileExistsError:
         parser.error('为保留校样，请改用新文件名')
     except (ValueError, OSError) as exc:

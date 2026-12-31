@@ -49,6 +49,12 @@ def read_image(path):
 
 
 def manifest(inputs):
+    """Only article assets belong in a Xiumi upload or gallery check."""
+    if __package__:
+        from .share_cover import FILES
+    else:
+        from share_cover import FILES
+    delivery_only = {name.casefold() for name in FILES}
     result, size, seen = [], 0, set()
     for entry in map(Path, inputs):
         if entry.is_symlink():
@@ -58,6 +64,10 @@ def manifest(inputs):
         if not paths:
             raise ValueError('指定目录未找到可核对的图片')
         for path in paths:
+            # Duplicate downloads can have a browser-generated " (1)" suffix.
+            name = re.sub(r' ?\(\d+\)(?=\.png$)', '', path.name.casefold())
+            if name in delivery_only:
+                raise ValueError('分享封面只交给用户，请从秀米素材中移除横封、方封与拼图，保留文内首图')
             if path.absolute() in seen:
                 continue
             seen.add(path.absolute())

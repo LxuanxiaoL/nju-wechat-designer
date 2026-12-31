@@ -52,6 +52,102 @@ class Transfer(unittest.TestCase):
         self.record, self.plan = fixture(temp.name)
         self.img = self.dir / '图 1.png'
         self.img.write_bytes(PNG)
+        plan_path = self.dir / 'plan.json'
+        plan_path.write_text(json.dumps(self.plan), encoding='utf8')
+        self.plan_args = ['--plan', str(plan_path)]
+        mocks = contextlib.ExitStack()
+        self.addCleanup(mocks.close)
+        # Keep the actual frame encoder and verifier, but never construct a native backend.
+        self.windows = mocks.enter_context(patch.object(bridge.xiumi_clipboard_win, '_Win32'))
+        self.serve = mocks.enter_context(patch('html_workflow.serve_once'))
+
+    def cli(self, *args, title=TITLE, reject=False):
+        argv = ['--title', title, '--preflight', str(self.record), *args]
+        with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()):
+            if reject:
+                with self.assertRaises(SystemExit) as error:
+                    bridge.main(argv)
+                self.assertEqual(error.exception.code, 2)
+            else:
+                bridge.main(argv)
+        return output.getvalue()
+
+    def test_direct_dry_run_only_checks_encoding(self):
+        clipboard = bridge.xiumi_clipboard_win
+        with patch.object(clipboard, 'encode', wraps=clipboard.encode) as encode:
+            self.cli(*self.plan_args, '--clipboard', 'direct', '--dry-run')
+            encode.assert_called_once()
+            self.assertEqual(json.loads(encode.call_args.args[0])['type'], 'paper')
+        self.windows.assert_not_called()
+        self.serve.assert_not_called()
+        self.assertFalse(list(self.dir.glob('*.html')))
+
+    def test_direct_requires_valid_draft_and_available_page(self):
+        output = self.dir / 'existing.html'
+        output.write_bytes(b'original')
+        direct = ['--clipboard', 'direct']
+        self.cli('--reader', *direct, '--serve', reject=True)
+        self.cli(*self.plan_args, *direct, '--serve', title='上期', reject=True)
+        self.cli(*self.plan_args, *direct, '-o', str(output), reject=True)
+        self.assertEqual(output.read_bytes(), b'original')
+        self.serve.assert_not_called()
+        self.serve.side_effect = ValueError('本机预览未在时限内打开')
+        self.cli(*self.plan_args, *direct, '--serve', reject=True)
+        self.serve.assert_called_once()
+        self.windows.assert_not_called()
+
+    def test_direct_plan_and_paper_write_exact_page_data(self):
+        output = self.dir / 'plan.html'
+        self.cli(*self.plan_args, '--clipboard', 'direct', '-o', str(output))
+        config = configuration(output.read_bytes())
+        self.assertTrue(config['direct'])
+        self.assertTrue(config['payload'])
+        copy = self.windows.return_value.copy
+        copy.assert_called_once_with(bridge.xiumi_clipboard_win.encode(config['payload']))
+        copy.reset_mock()
+        paper = self.dir / 'paper.json'
+        paper.write_text(config['payload'], encoding='utf8')
+        self.cli('--paper', str(paper), '--layout', 'documentary', '--clipboard', 'direct', '--serve')
+        served = configuration(self.serve.call_args.args[0])
+        self.assertTrue(served['direct'])
+        self.assertEqual(served['payload'], config['payload'])
+        copy.assert_called_once_with(bridge.xiumi_clipboard_win.encode(served['payload']))
+
+    def test_direct_unavailable_keeps_web_fallback(self):
+        for stage in ('platform', 'write'):
+            with self.subTest(stage=stage):
+                self.windows.side_effect = OSError('仅 Windows 支持此方式') if stage == 'platform' else None
+                self.windows.return_value.copy.side_effect = OSError('写入失败')
+                message = self.cli(*self.plan_args, '--clipboard', 'direct', '--serve')
+                self.assertIn('复制按钮', message)
+                self.assertTrue(configuration(self.serve.call_args.args[0])['payload'])
+        self.assertEqual(self.serve.call_count, 2)
+        self.windows.return_value.copy.assert_called_once()
+
+    def test_client_selection_and_direct_exclusion(self):
+        normal = bridge.prepare(TITLE, self.record, plan=self.plan)
+        self.assertEqual(configuration(bridge.render(normal)), normal)
+        self.assertNotIn('client', normal)
+        self.cli(*self.plan_args, '--serve')
+        web = configuration(self.serve.call_args.args[0])
+        self.assertNotIn('client', web)
+        self.assertFalse(web.get('direct'))
+        for flags in (['--client', 'antigravity'], []):
+            with self.subTest(flags=flags):
+                if not flags:
+                    record = json.loads(self.record.read_text(encoding='utf8'))
+                    record['tool'] = 'Browser via AntiGravity (mock)'
+                    self.record.write_text(json.dumps(record), encoding='utf8')
+                self.serve.reset_mock()
+                message = self.cli(*self.plan_args, *flags, '--serve')
+                self.assertRegex(message, r'(?:代理|助手).*先.*粘贴.*失败.*确认未插入.*请用户')
+                config = configuration(self.serve.call_args.args[0])
+                self.assertEqual(config['client'], 'antigravity')
+                self.assertFalse(config.get('direct'))
+                self.cli(*self.plan_args, *flags, '--clipboard', 'direct', '--serve', reject=True)
+                self.serve.assert_called_once()
+        self.assertNotIn('client', bridge.prepare(TITLE, self.record, client='antigravity'))
+        self.windows.assert_not_called()
 
     def test_checked_plan_and_paper(self):
         page = bridge.page(TITLE, self.record, plan=self.plan, images=[self.img])
@@ -92,9 +188,8 @@ class Transfer(unittest.TestCase):
     def test_local_service_or_new_file(self):
         out = self.dir / '稿件.html'
         args = ['--reader', '--title', TITLE, '--preflight', str(self.record)]
-        with patch('html_workflow.serve_once') as serve:
-            bridge.main(args + ['--serve'])
-            self.assertEqual(configuration(serve.call_args.args[0])['payload'], '')
+        bridge.main(args + ['--serve'])
+        self.assertEqual(configuration(self.serve.call_args.args[0])['payload'], '')
         with contextlib.redirect_stdout(io.StringIO()):
             bridge.main(args + ['-o', str(out)])
         before = out.read_bytes()
@@ -106,10 +201,13 @@ class Transfer(unittest.TestCase):
     def test_page_events(self):
         duplicate = self.dir / '图 2.png'
         duplicate.write_bytes(PNG)
-        page = bridge.page(TITLE, self.record, plan=self.plan, images=[self.img, duplicate])
-        result = subprocess.run(['node', str(Path(__file__).with_name('xiumi_events.cjs'))],
-                                input=page, capture_output=True, timeout=12)
-        self.assertEqual(result.returncode, 0, result.stderr[:1000])
+        config = bridge.prepare(TITLE, self.record, plan=self.plan, images=[self.img, duplicate])
+        for flags in ({}, {"direct": True}, {"client": "antigravity"}):
+            with self.subTest(flags=flags):
+                page = bridge.render({**config, **flags})
+                result = subprocess.run(['node', str(Path(__file__).with_name('xiumi_events.cjs'))],
+                                        input=page, capture_output=True, timeout=12)
+                self.assertEqual(result.returncode, 0, result.stderr[:1000])
 
 
 class Manuscript(unittest.TestCase):

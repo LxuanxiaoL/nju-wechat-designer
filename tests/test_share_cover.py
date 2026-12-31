@@ -14,7 +14,9 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1] / "skills" / "nju-wechat-designer"
 sys.path.insert(0, str(ROOT / "scripts"))
 import credits
+import manuscript
 import native
+import workbuddy_upload
 import share_cover as cover
 
 try:
@@ -80,26 +82,54 @@ class SharingCover(unittest.TestCase):
     def test_one_explicit_size_with_independent_centres(self):
         self.assertEqual(cover.positions(False, None), [])
         for s in range(38, 51):
-            positions = cover.positions(True, s)
-            for (x,y,side), width in zip(positions, (900,383), strict=True):
-                self.assertEqual((y,side), (12,s))
+            top = (s - 5, s + 16)
+            positions = cover.positions(True, s, top, (135, 147))
+            for (x,y,side), width, offset in zip(positions, (900,383), top, strict=True):
+                self.assertEqual((y,side), (offset,s))
                 self.assertLessEqual(abs(x + side/2 - width/2), .5)
         for bad in (None, 37, 51, 40.5, "42", True, (39,42)):
             with self.assertRaises(ValueError):
-                cover.positions(True, bad)
+                cover.positions(True, bad, 25)
         with self.assertRaises(ValueError):
             cover.positions(False, 40)
+
+    def test_top_is_chosen_by_agent_and_clear_of_text(self):
+        self.assertEqual(cover.positions(True, 42, 65, 120), [(429,65,42),(170,65,42)])
+        self.assertEqual(cover.positions(True, 42, (25,34), (68,77)), [(429,25,42),(170,34,42)])
+        for y in (None, False, 0, -1, 342, (), (1,2,3), (9,0), (0,9), (80, 2.0)):
+            with self.assertRaises(ValueError):
+                cover.positions(True, 42, y)
+        for title in ((67,120), (120,76), (110,73), 40, (67,383), (90,383)):
+            with self.assertRaises(ValueError):
+                cover.positions(True, 42, (25,34), title)
+        with self.assertRaises(ValueError):
+            cover.positions(False, None, 23)
+
+    def test_share_files_stay_out_of_xiumi_uploads(self):
+        self.assertIn("直接交给用户", cover.reminder(True))
+        self.assertIn("不在秀米设置", cover.reminder(False))
+        self.assertEqual(len(manuscript.manifest([self.wide])), 1)
+        self.assertIn(self.wide.name, workbuddy_upload.batch([self.wide]))
+        for name in (*cover.FILES, "分享方封-383x383 (1).png"):
+            cover_path = self.root/name
+            cover_path.write_bytes(self.square.read_bytes())
+            with self.assertRaisesRegex(ValueError, "分享封面"):
+                manuscript.manifest([self.root])
+            with self.assertRaisesRegex(ValueError, "分享封面"):
+                workbuddy_upload.batch([self.wide, cover_path])
+            cover_path.unlink()
 
     def test_fallback_is_offline_and_private(self):
         for stamp in (True,False):
             with patch.dict(sys.modules, {"PIL":None}):
                 page, = cover.export(self.wide, self.square, self.root/str(stamp),
-                                     stamped=stamp, size=47 if stamp else None)
+                                     stamped=stamp, size=47 if stamp else None,
+                                     top=(18, 55) if stamp else None)
             html = page.read_text("utf8")
             config = json.loads(re.search(r"const config = (.*);", html)[1])
             self.assertEqual(config["sizes"], [[900,383],[383,383],[1283,383]])
             self.assertEqual(bool(config["seal"]), stamp)
-            self.assertEqual(config["positions"], [[426,12,47],[168,12,47]] if stamp else [])
+            self.assertEqual(config["positions"], [[426,18,47],[168,55,47]] if stamp else [])
             self.assertNotIn(str(self.root), html)
             self.assertNotIn("fetch(", html)
             self.assertIn("default-src 'none'", html)
@@ -113,7 +143,7 @@ class SharingCover(unittest.TestCase):
         fake = self.root/"seal.jpg"
         fake.write_bytes(b"x" * len(cover.seal_bytes()))
         with patch.object(cover,"SEAL",fake), self.assertRaisesRegex(ValueError,"校验失败"):
-            cover.export(self.wide, self.square, dest, stamped=True, size=40, browser=True)
+            cover.export(self.wide, self.square, dest, stamped=True, size=40, top=60, browser=True)
         self.assertFalse(dest.exists())
 
     def test_command_requires_explicit_common_size(self):
@@ -129,13 +159,18 @@ class SharingCover(unittest.TestCase):
                 cover.main(args+["--size","40","46"])
             with self.assertRaises(SystemExit):
                 cover.main(args+["--size","40","--size","46"])
-            self.assertEqual(cover.main(args+["--size","45"]), 0)
+            with self.assertRaises(SystemExit):
+                cover.main(args+["--size","45"])
+            with self.assertRaises(SystemExit):
+                cover.main(args+["--size","45","--top","21","48","--title-top","105","78"])
+            self.assertEqual(cover.main(args+["--size","45","--top","21","48","--title-top","105","127"]), 0)
 
     @unittest.skipUnless(Image, "PNG pixel check uses the optional Pillow renderer")
     def test_join_lossless_no_seam_and_identical_stamps(self):
         for size in [None, *range(38,51)]:
+            top = (size - 14, size + 18) if size else None
             paths = cover.export(self.wide, self.square, self.root/str(size),
-                                 stamped=size is not None, size=size)
+                                 stamped=size is not None, size=size, top=top)
             pictures = []
             for p in paths:
                 with Image.open(p) as im:
@@ -152,7 +187,8 @@ class SharingCover(unittest.TestCase):
                     self.assertIsNone(box)
                     continue
                 left = (im.width-size)//2
-                self.assertEqual(box,(left,12,left+size,12+size))
+                y = top[len(logos)]
+                self.assertEqual(box,(left,y,left+size,y+size))
                 logos.append(im.crop(box).tobytes())
             if size is not None:
                 self.assertEqual(logos[0],logos[1])

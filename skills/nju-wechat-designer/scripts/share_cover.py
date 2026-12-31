@@ -71,20 +71,42 @@ def from_plan(plan):
 
 
 def reminder(stamped):
-    rule = ("两版顶部各居中放一枚原印章，按两张构图选同一个 38–50 px 尺寸。" if stamped
+    rule = ("两版印章水平居中，按构图选同一个 38–50 px 尺寸。各自在画面顶边与标题文字之间自主选高度，不固定顶距。" if stamped
             else "本期供稿或来源未命中校级研会名称，两版均不加印章。")
-    return "收尾另交 900×383 横封、383×383 方封和左横右方 1283×383 拼图。" + rule
+    return "收尾直接交给用户 900×383 横封、383×383 方封和左横右方 1283×383 拼图。分享封面不上传、不在秀米设置。" + rule
 
 
-def positions(stamped, size):
-    """One editorially chosen size, the same top edge, two independent centres."""
+def _heights(values, option):
+    """An integer for both layouts, or wide and square in delivery order."""
+    if type(values) is int:
+        values = (values,)
+    if (not isinstance(values, (list, tuple)) or len(values) not in (1, 2)
+            or any(type(v) is not int for v in values)):
+        raise ValueError(f"请用 {option} 指定一个共用高度，或依次指定横版、方版的两个高度，单位为整数像素")
+    return values[0], values[-1]
+
+
+def positions(stamped, size, top=None, title_top=None):
+    """Centre horizontally. Choose vertical offsets from the actual space above the lettering."""
     if not stamped:
-        if size is not None:
-            raise ValueError("本稿不加印章，请去掉 --size")
+        if any(v is not None for v in (size, top, title_top)):
+            raise ValueError("本稿不加印章，请去掉 --size、--top 和 --title-top")
         return []
     if type(size) is not int or not 38 <= size <= 50:
         raise ValueError("请对照两版构图共同选一个 38–50 px 的印章尺寸，传入 --size")
-    return [((width - size) // 2, 12, size) for width in (WIDE[0], SQUARE[0])]
+    tops = _heights(top, "--top")
+    titles = _heights(title_top, "--title-top") if title_top is not None else (None, None)
+    result = []
+    for name, (width, height), y, text in zip(("横版", "方版"), (WIDE, SQUARE), tops, titles):
+        if y <= 0 or y + size > height:
+            raise ValueError(f"{name}印章须完整放在画面内，顶边下方留出空隙")
+        if text is not None:
+            if not 0 < text < height:
+                raise ValueError(f"{name}文字上沿须在画面内")
+            if y + size >= text:
+                raise ValueError(f"{name}印章下沿须在文字上方并留有空隙，请调整 --top 或构图")
+        result.append(((width - size) // 2, y, size))
+    return result
 
 
 def _image(path, expected):
@@ -147,9 +169,9 @@ def _browser_page(images, stamps):
     return template.replace("@@CONFIG@@", json.dumps(config, ensure_ascii=True)).encode("utf8")
 
 
-def export(wide, square, folder, *, stamped, size=None, browser=False):
+def export(wide, square, folder, *, stamped, size=None, top=None, title_top=None, browser=False):
     """Export to a new directory. Without Pillow, provide offline rendering in the current client."""
-    stamps = positions(stamped, size)
+    stamps = positions(stamped, size, top, title_top)
     images = [_image(wide, WIDE), _image(square, SQUARE)]
     if not browser:
         try:
@@ -175,6 +197,10 @@ def main(argv=None):
     group.add_argument("--layout", choices=LAYOUTS)
     p.add_argument("--source", action="append", help="与 --layout 配合，逐项提供完整的供稿或来源单位，可重复")
     p.add_argument("--size", type=int, action="append", help="应加印章时由排版者为两版共同选一个整数，38–50 px")
+    p.add_argument("--top", type=int, nargs="+", metavar="Y",
+                   help="用印时自主选定印章距画面顶边的像素数，传一个共用值或依次传横版和方版两个值")
+    p.add_argument("--title-top", type=int, nargs="+", metavar="Y",
+                   help="可选，按同一顺序传文字上沿距顶像素，校验印章与标题之间有留白")
     p.add_argument("--wide", type=Path, help="900×383 横版，预留用印位置")
     p.add_argument("--square", type=Path, help="383×383 方版，预留用印位置")
     p.add_argument("-o", "--output", type=Path, help="本期全新的输出文件夹")
@@ -193,17 +219,18 @@ def main(argv=None):
             stamped = needs_seal(args.layout, {"供稿": args.source})
         print(reminder(stamped))
         if not any((args.wide, args.square, args.output, args.browser)):
-            if args.size is not None:
-                positions(stamped, args.size)
+            if any(v is not None for v in (args.size, args.top, args.title_top)):
+                positions(stamped, args.size, args.top, args.title_top)
             return 0
         if not all((args.wide, args.square, args.output)):
             raise ValueError("合成时请同时给出 --wide、--square 和 --output")
         files = export(args.wide, args.square, args.output,
-                       stamped=stamped, size=args.size, browser=args.browser)
+                       stamped=stamped, size=args.size, top=args.top, title_top=args.title_top,
+                       browser=args.browser)
         if len(files) == 1:
             print("尚未导出成图。请在内置浏览器打开本地合成页，下载三张 PNG 并核对。")
         else:
-            print("已导出横封、方封和左横右方拼图。请检查题字、用印与缩略图。")
+            print("已导出三张 PNG。查看缩略图并核对题字及用印留白，直接交付三张成图，无需设置秀米封面。")
         for file in files:
             print(file)
     except FileExistsError:

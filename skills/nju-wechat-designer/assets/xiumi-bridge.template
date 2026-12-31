@@ -8,6 +8,7 @@
 <title>秀米组件核对 · 南大研会</title>
 <style nonce="@@NONCE@@">
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0 auto;padding:clamp(16px,4vw,40px);max-width:800px;color:#302736;background:#faf8f5;font:15px/1.7 system-ui,sans-serif}
 header{border-top:4px solid #682454;padding-top:18px}
 small{color:#7a4f27;letter-spacing:.1em}
@@ -36,13 +37,14 @@ footer{font-size:13px;color:#635b64}
 <p id="summary">若此行一直未更新，请检查本机页能否运行脚本，暂勿粘贴。</p>
 </header>
 <section id="send" hidden>
-<h2>复制并在本页核对</h2>
-<p>先点击按钮，再在下框正常粘贴。确认组件一致后切回本篇秀米，退出文字输入状态，在目标位置粘贴一次。</p>
+<h2 id="sendTitle">复制并在本页核对</h2>
+<p id="how">先点击复制按钮，在下框正常粘贴核对。核对一致再回到本篇秀米，单击画布正文输入区，确认插入点后只粘贴一次。</p>
 <button id="copy" type="button" disabled>复制秀米原生组件</button>
 <textarea id="loop" rows="1" aria-label="本页复制核对" placeholder="在这里按 Ctrl+V 或 ⌘V" autocomplete="off" spellcheck="false"></textarea>
 <output id="local" role="status"></output>
+<button id="diagnose" type="button" hidden>仅在复制或粘贴异常时展开核对</button>
 </section>
-<section>
+<section id="readback">
 <h2>从秀米回读</h2>
 <p>在秀米选中本篇组件并复制，再点下框粘贴。每次单独核对，图库地址在本页内累积。</p>
 <textarea id="received" rows="1" aria-label="粘贴秀米复制的组件" placeholder="只粘贴在秀米刚刚复制的组件" autocomplete="off" spellcheck="false"></textarea>
@@ -64,6 +66,8 @@ const say = (id, text, state = '') => {
 const payload = config.payload;
 const observed = new Set();
 let pending = false;
+const antigravity = config.client === 'antigravity' && !!payload;
+let direct = config.direct === true && !antigravity && !!payload;
 const fail = () => { throw new Error('invalid'); };
 const normalize = value => value.startsWith('//') ? 'https:' + value : value;
 function galleryAddress(src) {
@@ -190,7 +194,25 @@ if (initial) {
   const button = byId('copy');
   byId('send').hidden = false;
   button.disabled = false;
+  if (antigravity) {
+    say('sendTitle', '复制秀米整稿');
+    say('how', '助手复制后切回本篇秀米，先点击正文输入区并主动粘贴。仅在失败且确认未插入时请用户操作。');
+    byId('loop').hidden = byId('readback').hidden = true;
+    const diagnose = byId('diagnose');
+    diagnose.hidden = false;
+    diagnose.addEventListener('click', () => {
+      diagnose.hidden = true;
+      byId('loop').hidden = byId('readback').hidden = false;
+      say('how', '仅排查异常。先确认秀米没有成功插入，勿重复粘入已有内容。');
+      byId('loop').focus();
+    });
+  }
+  if (direct) {
+    byId('how').textContent = '先看命令输出。直写回读成功后，先在下框按 Ctrl+V 核对，无须点复制。直写失败或本页核对不一致时，再点复制按钮重新核对。';
+    button.textContent = '改用网页复制秀米原生组件';
+  }
   button.addEventListener('click', () => {
+    direct = false;
     pending = false;
     say('check', '');
     let wrote = false;
@@ -201,7 +223,8 @@ if (initial) {
       wrote = true;
     }
     document.addEventListener('copy', onCopy, true);
-    try { document.execCommand('copy'); }
+    let accepted = false;
+    try { accepted = document.execCommand('copy'); }
     catch { wrote = false; }
     finally { document.removeEventListener('copy', onCopy, true); }
     if (!wrote) {
@@ -209,6 +232,14 @@ if (initial) {
       return;
     }
     pending = true;
+    if (antigravity && byId('loop').hidden) {
+      if (!accepted) {
+        say('local', '复制事件已触发，但浏览器未确认写入。先展开核对，暂勿粘贴到秀米。', 'bad');
+        return;
+      }
+      say('local', '已触发组件复制。助手切回本篇秀米，单击正文输入区，先尝试粘贴一次并核对画布。仅失败且确认未插入时请用户粘贴。', 'ok');
+      return;
+    }
     say('local', '已尝试写入。请在上框粘贴核对，暂勿切到秀米。');
     byId('loop').focus();
   });
@@ -224,13 +255,13 @@ function receive(e) {
     say(id, '请先在上方复制核对框粘贴，确认本机数据。', 'bad');
     return;
   }
-  if (local && !pending) {
+  if (local && !pending && !direct) {
     say(id, '请先点复制按钮再在此框核对。', 'bad');
     return;
   }
-  if (local) pending = false;
+  if (local) { pending = false; direct = false; }
   if (!mime || (local && types.some(t => /^text\//i.test(t)))) {
-    say(id, '缺少专用格式或混有普通文字。暂停粘入秀米，核对焦点和复制方式。', 'bad');
+    say(id, '缺少专用格式或混有普通文字。先核对焦点和复制方式，必要时改用网页复制并在本页重验。暂勿粘贴到秀米。', 'bad');
     return;
   }
   try {
@@ -241,7 +272,7 @@ function receive(e) {
         say(id, '剪贴板内容与本篇不一致，暂勿粘贴。', 'bad');
         return;
       }
-      say(id, '本页核对一致。可回到目标画布粘贴一次。尚未核实秀米写入或保存。', 'ok');
+      say(id, '本页核对一致。切回目标稿，单击画布正文输入区，确认插入点后只粘贴一次。尚未核实秀米写入或保存。', 'ok');
       return;
     }
     if (payload && raw === payload) {

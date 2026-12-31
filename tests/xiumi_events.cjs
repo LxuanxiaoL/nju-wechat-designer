@@ -29,7 +29,16 @@ function paste(id) {
   el(id).emit('paste', e);
   assert(e.prevented);
 }
+const config = JSON.parse(code.match(/const config = (.*);/)[1]);
 vm.runInNewContext(code, {document}, {timeout:2000});
+if (config.direct) {
+  // No preceding button click for the direct path.
+  dt.setData(config.mime, config.payload);
+  paste('loop');
+  assert.equal(el('local').dataset.state, 'ok');
+  assert.match(el('local').textContent,/正文输入区/);
+  store.clear();
+}
 document.execCommand = () => true;
 el('copy').emit('click');
 assert.equal(el('local').dataset.state, 'bad');
@@ -47,7 +56,23 @@ assert.equal(document.events.size, 0);
 const mime = 'application/xiumi-comps; category=paper.comp';
 assert.deepEqual(dt.types, [mime]);
 const raw = dt.getData(mime);
-assert.equal(el('local').dataset.state, '');
+if (config.client === 'antigravity') {
+  assert.equal(el('loop').hidden, true);
+  assert.equal(el('readback').hidden, true);
+  // No routine local paste in this mode. A failed copy return must not trigger a paste.
+  assert.equal(el('local').dataset.state, 'bad');
+  const invoke = document.execCommand;
+  document.execCommand = op => { invoke(op); return true; };
+  el('copy').emit('click');
+  assert.equal(el('loop').hidden, true);
+  assert.equal(el('local').dataset.state, 'ok');
+  assert.match(el('local').textContent, /切回本篇秀米.*正文输入区.*先尝试粘贴.*仅失败且确认未插入/);
+  el('diagnose').emit('click');
+  assert.equal(el('loop').hidden, false);
+  assert.equal(el('readback').hidden, false);
+} else {
+  assert.equal(el('local').dataset.state, '');
+}
 paste('loop');
 assert.equal(el('local').dataset.state, 'ok');
 paste('received');

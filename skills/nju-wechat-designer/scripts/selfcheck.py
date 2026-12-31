@@ -350,13 +350,16 @@ def check_brand():
 
 def check_transfer():
     if __package__:
-        from . import manuscript, xiumi_bridge
+        from . import manuscript, xiumi_bridge, xiumi_clipboard_win as clipboard
     else:
-        import manuscript, xiumi_bridge
+        import manuscript, xiumi_bridge, xiumi_clipboard_win as clipboard
     template = xiumi_bridge.TEMPLATE.read_text('utf-8')
     verify(template.count('@@DATA@@') == 1 and 'clipboardData.setData(config.mime, payload)' in template
            and 'dt.getData(mime)' in template and 'innerHTML' not in template,
            '秀米本机回读页面缺少专用格式写入或验证')
+    sample = '南大\\n图文🌿'
+    verify(clipboard.decode(clipboard.encode(sample)) == sample and '画布正文输入区' in template
+           and 'config.direct' in template, '秀米专用格式、直写路径或正文焦点提示缺失')
     names = ('nju-opening.gif', 'nju-follow.gif')
     files = manuscript.manifest([ROOT / 'assets' / name for name in names])
     verify(len(files) == 2 and len({x['key'] for x in files}) == 2 and
@@ -379,9 +382,11 @@ def check_share_cover():
                                             "图片来源": "南大研会"}), "不应对院级稿件或无关岗位用印")
     verify(cover.needs_seal("creative", {}) and cover.positions(False, None) == [], "创意稿或无章判断异常")
     for size in range(38, 51):
-        positions = cover.positions(True, size)
-        verify(len(positions) == 2 and all(s == size and 0 <= y < 38 and abs(2*x + s - width) <= 1
-               for (x,y,s), width in zip(positions, (900,383))), "两版印章必须同尺寸且各自顶部居中")
+        tops = (size - 15, size + 7)
+        positions = cover.positions(True, size, tops, (134, 158))
+        verify(len(positions) == 2 and all(s == size and y == top and abs(2*x + s - width) <= 1
+               for (x, y, s), width, top in zip(positions, (900, 383), tops)),
+               "两版印章须同尺寸、水平居中，分别按构图选择距顶位置")
     verify((ROOT / "assets/share-cover.template").read_text("utf8").count("@@CONFIG@@") == 1,
            "分享封面离线合成页缺失")
 
@@ -451,7 +456,8 @@ def check():
                if "editableSVG" in n), "通用交互不应写入固定字样")
     verify(not native.text("原文")["txt1"]["style"], "原生文字应使用本篇样式")
     print(f'离线检查通过。已核对 {len(assets)} 份原版动图、{len(notes)} 条笔记、文档引用和基础交互结构。')
-    print("已核对分享封面尺寸、校院供稿、创意稿用印、印章原件和两版同尺寸居中。")
+    print("已核对秀米专用格式编码和正文焦点提示，自检不访问剪贴板。")
+    print("已核对分享封面尺寸、校院供稿、创意稿用印、印章原件、两版同尺寸水平居中和独立顶距。")
     print("已核对 W/X 主样本与对照稿、版式与动作检索、三幅画面记录、触发时序与横滑分组。")
     print("已核对正文局部加粗、开头和结尾部分多段着色、同底色加深和中间段落原字色。")
     print("已核对南大研会标准模版的六篇同款、六个装饰原件、独立题签、白底正文框和 90% 图文栏。")

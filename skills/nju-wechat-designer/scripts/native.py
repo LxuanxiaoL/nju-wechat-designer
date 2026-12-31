@@ -582,7 +582,7 @@ def convert(b):
 
 def build(plan):
     if not isinstance(plan,dict) or set(plan)-{"title","blocks","brand","layout","news"}:
-        raise ValueError("输入文件只含 title、blocks 和可选的 brand、layout、news。分享横封与摘要在编辑器单独设置，文内开场放入 blocks")
+        raise ValueError("输入文件只含 title、blocks 和可选的 brand、layout、news。在编辑器设置摘要，文内开场放入 blocks。分享封面直接交给用户，不在秀米设置")
     layout=plan.get("layout","documentary")
     if layout not in _layout().LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")

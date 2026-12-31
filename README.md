@@ -50,6 +50,8 @@ $nju-wechat-designer 把附件的校园活动回顾排成一篇新的秀米图�
 /nju-wechat-designer 根据附件做一期校园摄影创意稿。用实拍和原创线稿贯穿全文，设计一处可反复开合的内容，保存为新秀米图文并复查。
 ~~~
 
+在 [Antigravity 排版](skills/nju-wechat-designer/references/antigravity.md)时，AI 负责复制、切回本篇、点击正文并先主动尝试粘贴。成功后直接检查画布、保存和重开。只有失败且确认没有插入时，才会请你在秀米正文粘贴一次。正常流程无需你在本地核对页试粘。
+
 若同一台电脑已有 Codex 副本，也可按 [Antigravity 的目录发现说明](https://antigravity.google/docs/customization-discovery/) 在 `~/.gemini/config/skills.json` 的 `entries` 中加入 `{"path":"~/.codex/skills","include_only":["nju-wechat-designer"]}`。只合并这一项，保留原配置。已能从 `~/.agents/skills/` 发现时无需配置。
 
 ### Claude Code
@@ -269,9 +271,9 @@ python -B -X utf8 scripts/examples.py --primary W08 X03 W49
 
 每篇完整图文另交付 **900 × 383 横封、383 × 383 方封和 1283 × 383 拼图**。横版在左、方版在右。两版独立构图，标题置于各自画面中间。标准模版按首图的美术要求另行创作，非标纪实稿和原创创意稿延续文内首图的风格。
 
-原创创意稿都使用[南大研会印章原件](skills/nju-wechat-designer/assets/nju-seal.jpg)。纪实稿只在供稿或来源含“南大研会”“南大研究生会”“南京大学研会”“南京大学研究生会”时使用，后面接部门或中心都可以。学院研会单独供稿不加。印章位于两版各自顶部正中，AI 按两张构图共同选择一个 38–50 px 的尺寸。拼图上应有两枚等大的印章或完全无章。
+原创创意稿都使用[南大研会印章原件](skills/nju-wechat-designer/assets/nju-seal.jpg)。纪实稿只在供稿或来源含“南大研会”“南大研究生会”“南京大学研会”“南京大学研究生会”时使用，后面接部门或中心都可以。学院研会单独供稿不加。AI 结合两张构图选择一个 38–50 px 的印章尺寸，两版共用。印章水平居中，完整落在画面顶边下方、标题文字上方。AI 根据两版留白各自决定高度，顶距可相同也可不同。拼图上应有两枚等大的印章或完全无章。
 
-AI 按[双版封面流程](skills/nju-wechat-designer/references/share-cover.md)核对来源、用印和拼接。环境中已有 Pillow 时可直接导出三张 PNG。没有 Pillow 时可用内置浏览器离线合成并下载。两种方式都保留独立成图，封面不插入正文末尾。
+AI 按[双版封面流程](skills/nju-wechat-designer/references/share-cover.md)核对来源、用印和拼接。环境中已有 Pillow 时可直接导出三张 PNG。没有 Pillow 时可用内置浏览器离线合成并下载。**最后直接交付拼图、横版和方版三份 PNG**，每张提供一个文件或下载链接。分享封面不插入正文，不上传秀米，不设置或更换秀米封面。文内首图仍按稿型正常制作和上传。
 
 ## 3. 文章读取和预览
 
@@ -331,7 +333,9 @@ python -B -X utf8 scripts/browser_check.py --automation "../本期原件/source.
 - `scripts/credits.py` 在提问前只读核对 DOCX、TXT 或 Markdown 的署名候选项。图片、复杂表格和本期消息还要对照原文检查。
 - `scripts/manuscript.py` 按原稿顺序整理 DOCX 段落、表格、图片和 ZIP 照片。相同图片可在多处使用，保留对应位置。只需 Python 标准库。
 - `scripts/xiumi_bridge.py --reader` 在本机读取主动粘贴的秀米组件，把实际图库地址与本次上传的文件相互核对。缺失或有歧义的图片仍要在图库确认。
-- 缺少专用剪贴板接口时，使用 `--plan` 或 `--paper` 生成本机核对页。点击复制，在本页验证专用格式和内容后，再粘贴到本篇秀米。保存、重开同一篇、回读和窄屏预览仍分别核实。本机页只供制作过程使用。
+- 各客户端在秀米粘贴前都要先**单击本篇画布的正文输入区**，确认焦点再粘贴一次。遇到超时先核实画布内容，避免重复插入。
+- `scripts/xiumi_bridge.py` 接受 `--plan` 或 `--paper`。Antigravity 加 `--client antigravity`，由 AI 先尝试粘贴并在秀米直接验收。其他客户端默认在本机核对页复制和核验。保存后重开同一篇并检查窄屏效果。
+- [WorkBuddy](skills/nju-wechat-designer/references/workbuddy.md) 等使用本机 Windows 与 Chromium 的客户端，遇到网页复制故障时可选 [`--clipboard direct`](skills/nju-wechat-designer/references/xiumi-transfer.md)。它会替换当前系统剪贴板，仅在允许时使用。直写成功后先在本机页核对，失败可回到同页的复制按钮。只检查编码用 `--dry-run`，不改剪贴板。
 
 ### 手动检查更新
 

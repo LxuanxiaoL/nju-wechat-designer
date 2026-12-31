@@ -46,7 +46,9 @@ def require(path, title=None):
     source = Path(path)
     if not source.is_file() or source.stat().st_size > 4096:
         raise ValueError("请使用本篇的简短检查记录。" + STOP)
-    validate(json.loads(source.read_text(encoding="utf-8-sig")), title)
+    record = json.loads(source.read_text(encoding="utf-8-sig"))
+    validate(record, title)
+    return record
 
 
 def main():
