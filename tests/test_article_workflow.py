@@ -1,6 +1,7 @@
 """Local workflow regressions. No browser, account or network required."""
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -13,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import brand
 import browser_check as bc
 import native
+import xiumi_check
 import html_workflow
 import body_layout
 
@@ -27,6 +29,38 @@ class ArticleTests(unittest.TestCase):
             "credits": {"美编": None, "责编": None, "审核": None},
             "allow_pending": True,
         }}
+
+    def test_xiumi_check_prevents_silent_local_fallback(self):
+        data = native.build(self.plan)
+        with TemporaryDirectory() as temp:
+            dest, record = Path(temp) / "proof.html", Path(temp) / "check.json"
+            with self.assertRaisesRegex(ValueError, "开工检查"):
+                native.write_proof(dest, data, "本期", article=True)
+            with self.assertRaisesRegex(ValueError, "开工检查"):
+                native.write_proof(dest, data, "本期")
+            self.assertFalse(dest.exists())
+            observed = {"title": "本期", "tool": "mock browser", "host": "xiumi.us",
+                        "workspace": "我的图文 添加新的图文", "editor": "画布", "save": "保存"}
+            for change in [{"workspace": "我的图文"}, {"workspace": "扫码登录"}, {"editor": "只读画布"},
+                           {"host": "v.xiumius.cn"}, {"tool": "未发现浏览器"}, {"save": "保存失败"},
+                           {"title": "上期"}, {"save": "登录后保存"}, {"token": "unwanted"}]:
+                record.write_text(json.dumps({**observed, **change}), encoding="utf8")
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    xiumi_check.require(record, "本期")
+            record.write_text(json.dumps(observed), encoding="utf8")
+            native.write_proof(dest, data, "本期", article=True, preflight=record)
+            rendered = dest.read_text(encoding="utf8")
+            self.assertIn("南大研会", rendered)
+            self.assertNotIn("mock browser", rendered)
+
+    def test_article_cli_checks_before_building(self):
+        with TemporaryDirectory() as temp, redirect_stderr(io.StringIO()):
+            plan, dest = Path(temp) / "plan.json", Path(temp) / "proof.html"
+            plan.write_text(json.dumps(self.plan), encoding="utf8")
+            with patch.object(sys, "argv", ["native.py", str(plan), "--article", "-o", str(dest)]), \
+                    patch.object(native, "build", side_effect=AssertionError("not ready")), self.assertRaises(SystemExit):
+                native.main()
+            self.assertFalse(dest.exists())
 
     def test_json_reuses_brand_once(self):
         with patch.object(brand, "apply_brand", wraps=brand.apply_brand) as assemble:

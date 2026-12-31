@@ -19,17 +19,17 @@
 
 ## 在 Python 中组装
 
-下面的函数接收本期已生成的正文组件列表、图库地址字典和确认过的分工字典。示例按技能目录导入，使用 Python 3.10 或以上版本。
+先按[开工检查](native.md)实查浏览器与秀米，将本篇检查文件路径传入 `preflight`。下例还需要本期的正文组件列表、图库地址字典和确认过的分工字典。示例按技能目录导入，使用 Python 3.10 或以上版本。
 
 ```python
 from scripts.brand import apply_brand
 from scripts.native import pack, write_proof
 
 
-def compose(parts, uploaded, credits, title, output, *, layout="documentary"):
+def compose(parts, uploaded, credits, title, output, *, preflight, layout="documentary"):
     items = apply_brand(parts, uploaded["opening"], uploaded["follow"], credits)
     data = pack(items)
-    write_proof(output, data, title, article=True, layout=layout)
+    write_proof(output, data, title, article=True, layout=layout, preflight=preflight)
     return data
 ```
 

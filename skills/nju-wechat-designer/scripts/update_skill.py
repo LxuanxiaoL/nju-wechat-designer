@@ -27,7 +27,7 @@ LIMIT = 32 * 1024 * 1024
 ATTEMPTS = 2
 RETRY_SECONDS = 2
 REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py",
-            "scripts/selfcheck.py", "scripts/install.py", "scripts/recover_update.py",
+            "scripts/selfcheck.py", "scripts/install.py", "scripts/recover_update.py", "scripts/xiumi_check.py",
             "references/clients.md", "references/native.md", "references/style-selection.md"}
 
 
@@ -317,6 +317,7 @@ def main():
             return 2 if names else 0
         if names:
             print("请从安装目录重新读取 SKILL.md 和本次所需指南，同一任务无需循环更新。")
+        print("默认或指定秀米交付时，先实际调用浏览器进入秀米检查登录，再核实本篇编辑器和保存入口。受阻先告知，禁止改交本地 HTML。")
         return 0
     except FAILURES as exc:
         print(f"第 {ATTEMPTS}/{ATTEMPTS} 次仍失败（{reason(exc)}）。"

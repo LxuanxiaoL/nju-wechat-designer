@@ -6,6 +6,11 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qsl
 from html.parser import HTMLParser
 
+if __package__:
+    from . import xiumi_check
+else:
+    import xiumi_check
+
 MIME="application/xiumi-comps; category=paper.comp"
 BOX={"marginTop":"0","marginBottom":"0","marginLeft":"0","marginRight":"0"}
 GROUP={"display":"flex","flexDirection":"row","flexWrap":"nowrap","justifyContent":"flex-start","textAlign":"left"}
@@ -191,9 +196,11 @@ pre{{max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;f
 <p>{info}</p>{visual}<details><summary>查看原生组件数据</summary><pre>{encoded}</pre></details>
 <p>这是为图文编辑器准备的本地校对页。请核对上方的版块和素材数量。组件需要通过秀米专用剪贴板格式传入，直接复制普通文本会显示代码。</p><code>{MIME}</code></html>'''
 
-def write_proof(p,data,title,*,article=False,layout="documentary"):
+def write_proof(p,data,title,*,article=False,layout="documentary",preflight=None):
     p=Path(p)
     content=proof(data,title,article=article,layout=layout)
+    if article or _brand().has_credits(inventory(data)["text"]):
+        xiumi_check.require(preflight, title)
     with p.open("x",encoding="utf-8") as f: f.write(content)
     return p
 
@@ -305,6 +312,7 @@ def main():
     parser=argparse.ArgumentParser(description="制作秀米可编辑组件本地校对页，无网络访问。")
     parser.add_argument("plan",type=Path,help="UTF-8 JSON，见 references/native.md")
     parser.add_argument("--article",action="store_true",help="本号整稿。要求 brand 参数并自动调用 apply_brand()，不接受手写首尾")
+    parser.add_argument("--preflight",type=Path,help="秀米整稿必填。本篇在实际浏览器核实登录和编辑器后记下的 JSON")
     parser.add_argument("-o","--output",required=True,type=Path,help="尚不存在的本地 .html 校对页")
     args=parser.parse_args()
     try:
@@ -312,9 +320,11 @@ def main():
         plan=json.loads(args.plan.read_text(encoding="utf-8-sig"))
         if args.article and (not isinstance(plan,dict) or "brand" not in plan):
             raise ValueError("整稿缺少 brand。提供本期刊头、尾图地址和分工，由 apply_brand() 统一组装")
+        if isinstance(plan,dict) and "brand" in plan:
+            xiumi_check.require(args.preflight, plan.get("title") or "图文校样")
         data=build(plan); meta=inventory(data)
         write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan,
-                    layout=plan.get("layout","documentary"))
+                    layout=plan.get("layout","documentary"),preflight=args.preflight)
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
     except RecursionError:
         parser.error(f"输入嵌套过深，版块最多允许 {_MAX_LEVEL} 层")
