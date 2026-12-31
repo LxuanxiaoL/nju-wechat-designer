@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 FIELDS = {"title", "tool", "host", "workspace", "editor", "save"}
-STOP = "暂停秀米排版。请先实际操作浏览器，核实秀米登录、本篇画布与保存入口，按 references/native.md 记录。"
+STOP = "暂停秀米排版。先确认本篇风格与署名安排，已有答复不重复问。再核实秀米登录、画布与保存入口，按 references/native.md 记录。"
 
 
 def validate(record, title=None):
