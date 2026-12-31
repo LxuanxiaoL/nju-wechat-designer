@@ -48,7 +48,13 @@ python -B -X utf8 scripts/xiumi_check.py "本篇检查.json" --title "本篇工�
 
 ## 2　准备重复版块
 
-**纪实稿的自然段统一用 `native.paragraph(lines, style)`，标准模版用 `standard_layout.body(lines)`。** 从前言到最后一段都要设置，每段首行 `textIndent: "2em"`。居中时传 `{"textAlign":"center"}` 或 `center=True`，缩进归零。分段用数组或换行，勿插空格或用框的内距代替。标题、图注、标签等用 `native.text`。在秀米里直接排时逐段设置首行缩进，保存重开后核对继承值，尤其是居中、横滑和展开后的文字。
+**纪实新闻稿按文字用途设置字号。** 先按原稿和制作人的说明判断是否为新闻稿。模版只决定版式，`news` 默认关闭。直接在秀米排版时，导语、各节正文、结语用 14 px，图注与分工署名用 12 px，以上统一行高 2 倍、字距 1 px、段前段后 0。避免空段。保留章节留白、图框内距、标题层级和双黄线落款。
+
+- 纪实新闻稿的排版 JSON 顶层加 `"news": true`，搭配 `"layout": "documentary"` 或 `"layout": "standard"`。正文用 `paragraph`，图注用 `caption`，题签等用 `text`。新闻稿在分组、分栏和横滑里也按相应用途排字，`brand` 自动处理署名。
+- 单独写 Python 时，给 `native.paragraph()` 或 `standard_layout.body()`、`native.caption()`、`brand.apply_brand()` 以及整稿 `native.write_proof()` 传 `news=True`。标题和标签用 `native.text(..., role="label")`，保留本篇样式。只在文字组件内去除段距，将章节间距留给外层组。
+- 独立检查新闻稿在 `scripts/body_layout.py` 命令后加 `--news`。未标明用途的短句需对照原稿判断。创意稿不传此开关，入图字号用[手机显示宽度换算](direction.md)。
+
+**纪实稿的自然段统一用 `native.paragraph(lines, style)`，标准模版用 `standard_layout.body(lines)`。** 从前言到最后一段都要设置，每段首行 `textIndent: "2em"`。居中时传 `{"textAlign":"center"}` 或 `center=True`，缩进归零。分段用数组或换行，勿插空格或用框的内距代替。标题、标签用 `native.text`，图注用 `native.caption`。在秀米里直接排时逐段设置首行缩进，保存重开后核对继承值，尤其是居中、横滑和展开后的文字。
 
 短稿的正文可逐项编辑。**整稿首尾统一按[固定首尾](brand.md)调用 `apply_brand()`。将原稿名单传给 `source_credits`，`credits` 只传本次补充，不能用简短答复替换整份名单。原稿中的署名转入固定落款后不要在正文中重复排。** 下方 JSON 只演示单个正文片段。大量同构图文需要批量制作时使用 `scripts/native.py`，只依赖 Python 3.10 以上标准库。脚本只在本地生成校对页，不会联网、读取登录信息、写秀米或发布。不要把校对页作为成稿交给用户。小例中的短文由示例作者提供，实际使用时换成用户原稿。
 
@@ -83,14 +89,15 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 | type | 数据字段 | 用法 |
 | --- | --- | --- |
 | paragraph | lines 字符串或自然段数组，link 可选 | 纪实稿正文首行缩进两字符，居中归零。指定纪实稿型或带品牌首尾的纪实整稿中，直接写字符串也按自然段处理。 |
-| text | lines 字符串或分行数组，link 可选 | 用于章节标题、题签、图注等，保留分行，不自动加正文缩进。 |
+| caption | lines 字符串或分行数组，link 可选 | 图注不缩进。新闻稿用 12 px。 |
+| text | lines 字符串或分行数组，link 可选 | 章节标题、题签和标签保留本篇样式，不自动加正文缩进。 |
 | picture | src 为已上传秀米图片的公开 HTTPS 地址，link 可选 | 使用原图或动图。图片点击动作在编辑器里单独核对。 |
 | crop | src、size 和 rect，link 可选 | 在原图视口内显示片段。size 为原宽高，rect 为左上角横坐标、纵坐标、宽、高。两者按同一比例。它会保留整张底图，只适合底图全部内容都可用于本稿的情况。 |
 | group | items 为版块列表 | 页面底色、内边距和留白用这一层。 |
 | row | columns 是 1–3 个版块列表，可加等长 columnStyles | 给定列宽时合计 100%。标题与图注别压在极窄列里。 |
 | slides | pages 的每一项是一整页的版块列表，至少两页 | 横滑内不要再套横滑。页码、提示与内容保持一致。 |
 
-除 crop 外可加 box 表示整体外框。除 crop 和 row 外可加 style 表示文字、图片或组的样式。键名用 camelCase，间距与字号带单位，行高用数字。原生文字不会预填固定的字体、字号、行距或颜色，按本篇方案显式设置并核对继承样式。脚本校验字段，禁止在样式内引用外部资源。常用布局可以在本期脚本中直接导入 paragraph、text、picture、crop、wrap、row、slides、pack、inventory、write_proof。每次独立创建组件，避免多处共享相同标识。
+除 crop 外可加 box 表示整体外框。除 crop 和 row 外可加 style 表示文字、图片或组的样式。键名用 camelCase，间距与字号带单位，行高用数字。除新闻稿指定的三类文字及原有固定组件外，按本篇方案设置字体、字号、行距和颜色，核对继承样式。脚本校验字段，禁止在样式内引用外部资源。常用布局可以在本期脚本中直接导入 paragraph、caption、text、picture、crop、wrap、row、slides、pack、inventory、write_proof。每次独立创建组件，避免多处共享相同标识。
 
 ### 把本期设计做成原生图文
 
@@ -98,7 +105,7 @@ python -m http.server 8787 --bind 127.0.0.1 --directory "校对"
 
 - `native.row` 支持一至三列，四项数据可以分两行或另排。白色内页优先一次用 `native.wrap(items, style, box)` 组合，把整组正文、图和图注放进 `items`，白底、完整彩色边框、框内留白放在内层 `style`，通栏主题色和外侧留量放在 `box`。不要把描边当留白，也别为每个样式多包一层空容器。
 - 原稿有结语时，在末章正文组结束后单独组装结语。沿用本篇视觉元素并重排图文与留白，纪实稿用 `native.paragraph` 或标准模版 `body` 保留可编辑文字。结语随正文一起传入 `apply_brand()`，位于固定落款之前。
-- 按[混合制作指南](hybrid-layout.md)试出本期的整篇风格后，再选基础操作。用 `native.paragraph` 放正文，`native.text` 放小标题与图注，`native.picture` 放实拍及自己创作的图片，用 `wrap`、`row` 或 `slides` 实现本稿需要的图文关系。外框、留白、图形、题字和交互入口都从本期画面中设计。上面的 JSON 只说明数据格式。
+- 按[混合制作指南](hybrid-layout.md)试出本期的整篇风格后，再选基础操作。用 `native.paragraph` 放正文，`native.text` 放小标题，`native.caption` 放图注，`native.picture` 放实拍及自己创作的图片，用 `wrap`、`row` 或 `slides` 实现本稿需要的图文关系。外框、留白、图形、题字和交互入口都从本期画面中设计。上面的 JSON 只说明数据格式。
 - 非标纪实稿和原创创意稿要把本期小插画真正放进稿件。首图与首段、末段与固定落款分别连起来试排。可把自绘边角图、分隔图和收尾小景分别上传，搭配 `native.picture`、`native.row` 和 `native.wrap` 组合。非标纪实稿图形与可编辑段落分开，让框高随文字变化。侧边过窄时把图形放在段间通栏处。保存后检查上下拼缝、留白和图文位置，勿用大幅透明长图覆盖正文和点击区。
 - 每一级先做好一套特色标题框。同级优先在秀米里复制这套组件，再替换标题文字、编号和本节小插画。用脚本时复用样式和布局，逐个创建组件，避免重复标识。纪实稿用可编辑的 `native.text` 配合标题专属的底色、轮廓与留白，按本期构图加入无字插画或小组件。若想从两侧围住标题，可用 `native.row` 把自绘图形放在文字左右。若想把字放进一个完整的小组件，可用 `native.wrap` 将上沿插画、可随文字增高的标题区和下沿图形组合起来。单侧题花也可与文字并排。原创创意稿可把题字与插画一起排进画面。
 - 每一级分别试排最长和最短的小标题，统一同级框形、排字、图文位置和装饰复杂度。长标题按语意换行，沿用原框并让框高随文字增长，避免单独缩字或换框。保存后在窄屏逐一核对所有小标题，检查围合处是否有断缝、错位或压字。

@@ -29,13 +29,13 @@ def verify_assets():
     return paths
 
 
-def body(lines, *, center=False, report=False):
+def body(lines, *, center=False, report=False, news=False):
     """标准模版段落。保留 report 参数兼容旧调用，会议和常规正文统一缩进。"""
     return native.paragraph(lines, {
         "textAlign": "center" if center else "justify",
         "fontSize": "14px", "letterSpacing": "1px", "lineHeight": 2,
         "color": "#3E3E3E",
-    })
+    }, news=news)
 
 
 def lead(crest_url, items, *, gap=20):

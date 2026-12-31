@@ -358,6 +358,7 @@ def main(argv=None):
     p.add_argument('source',type=Path,help='UTF-8 正文、复制助手、存稿 HTML 或 Safari WebArchive')
     p.add_argument('--layout',choices=('documentary','standard','creative'),
                    help='本号整稿核对主题框、白色内页与图注。非标纪实稿另查文内开场和框外铺底。仅排查旧网页技术问题时省略')
+    p.add_argument('--news',action='store_true',help='仅纪实新闻稿，配合 --layout documentary 或 standard 核对字号与间距')
     mode = p.add_mutually_exclusive_group()
     mode.add_argument('--saved',type=Path,help='同一稿的微信保存后预览，配合 --serve 运行对照')
     mode.add_argument('--optimize',type=Path,metavar='NEW_HTML',help='另存保守优化候选，不覆盖任何已有文件')
@@ -365,6 +366,8 @@ def main(argv=None):
     p.add_argument('--report',type=Path,metavar='NEW_JSON',help='另存 Python 规则摘要。完整联合报告用检测页导出')
     p.add_argument('--serve',action='store_true',help='打开打印的本机地址，自动运行微信官方、社区及本号校验')
     args = p.parse_args(argv)
+    if args.news and args.layout not in ('standard','documentary'):
+        p.error('--news 仅限纪实新闻稿，须配合 --layout documentary 或 standard')
     if args.saved and not args.serve:
         p.error('保存对照需同时使用 --serve，或直接打开 assets/wechat-preflight.html 选两份文件。')
     dest = [x.resolve() for x in (args.optimize,args.copy,args.report) if x]
@@ -399,11 +402,11 @@ def main(argv=None):
             from . import body_layout
         else:
             import body_layout
-        visual = body_layout.check_html(fragment, layout=args.layout, article=True)
+        visual = body_layout.check_html(fragment, layout=args.layout, article=True, news=args.news)
         print('正文结构', visual.summary())
         report['bodyLayout'] = vars(visual)
         if args.saved:
-            saved_visual = body_layout.check_html(saved, layout=args.layout, article=True)
+            saved_visual = body_layout.check_html(saved, layout=args.layout, article=True, news=args.news)
             print('保存后正文结构', saved_visual.summary())
             report['savedBodyLayout'] = vars(saved_visual)
         if args.optimize or args.copy:

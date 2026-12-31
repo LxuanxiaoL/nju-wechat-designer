@@ -151,9 +151,10 @@ def nameplate_html():
                    middle + section(row["col3"]["style"], "<br>"))
 
 
-def _footline(follow, lines):
+def _footline(follow, lines, *, news=False):
     title = nameplate()
-    roles = native.text(lines, {**_CENTERED, "fontSize": "12px", "color": "#3e3e3e"})
+    roles = native.text(lines, {**_CENTERED, "fontSize": "12px", "color": "#3e3e3e"},
+                        role="credits", news=news)
     return native.wrap([title, roles, _masthead_or_tail(follow)],
                        {"backgroundColor": "#ffffff", "padding": "4px 0 0"})
 
@@ -219,7 +220,7 @@ def credit_lines(credits, *, source_credits=None, blank_roles=(), replace_roles=
 
 
 def apply_brand(parts, opening, follow, credits, *, allow_pending=False, source_credits=None,
-                blank_roles=(), replace_roles=()):
+                blank_roles=(), replace_roles=(), news=False):
     """接收未加首尾的正文组件列表，按字典顺序排署名。返回新列表，原正文不变。"""
     lines = credit_lines(credits, source_credits=source_credits, allow_pending=allow_pending,
                          blank_roles=blank_roles, replace_roles=replace_roles)
@@ -232,7 +233,7 @@ def apply_brand(parts, opening, follow, credits, *, allow_pending=False, source_
     if has_credits(body["text"]):
         raise ValueError("正文已有南大研会落款及分工，请核实并移除旧署名后再套用")
     verify_assets()
-    result = [_masthead_or_tail(opening), *parts, _footline(follow, lines)]
+    result = [_masthead_or_tail(opening), *parts, _footline(follow, lines, news=news)]
     verify_brand(native.pack(result), opening=opening, follow=follow, expected_lines=lines)
     return result
 

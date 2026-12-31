@@ -1,0 +1,71 @@
+"""纪实新闻稿的文字规格，以及创意稿入图文字的源稿字号换算。"""
+from __future__ import annotations
+
+import argparse
+import math
+import re
+
+
+SIZES = {"body": 14, "caption": 12, "credits": 12}
+LINE_HEIGHT = 2
+TRACKING = "1px"
+
+
+def validate(news, layout):
+    if type(news) is not bool:
+        raise ValueError("news 只能为 true 或 false")
+    if news and layout not in ("standard", "documentary"):
+        raise ValueError("仅纪实新闻稿可启用 news。创意稿入图文字只参考显示字号")
+
+
+def _no_gap(style):
+    """Remove paragraph spacing without changing horizontal insets or frame padding."""
+    result = {}
+    for key, value in (style or {}).items():
+        if key == "margin":
+            parts = re.findall(r"[\w-]+\([^()]*\)|\S+", str(value))
+            if len(parts) not in range(1, 5):
+                raise ValueError("段落 margin 应有一至四个值")
+            right = parts[1] if len(parts) > 1 else parts[0]
+            result["marginLeft"] = parts[3] if len(parts) == 4 else right
+            result["marginRight"] = right
+        else:
+            result[key] = value
+    result.update(marginTop="0", marginBottom="0")
+    return result
+
+
+def news_styles(role, style=None, box=None):
+    """Only for an individual text leaf, never a title, a group or a page."""
+    text = _no_gap(style)
+    text.update(fontSize=f"{SIZES[role]}px", lineHeight=LINE_HEIGHT, letterSpacing=TRACKING)
+    if role != "body":
+        text["textIndent"] = "0"
+    return text, _no_gap(box)
+
+
+def image_sizes(source_px, displayed_px):
+    """Recommended em sizes in exported artwork, using its actual width in CSS pixels."""
+    if (type(source_px) is not int or source_px <= 0 or
+            type(displayed_px) not in (int, float) or
+            not math.isfinite(displayed_px) or displayed_px <= 0):
+        raise ValueError("请输入导出图的正整数像素宽度和手机上图片的实际正数显示宽度")
+    scale = source_px / displayed_px
+    return {role: max(1, math.floor(size * scale + .5)) for role, size in SIZES.items()}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="创意稿入图文字的建议字号。输入图片宽度，勿重复乘屏幕像素比")
+    parser.add_argument("source_px", type=int, help="导出图片宽度，单位为像素")
+    parser.add_argument("displayed_px", type=float, help="手机中该图片的实际显示宽度，单位为 CSS px")
+    args = parser.parse_args(argv)
+    try:
+        sizes = image_sizes(args.source_px, args.displayed_px)
+    except (ValueError, OverflowError) as exc:
+        parser.error(str(exc))
+    print(f"建议在导出图上用正文 {sizes['body']} px、图注或署名 {sizes['caption']} px。"
+          "标题另定，按实际画幅复看字形与断行。")
+
+
+if __name__ == "__main__":
+    main()

@@ -21,21 +21,23 @@ def read_json(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def validate(data, title, layout):
+def validate(data, title, layout, *, news=False):
     """Packed papers have no title field. Verify the supplied working title and all normal checks."""
     if (not isinstance(data, dict) or data.get('version') != 5 or data.get('type') != 'paper'
             or data.get('category') != 'comp' or not isinstance(data.get('slices'), list)
             or not data['slices']):
         raise ValueError('请提供 native.pack 生成的 v5 整稿')
     native.inventory(data)
-    body_layout.check_native(data, layout=layout, title=title, article=True).require()
+    body_layout.check_native(data, layout=layout, title=title, article=True, news=news).require()
 
 
-def page(title, record, *, plan=None, paper=None, layout=None, images=()):
+def page(title, record, *, plan=None, paper=None, layout=None, images=(), news=False):
     """Build only after an observed editor check. None means an inspection-only receiver."""
     if not isinstance(title, str) or not title.strip():
         raise ValueError('填写与检查记录相同的本篇工作标题')
     xiumi_check.require(record, title)
+    if news and paper is None:
+        raise ValueError('仅 --paper 可加 --news，使用 --plan 时在排版文件中设置 news')
     if layout is not None and paper is None:
         raise ValueError('仅 --paper 需要 --layout，--plan 从排版文件读取稿型')
     if plan is not None:
@@ -44,11 +46,12 @@ def page(title, record, *, plan=None, paper=None, layout=None, images=()):
         if (plan.get('title') or '').strip() != title.strip():
             raise ValueError('排版文件与本篇工作标题不符')
         layout = plan.get('layout', 'documentary')
+        news = plan.get('news', False)
         paper = native.build(plan)
     if paper is not None:
         if layout not in body_layout.LAYOUTS:
             raise ValueError('已组装的原生整稿需指定 --layout')
-        validate(paper, title, layout)
+        validate(paper, title, layout, news=news)
     # Embed data once, as a literal JSON string, never as HTML or template code.
     payload = '' if paper is None else json.dumps(paper, ensure_ascii=False, allow_nan=False,
                                                    separators=(',', ':'))
@@ -69,6 +72,7 @@ def main(argv=None):
     src.add_argument('--reader', action='store_true', help='只读秀米图库组件，不提供复制按钮')
     src.add_argument('--plan', type=Path, help='含 title、brand 及 blocks 的排版 JSON')
     src.add_argument('--paper', type=Path, help='自己构建并套好固定首尾的 native.pack 整稿 JSON')
+    parser.add_argument('--news', action='store_true', help='仅 --paper 纪实新闻稿加此项')
     parser.add_argument('--layout', choices=sorted(body_layout.LAYOUTS), help='与 --paper 配合')
     parser.add_argument('--title', required=True, help='本篇工作标题')
     parser.add_argument('--preflight', required=True, type=Path, help='本篇检查.json')
@@ -84,7 +88,7 @@ def main(argv=None):
         if not args.reader and plan is None and paper is None:
             raise ValueError('缺少排版或组件数据')
         content = page(args.title, args.preflight, plan=plan, paper=paper,
-                       layout=args.layout, images=args.images)
+                       layout=args.layout, images=args.images, news=args.news)
         if args.serve:
             if __package__:
                 from .html_workflow import serve_once

@@ -246,6 +246,14 @@ def check_standard_layout():
            standard_layout.body("居中", center=True)["txt1"]["style"]["textIndent"] == "0" and
            line["img1"]["style"]["width"] == "70%" and duo["img1"]["style"]["width"] == "30%",
            "标准模版导语或徽记参数有误")
+    news = native.build({"layout": "standard", "news": True, "blocks": [
+        "纪实新闻稿", {"type": "caption", "lines": "图片说明"}]})
+    body_text, caption_text = (part["txt1"]["style"] for part in news["slices"])
+    verify(body_text["fontSize"] == "14px" and caption_text["fontSize"] == "12px"
+           and all(t["lineHeight"] == 2 and t["letterSpacing"] == "1px"
+                   and t["marginTop"] == t["marginBottom"] == "0" for t in (body_text, caption_text))
+           and native.typography.image_sizes(1080, 360) == {"body": 42, "caption": 36, "credits": 36},
+           "新闻稿字号间距或创意稿入图字号换算有误")
     inventory = native.inventory(native.pack([lead, line, duo]))
     verify(inventory["text"] == ["同学的意见与建议"] and len(inventory["images"]) == 3,
            "标准模版组装丢失原文或图片")
@@ -360,7 +368,7 @@ def check():
                  "references/clients.md", "references/update.md", "references/workbuddy.md",
                  "references/xiumi-transfer.md", "scripts/xiumi_bridge.py", "scripts/manuscript.py", "scripts/credits.py",
                  "scripts/workbuddy_upload.py", "assets/xiumi-bridge.template",
-                 "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py",
+                 "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py", "scripts/typography.py",
                  "references/hybrid-layout.md", "scripts/page_review.py",
                  "scripts/batch_inspect.py", "references/samples.json", "scripts/browser_check.py",
                  "scripts/browser_check.cjs", "scripts/system_safari.cjs", "references/browser-check.md"]:

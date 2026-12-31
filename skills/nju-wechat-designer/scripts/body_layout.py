@@ -10,9 +10,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import inspect_layout as il
+    from . import inspect_layout as il, typography
 else:
-    import inspect_layout as il
+    import inspect_layout as il, typography
 
 
 LAYOUTS = ("documentary", "standard", "creative")
@@ -223,7 +223,8 @@ def _style_dict(style):
 def _skeleton(nodes):
     """Project native components onto a private analysis tree. Never export this as article HTML."""
     for node in nodes:
-        yield '<section style="' + _style_dict(node["_comp"].get("style")) + '">'
+        marker = ' data-native-text="1"' if "txt1" in node else ''
+        yield '<section' + marker + ' style="' + _style_dict(node["_comp"].get("style")) + '">'
         for key, cell in node.items():
             if key == "_comp" or not isinstance(cell, dict):
                 continue
@@ -233,7 +234,7 @@ def _skeleton(nodes):
                 yield from _skeleton(cell["items"])
                 yield "</section>"
             elif typ == "text":
-                yield '<div style="' + _style_dict(cell.get("style")) + '">'
+                yield '<div data-native-text="1" style="' + _style_dict(cell.get("style")) + '">'
                 yield cell["text"]
                 yield "</div>"
             elif typ in ("image", "editable-svg"):
@@ -325,11 +326,17 @@ def _inherited(path, key, default=""):
     return default
 
 
+def _caption(path):
+    return any(n.tag == "figcaption" or n.attr.get("data-role") == "caption" or
+               "caption" in n.attr.get("class", "").split() for n in path)
+
+
 def _indent_check(report, index, row, sheets, heading, small):
     # Indentation belongs to the paragraph, never to a nested highlighted span.
     path = row[0][1]
     blocks = [n for n in path if n.tag in _BLOCK]
-    if not blocks or any(n.tag in ("figcaption", "th", "td", "li", "h1", "h2", "h3", "h4", "h5", "h6") for n in blocks):
+    if not blocks or _caption(path) or any(n.tag in ("th", "td", "li", "h1", "h2", "h3", "h4", "h5", "h6")
+                                           or n.attr.get("data-role") in ("heading", "label") for n in blocks):
         return
     align = _inherited(blocks, "text-align", "left")
     indent = _inherited(blocks, "text-indent")
@@ -357,7 +364,78 @@ def _indent_check(report, index, row, sheets, heading, small):
         report.issues.setdefault("去掉段首手工空格，避免重复缩进或居中偏移", []).append(index)
 
 
-def _audit(parser, layout, *, html_footer=False, article=False, title=None):
+def _gaps(style):
+    """Paragraph block margins only. Surrounding frame and picture spacing are separate."""
+    top = bottom = "0"
+    for key, value in style.items():
+        if key == "margin":
+            top, _, bottom, _ = _expand(value)
+        elif key == "margin-block":
+            values = value.split() or [""]
+            top, bottom = values[0], values[-1]
+        elif key in ("margin-top", "margin-block-start"):
+            top = value
+        elif key in ("margin-bottom", "margin-block-end"):
+            bottom = value
+    return top, bottom
+
+
+def _news_check(report, index, row, sheets, *, heading=False, small=False, credits=False):
+    path = row[0][1]
+    blocks = [n for n in path if n.tag in _BLOCK]
+    if not blocks:
+        return
+    block = blocks[0]
+    indent = _inherited(blocks, "text-indent")
+    if credits:
+        role = "credits"
+    elif _caption(path):
+        role = "caption"
+    elif any(n.tag in {"li", "th", "td", "h1", "h2", "h3", "h4", "h5", "h6"}
+             or n.attr.get("data-role") in ("heading", "label") for n in blocks):
+        return
+    elif block.attr.get("data-role") == "body" or indent.endswith("em") and _number(indent) == 2:
+        role = "body"
+    elif heading:
+        return
+    elif small and (indent or _inherited(blocks, "text-align") == "center"):
+        role = "caption"
+    elif small or block.tag != "p":
+        report.manual.append(f"第 {index} 段须区分题签、正文和图注，按文字用途核对新闻稿字号与间距")
+        return
+    else:
+        role = "body"
+    size = typography.SIZES[role]
+    label = {"body": "正文", "caption": "图注", "credits": "署名"}[role]
+    # Inspect each run so a coloured span cannot silently change the text size.
+    expected = {
+        "font-size": (rf"{size}(?:\.0+)?px", f"字号应为 {size} px"),
+        "line-height": (rf"(?:{typography.LINE_HEIGHT}(?:\.0+)?(?:em)?|200(?:\.0+)?%|"
+                        rf"{size * typography.LINE_HEIGHT}(?:\.0+)?px)", "行高应为 2 倍"),
+        "letter-spacing": (r"1(?:\.0+)?px", "字距应为 1 px"),
+    }
+    uncertain = False
+    for key, (pattern, note) in expected.items():
+        for _, chain in row:
+            value = _inherited(chain, key)
+            if "(" in value or (sheets and not value):
+                uncertain = True
+            elif not re.fullmatch(pattern, value):
+                report.issues.setdefault(f"纪实新闻稿{label}{note}", []).append(index)
+                break
+    leaves = [block] + [n for n in blocks[1:] if "data-native-text" in n.attr]
+    for gap in (gap for leaf in leaves for gap in _gaps(leaf.style)):
+        if "(" in gap or gap == "inherit":
+            uncertain = True
+        elif not re.fullmatch(r"[+-]?0+(?:\.0+)?(?:[a-z]+|%)?", gap.lower()):
+            report.issues.setdefault(f"纪实新闻稿{label}段前段后应为 0", []).append(index)
+            break
+    if uncertain:
+        report.manual.append(f"第 {index} 段须看最终计算样式核对新闻稿{label}字号与间距")
+
+
+def _audit(parser, layout, *, html_footer=False, article=False, title=None, news=False, native_footer=0):
+    typography.validate(news, layout)
     if layout not in LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")
     report = Report(layout)
@@ -385,7 +463,7 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None):
         owner = next((n for n in path if n.tag in _BLOCK), node)
         rows.setdefault(id(owner), []).append((text, path))
     lines = ["".join(t.strip() for t, _ in row) for row in rows.values()]
-    report.footer = _footer(lines) if html_footer else 0
+    report.footer = _footer(lines) if html_footer else native_footer
     if report.footer and any(_BLANK_ROLE.fullmatch(line) for line in lines[-report.footer:]):
         report.manual.append("末尾有空缺的署名，请向制作人核对")
     report.count = len(lines) - report.footer
@@ -395,7 +473,11 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None):
         report.manual.append("图片、SVG 内字与图注")
     if parser.sheets:
         report.manual.append("样式表与最终显示")
-    if layout == "standard" and not article:
+    if news and report.footer > 1:
+        # The first row is the 16 px nameplate. Apply 12 px only to the staff lines.
+        for i, row in enumerate(list(rows.values())[report.count + 1:], report.count + 2):
+            _news_check(report, i, row, parser.sheets, credits=True)
+    if layout == "standard" and not article and not news:
         return report
     if not groups and layout in ("standard", "documentary"):
         report.issues["纪实稿缺可编辑正文"] = [0]
@@ -418,8 +500,7 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None):
     for index, (line, row) in enumerate(zip(lines, groups), 1):
         path = row[0][1]
         size = next((n.style["font-size"] for n in path if "font-size" in n.style), "")
-        small = (size.endswith("px") and 0 < _number(size) <= 13) or any(
-            n.tag == "figcaption" for n in path)
+        small = (size.endswith("px") and 0 < _number(size) <= 13) or _caption(path)
         align = next((n.style["text-align"] for n in path if "text-align" in n.style), "")
         if align in ("center", "right") and len(line) <= 24:
             short_lines.add(index)
@@ -437,6 +518,8 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None):
                    or (full and size.endswith("px") and _number(size) >= 20)
                    or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36
                        and (emphasis or align == "center")))
+        if news:
+            _news_check(report, index, row, parser.sheets, heading=heading, small=small)
         if heading:
             heading_ids.add(index)
         if article and layout in ("standard", "documentary"):
@@ -570,28 +653,30 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None):
     return report
 
 
-def check_html(fragment, *, layout="documentary", article=False):
+def check_html(fragment, *, layout="documentary", article=False, news=False):
     parser = _Text()
     parser.feed(fragment)
     parser.close()
-    return _audit(parser, layout, html_footer=True, article=article)
+    return _audit(parser, layout, html_footer=True, article=article, news=news)
 
 
-def check_native(data, *, layout="documentary", article=True, title=None):
+def check_native(data, *, layout="documentary", article=True, title=None, news=False):
     parts = data["slices"]
+    footer = 0
     if article:
         if __package__:
             from . import brand
         else:
             import brand
         brand.verify_brand(data)
-        parts = parts[1:-1]
+        footer = 1 + len(re.findall(r"<p\b", parts[-1]["col1"]["items"][1]["txt1"]["text"]))
+        parts = parts[1:] if news else parts[1:-1]
     parser = _Text()
     parser.feed("".join(_skeleton(parts)))
     parser.close()
-    result = _audit(parser, layout, article=article, title=title)
-    if article:
-        result.footer = 1 + len(re.findall(r"<p\b", data["slices"][-1]["col1"]["items"][1]["txt1"]["text"]))
+    result = _audit(parser, layout, article=article, title=title, news=news,
+                    native_footer=footer if news else 0)
+    result.footer = footer
     return result
 
 
@@ -599,19 +684,20 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path, help="原生组件 JSON、正文 HTML、微信预览或复制页")
     p.add_argument("--layout", choices=LAYOUTS, default="documentary")
+    p.add_argument("--news", action="store_true", help="仅纪实新闻稿，另查正文、图注及署名字号与间距")
     p.add_argument("--fragment", action="store_true", help="仅检查原生组件或 HTML 片段，不推断整稿开场与外层铺底")
     args = p.parse_args()
     try:
         if args.source.suffix.lower() == ".json":
             data = json.loads(args.source.read_text("utf-8-sig"))
-            result = check_native(data, layout=args.layout, article=not args.fragment)
+            result = check_native(data, layout=args.layout, article=not args.fragment, news=args.news)
         else:
             if __package__:
                 from . import html_workflow
             else:
                 import html_workflow
             result = check_html(html_workflow.read_article(args.source)[0], layout=args.layout,
-                                article=not args.fragment)
+                                article=not args.fragment, news=args.news)
     except (ValueError, OSError, TypeError, KeyError, AttributeError, RecursionError) as exc:
         p.error(str(exc))
     print(result.summary())

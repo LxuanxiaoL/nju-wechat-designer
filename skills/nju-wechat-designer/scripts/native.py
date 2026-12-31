@@ -7,9 +7,9 @@ from urllib.parse import urlsplit, parse_qsl
 from html.parser import HTMLParser
 
 if __package__:
-    from . import xiumi_check
+    from . import xiumi_check, typography
 else:
-    import xiumi_check
+    import xiumi_check, typography
 
 MIME="application/xiumi-comps; category=paper.comp"
 BOX={"marginTop":"0","marginBottom":"0","marginLeft":"0","marginRight":"0"}
@@ -35,19 +35,30 @@ def comp(tpl,menu,style=None,**constraint):
             "pose":{"position":"static","width":None,"height":None},
             "style":{**BOX,**(style or {})},"tplId":"paper-cp:"+tpl,"_$uuid":uid}
 
-def text(lines,style=None,box=None,link=None):
+def text(lines,style=None,box=None,link=None,*,role=None,news=False):
+    typography.validate(news,"documentary")
+    if role not in (None,"label","body","caption","credits") or (news and role is None):
+        raise ValueError("新闻稿文字须明确用途，正文用 paragraph，图注用 caption，题签用 label")
     if isinstance(lines,str): lines=lines.split("\n")
     if not isinstance(lines,list) or not lines or not all(isinstance(x,str) for x in lines):
         raise ValueError("text.lines 须为字符串或非空的字符串列表")
+    # Role hints improve local checks. The visible style never depends on data attributes.
+    tag=f'<p data-role="{role}"' if role in ("caption","label") or news else '<p'
+    if news and role!="label":
+        tag+=' style="margin:0"'
+        lines=[s for line in lines for s in line.split("\n") if s.strip()]
+        if not lines:
+            raise ValueError("新闻稿的正文、图注和署名不使用空段占位")
+        style,box=typography.news_styles(role,style,box)
     def para(s):
         t=html.escape(s,quote=False) or '<br>'
         if link: t='<a href="'+html.escape(valid_url(link),quote=True)+'" style="color:inherit;text-decoration:none;">'+t+'</a>'
-        return '<p>'+t+'</p>'
+        return tag+'>'+t+'</p>'
     return {"_comp":comp("header/1-txt-normal","text-merged",box),
             "txt1":{"type":"text","text":''.join(map(para,lines)),
                     "style":dict(style or {}),"constraint":{}}}
 
-def paragraph(lines,style=None,box=None,link=None,*,inherited_align="left"):
+def paragraph(lines,style=None,box=None,link=None,*,inherited_align="left",news=False):
     """One native paragraph per line. The indent belongs to the text, never to the frame."""
     style=dict(style or {})
     align=style.get("textAlign",(box or {}).get("textAlign",inherited_align))
@@ -57,7 +68,11 @@ def paragraph(lines,style=None,box=None,link=None,*,inherited_align="left"):
     if isinstance(lines,list) and all(isinstance(line,str) for line in lines):
         # Drop typographical padding left by Word or an earlier editor.
         lines=[part.lstrip(" \t\u00a0\u3000") for line in lines for part in line.split("\n")]
-    return text(lines,style,box,link)
+    return text(lines,style,box,link,role="body",news=news)
+
+def caption(lines,style=None,box=None,link=None,*,news=False):
+    """图注不跟随正文缩进。普通稿继续使用本期设计。"""
+    return text(lines,{**(style or {}),"textIndent":"0"},box,link,role="caption",news=news)
 
 def picture(src,style=None,box=None,link=None):
     p={"_comp":comp("image/img-autowidth","crop-image-merged",{"textAlign":"center","lineHeight":"0",**(box or {})}),
@@ -190,12 +205,13 @@ def _layout():
     return body_layout
 
 
-def proof(data,title='图文',*,article=False,layout="documentary"):
+def proof(data,title='图文',*,article=False,layout="documentary",news=False):
     meta=inventory(data)
     # A standalone chapter need not contain a masthead. A credits block does indicate a full draft.
     visual=""
-    if article or _brand().has_credits(meta['text']):
-        report=_layout().check_native(data,layout=layout,title=title).require()
+    whole=article or _brand().has_credits(meta['text'])
+    if whole or news:
+        report=_layout().check_native(data,layout=layout,title=title,article=whole,news=news).require()
         if layout!="standard":
             visual="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
     encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
@@ -208,9 +224,9 @@ pre{{max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;f
 <p>{info}</p>{visual}<details><summary>查看原生组件数据</summary><pre>{encoded}</pre></details>
 <p>这是为图文编辑器准备的本地校对页。请核对上方的版块和素材数量。组件需要通过秀米专用剪贴板格式传入，直接复制普通文本会显示代码。</p><code>{MIME}</code></html>'''
 
-def write_proof(p,data,title,*,article=False,layout="documentary",preflight=None):
+def write_proof(p,data,title,*,article=False,layout="documentary",preflight=None,news=False):
     p=Path(p)
-    content=proof(data,title,article=article,layout=layout)
+    content=proof(data,title,article=article,layout=layout,news=news)
     if article or _brand().has_credits(inventory(data)["text"]):
         xiumi_check.require(preflight, title)
     with p.open("x",encoding="utf-8") as f: f.write(content)
@@ -236,7 +252,7 @@ def styles(d):
             raise ValueError("请使用单项字面样式值 "+k)
     return d
 
-_FIELDS={"paragraph":{"lines"},"text":{"lines"},"picture":{"src"},"crop":{"size","rect","src"},
+_FIELDS={"paragraph":{"lines"},"caption":{"lines"},"text":{"lines"},"picture":{"src"},"crop":{"size","rect","src"},
          "group":{"items"},"row":{"columns"},"slides":{"pages"}}
 _MAX_LEVEL=32
 
@@ -244,19 +260,19 @@ def _checked(path,fn,*args):
     try: return fn(*args)
     except ValueError as err: raise ValueError(f"{path} {err}") from err
 
-def _blocks(items,path,level,in_slide,doc_align=None):
-    return [_convert(b,f"{path}[{i}]",level,in_slide,doc_align) for i,b in enumerate(_items(items,path))]
+def _blocks(items,path,level,in_slide,doc_align=None,news=False):
+    return [_convert(b,f"{path}[{i}]",level,in_slide,doc_align,news) for i,b in enumerate(_items(items,path))]
 
-def _convert(b,path,level,in_slide,doc_align=None):
+def _convert(b,path,level,in_slide,doc_align=None,news=False):
     if level>_MAX_LEVEL: raise ValueError(f"{path} 版块嵌套不能超过 {_MAX_LEVEL} 层")
     if isinstance(b,str): b={"type":"paragraph" if doc_align is not None else "text","lines":b}
     if not isinstance(b,dict): raise ValueError(f"{path} 须为纯文字或包含 type 的对象")
     t=b.get("type")
     if not isinstance(t,str) or t not in _FIELDS:
-        raise ValueError(f"{path}.type 请选择 paragraph、text、picture、crop、group、row 或 slides")
+        raise ValueError(f"{path}.type 请选择 paragraph、caption、text、picture、crop、group、row 或 slides")
     allowed={"type"} if t=="crop" else {"type","box","style"}
     if t=="row": allowed={"type","box","columnStyles"}
-    if t in ("paragraph","text","picture","crop"): allowed.add("link")
+    if t in ("paragraph","caption","text","picture","crop"): allowed.add("link")
     missing=_FIELDS[t]-set(b)
     extra=set(b)-allowed-_FIELDS[t]
     if missing: raise ValueError(f"{path} 的 {t} 缺少字段 {', '.join(sorted(missing))}")
@@ -267,15 +283,17 @@ def _convert(b,path,level,in_slide,doc_align=None):
     if "link" in b: _checked(path+".link",valid_url,link)
     if doc_align is not None:
         doc_align=s.get("textAlign",a.get("textAlign",doc_align))
-    if t in ("text","paragraph"):
+    if t in ("text","paragraph","caption"):
         lines=b["lines"]
         # The Python builder may use a blank cell for spacing. A JSON text block needs copy.
         parts=[lines] if isinstance(lines,str) else lines
         if not isinstance(parts,list) or not all(isinstance(x,str) for x in parts) or not any(x.strip() for x in parts):
             raise ValueError(f"{path}.lines 须为文字或字符串列表，至少包含一行非空文字")
         if t=="paragraph":
-            return paragraph(lines,s,a,link,inherited_align=doc_align or "left")
-        return text(lines,s,a,link)
+            return paragraph(lines,s,a,link,inherited_align=doc_align or "left",news=news)
+        if t=="caption":
+            return caption(lines,s,a,link,news=news)
+        return text(lines,s,a,link,role="label" if news else None)
     if t=="picture": return _checked(path+".src",picture,b["src"],s,a,link)
     if t=="crop":
         for name,count in (("size",2),("rect",4)):
@@ -285,7 +303,7 @@ def _convert(b,path,level,in_slide,doc_align=None):
             ):
                 raise ValueError(f"{path}.{name} 须为含 {count} 个有限数值的列表")
         return _checked(path,crop,b["src"],b["size"],b["rect"],link)
-    if t=="group": return wrap(_blocks(b["items"],path+".items",level+1,in_slide,doc_align),s,a)
+    if t=="group": return wrap(_blocks(b["items"],path+".items",level+1,in_slide,doc_align,news),s,a)
     if t=="row":
         cols=_items(b["columns"],path+".columns")
         if len(cols)>3: raise ValueError(f"{path}.columns 每行需要 1 至 3 个非空列")
@@ -295,37 +313,39 @@ def _convert(b,path,level,in_slide,doc_align=None):
             if len(values)!=len(cols): raise ValueError(f"{path}.columnStyles 须与 columns 等长")
             cs=[_checked(f"{path}.columnStyles[{i}]",styles,x) for i,x in enumerate(values)]
         columns=[_blocks(c,f"{path}.columns[{i}]",level+1,in_slide,
-                         cs[i].get("textAlign",doc_align) if cs and doc_align is not None else doc_align)
+                         cs[i].get("textAlign",doc_align) if cs and doc_align is not None else doc_align,news)
                  for i,c in enumerate(cols)]
         return _checked(path,row,columns,cs,a)
     if in_slide: raise ValueError(f"{path} 横滑内不能再嵌套横滑")
     pages=_items(b["pages"],path+".pages")
     if len(pages)<2: raise ValueError(f"{path}.pages 横滑区至少需要两页")
-    return slides([wrap(_blocks(p,f"{path}.pages[{i}]",level+1,True,doc_align)) for i,p in enumerate(pages)],a,s)
+    return slides([wrap(_blocks(p,f"{path}.pages[{i}]",level+1,True,doc_align,news)) for i,p in enumerate(pages)],a,s)
 
 def convert(b):
     return _convert(b,"block",1,False)
 
 def build(plan):
-    if not isinstance(plan,dict) or set(plan)-{"title","blocks","brand","layout"}:
-        raise ValueError("输入文件只含 title、blocks 和可选的 brand、layout。分享横封与摘要在编辑器单独设置，文内开场放入 blocks")
+    if not isinstance(plan,dict) or set(plan)-{"title","blocks","brand","layout","news"}:
+        raise ValueError("输入文件只含 title、blocks 和可选的 brand、layout、news。分享横封与摘要在编辑器单独设置，文内开场放入 blocks")
     layout=plan.get("layout","documentary")
     if layout not in _layout().LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")
+    news=plan.get("news",False)
+    typography.validate(news,layout)
     if "title" in plan and not isinstance(plan["title"],str): raise ValueError("title 须为字符串")
-    is_doc=layout in ("documentary","standard") and ("layout" in plan or "brand" in plan)
-    parts=_blocks(plan.get("blocks"),"blocks",1,False,"left" if is_doc else None)
+    is_doc=layout in ("documentary","standard") and ("layout" in plan or "brand" in plan or news)
+    parts=_blocks(plan.get("blocks"),"blocks",1,False,"left" if is_doc else None,news)
     if "brand" in plan:
         b=plan["brand"]
         required={"opening","follow","credits"}
         flags={"allow_pending","source_credits","blank_roles","replace_roles"}
         if not isinstance(b,dict) or not required<=set(b) or set(b)-required-flags:
             raise ValueError("brand 须提供 opening、follow、credits，可另传 source_credits、blank_roles、replace_roles、allow_pending")
-        parts=_brand().apply_brand(parts,b["opening"],b["follow"],b["credits"],
+        parts=_brand().apply_brand(parts,b["opening"],b["follow"],b["credits"],news=news,
                                    **{k:b[k] for k in flags if k in b})
     result=pack(parts)
-    if "brand" in plan or "layout" in plan:
-        _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title")).require()
+    if "brand" in plan or "layout" in plan or news:
+        _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title"),news=news).require()
     return result
 
 def main():
@@ -344,10 +364,12 @@ def main():
             xiumi_check.require(args.preflight, plan.get("title") or "图文校样")
         data=build(plan); meta=inventory(data)
         write_proof(args.output,data,plan.get('title') or '图文校样',article=args.article or "brand" in plan,
-                    layout=plan.get("layout","documentary"),preflight=args.preflight)
+                    layout=plan.get("layout","documentary"),preflight=args.preflight,news=plan.get("news",False))
         print(f"{meta['parts']} 个顶层版块，{len(meta['text'])} 个文字片段，{len(meta['images'])} 张图，{len(set(meta['links']))} 个链接，横滑页数 {meta['pages']}")
         if "brand" in plan and plan.get("layout", "documentary") in ("documentary","standard"):
             print("保存后逐段核对导语和正文首行缩进两字符，居中段落为零，续行和非正文组件不受影响。")
+        if plan.get("news"):
+            print("纪实新闻稿保存重开后，复核正文 14 px、图注和署名 12 px，行高 2、字距 1 px、段前段后 0。")
         if "brand" in plan and plan.get("layout", "documentary") == "documentary":
             print("请核对标题随自制首页图上传且无重复题字，优先低饱和配色，图底与正文两侧衔接，封面和首段无实拍。在秀米窄屏预览和保存重开后用 scripts/page_review.py 实测标题封面、外层底色和框内留白。")
     except RecursionError:

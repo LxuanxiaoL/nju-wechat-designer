@@ -39,6 +39,8 @@ python -B -X utf8 scripts/xiumi_bridge.py --plan "整稿.json" --title "本篇�
 python -B -X utf8 scripts/xiumi_bridge.py --paper "组件.json" --layout documentary --title "本篇工作标题" --preflight "本篇检查.json" --serve
 ~~~
 
+仅纪实新闻稿加做字号与间距核验。用 `--plan` 时在排版 JSON 顶层写 `"news": true`。用 `--paper` 时配合 `--layout standard` 或 `--layout documentary` 加 `--news`。
+
 若操作工具无法同时保持命令和打开新标签，且内置浏览器允许本地文件，改用 `-o` 保存单页并在原浏览器内打开。两条命令均可加 `--images`，后接一个或多个本期文件或只含本期图片的目录。组件数据不带工作标题，使用 `--paper` 时另核对本期文案与稿件身份。两种输入都检查整稿结构、固定首尾和本篇开工记录。记录不能证明当前在线状态。
 
 1. 在本机页点「复制秀米原生组件」。真实点击同步触发 `copy` 事件，只写 `application/xiumi-comps; category=paper.comp`。**先在第一个框正常粘贴**。仅当 `paste` 读出专用类型、有效 v5 组件，内容与本次待发数据完全一致，才可切回秀米。按钮执行成功、普通文字或只有组件数量吻合均不能代替这一步。

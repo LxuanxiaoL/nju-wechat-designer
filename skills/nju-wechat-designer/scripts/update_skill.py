@@ -31,7 +31,7 @@ REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py
             "references/clients.md", "references/native.md", "references/style-selection.md",
             "references/workbuddy.md", "references/xiumi-transfer.md", "assets/xiumi-bridge.template",
             "scripts/manuscript.py", "scripts/credits.py", "scripts/workbuddy_upload.py", "scripts/xiumi_bridge.py",
-            "scripts/body_layout.py", "scripts/page_review.py", "references/hybrid-layout.md"}
+            "scripts/body_layout.py", "scripts/typography.py", "scripts/page_review.py", "references/hybrid-layout.md"}
 
 
 class UpdateError(Exception):
