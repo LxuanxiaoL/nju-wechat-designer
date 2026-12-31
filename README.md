@@ -116,6 +116,8 @@ python -B -X utf8 scripts/examples.py --primary --style 南大研会标准模版
 
 **WorkBuddy 没找到浏览器时会主动复查。** 首次工具列表缺少浏览器、没有现成标签或缺少 Playwright，都不能直接判定没有内置浏览器。AI 会再次查找浏览器操控能力并尝试连接。若仍无法操作，会说明已做的检查和受阻步骤，登录状态记为未核实。需要配置时，入口在「设置 → 智能体 → 浏览器操控」。需要外部浏览器时先征得同意，Mac 上不会自动打开或接管独立浏览器。[各客户端的开工检查](skills/nju-wechat-designer/references/clients.md)
 
+**WorkBuddy 刚打开秀米时截图报错怎么办？** 遇到 `no rendered frame`，AI 会[先核对原标签和可见控件](skills/nju-wechat-designer/references/clients.md)，在同一标签间隔重试截图，避免重复建稿。确认画布可编辑后可以继续基于控件的操作，排版效果仍需看到实际画面才能验收。[新建和上传](skills/nju-wechat-designer/references/native.md)没有立即反馈时，先查新标签、已有草稿或文件选择器，避免重复点击。
+
 **遇到阻碍先暂停。** 没有取得浏览器控制、需要登录或目标稿只读时，AI 会立即告诉你，恢复后接着做。不会擅自改交本地 HTML、压缩图片包，或把替换图库地址、设置跳转留给你。仅在你明确要求 HTML、本地稿、只读或检测时才跳过秀米。公众号后台与秀米是两个独立环境，无需为了排秀米稿先登录公众号后台。
 
 秀米整稿写出本地校对页之前，`native.py` 会检查[本篇开工记录](skills/nju-wechat-designer/references/native.md)。程序只检验记录是否完整且对应本稿，浏览器操作与保存后的复查由当前客户端实际执行。
