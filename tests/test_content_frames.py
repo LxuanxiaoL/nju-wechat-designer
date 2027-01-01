@@ -37,6 +37,43 @@ class ContentFrameTests(unittest.TestCase):
             with self.subTest(markup=markup):
                 self.assertTrue(inspect(markup).issues)
 
+    def test_open_signs_use_manual_review_without_forcing_a_second_box(self):
+        body = FRAME.format(COLUMN.format(PARA))
+        text = '<h2 style="font-family:system-ui">议程</h2>'
+        for sign in ('<section><hr>' + text + '<hr></section>',
+                     '<section><img src="left.png">' + text + '<img src="right.png"></section>',
+                     '<section style="background:linear-gradient(white,purple)">' + text + '</section>',
+                     '<section style="border-bottom:4px solid purple">' + text + '</section>'):
+            with self.subTest(sign=sign):
+                report = inspect(sign + body).require()
+                self.assertIn("核对第 1 段小标题", report.summary())
+                self.assertEqual(report.frames, 1)
+        for bare in (text + body, '<section>' + text + body + PHOTO + '</section>',
+                     '<section style="background:purple">' + text + body + '</section>'):
+            self.assertIn("标准模版小标题缺独立题签框", inspect(bare).issues)
+
+    def test_heading_role_keeps_the_editable_system_font_and_reports_local_art(self):
+        title = {"type": "text", "role": "heading", "lines": "议程",
+                 "style": {"fontSize": "15px", "fontFamily": "system-ui"}}
+        for layout in ("creative", "documentary"):
+            with self.subTest(layout=layout):
+                block = {"type": "group", "style": {"backgroundColor": "#d8e1dc", "border":"1px solid #445a55", "padding": "15px"},
+                         "items": [title, {"type": "paragraph", "lines": "活动正文"}]}
+                plan = {"layout": layout, "blocks": [block]}
+                paper = native.build(plan)
+                report = audit.check_native(paper, layout=layout, article=False).require()
+                self.assertIn("核对第 1 段小标题", report.summary())
+                self.assertIn("议程", native.inventory(paper)["text"])
+                node = paper["slices"][0]["col1"]["items"][0]["txt1"]
+                self.assertEqual(node["style"]["fontFamily"], "system-ui")
+                self.assertIn('data-role="heading"', node["text"])
+                block["items"][0] = dict(title, box={"backgroundColor": "#acbdaf", "padding": "3px 8px"})
+                paper = native.build(plan)
+                self.assertNotIn("核对第 1 段小标题", audit.check_native(
+                    paper, layout=layout, article=False).require().summary())
+        with self.assertRaisesRegex(ValueError, "role"):
+            native.build({"blocks": [dict(title, role="body")]})
+
     def test_custom_editable_title_and_frame_variants(self):
         custom = {"type": "standard_heading", "lines": "03\n本篇题签",
                   "box": {"borderTop": "1px solid purple", "borderRight": "2px solid purple"},

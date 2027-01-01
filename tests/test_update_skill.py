@@ -46,8 +46,9 @@ class TestUpdate(unittest.TestCase):
         with patch.object(u, "update_with_retry", return_value=("已是最新", REV, [])), \
                 patch.object(sys, "argv", ["update_skill.py"]), redirect_stdout(io.StringIO()) as out:
             self.assertEqual(u.main(), 0)
-        self.assertIn(typography.TITLE_RULE, out.getvalue())
-        self.assertIn(typography.TITLE_RULE, self.new["agents/openai.yaml"].decode("utf8"))
+        for rule in (typography.TITLE_RULE, typography.HEADING_RULE):
+            self.assertIn(rule, out.getvalue())
+            self.assertIn(rule, self.new["agents/openai.yaml"].decode("utf8"))
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

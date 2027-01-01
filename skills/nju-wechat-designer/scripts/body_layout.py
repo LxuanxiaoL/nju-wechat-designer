@@ -369,7 +369,7 @@ def _centred(node):
             or (node.parent and node.parent.style.get("justify-content") == "center"))
 
 
-def _standard_box(path, fills, strokes, owners, heading_rows, title=False):
+def _text_box(path, fills, strokes, owners, heading_rows, title=False):
     """The title must have a boundary of its own. A rule below a section is not a box."""
     for n in path:
         key = id(n)
@@ -713,12 +713,25 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
     # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
     owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
     heading_rows = Counter()
-    if layout == "standard":
-        for line, row in zip(lines, groups):
-            if (re.fullmatch(r"(?:0\d|[1-9]\d)", line)
-                    or any(n.attr.get("data-role") in ("heading", "label")
-                           or n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in row[0][1])):
-                heading_rows.update({id(n) for _, path in row for n in path})
+    for line, row in zip(lines, groups):
+        if (re.fullmatch(r"(?:0\d|[1-9]\d)", line)
+                or any(n.attr.get("data-role") in ("heading", "label")
+                       or n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in row[0][1])):
+            heading_rows.update({id(n) for _, path in row for n in path})
+    # Side illustrations, open rules and background art can form a dedicated heading
+    # without a CSS box. A photo or tint shared with the body cannot establish one.
+    graphic_groups = set()
+    if layout == "standard" and heading_rows:
+        for n in nodes:
+            key = id(n)
+            art = (n.tag in ("img", "svg", "hr", "canvas") or strokes[key][1]
+                   or any(re.search(r"gradient\(|url\(", n.style.get(prop, ""), re.I)
+                          for prop in ("background-image", "background"))
+                   or (not owners[key] and fills[key] and not _white(fills[key])
+                       and fills[key] != fills.get(id(n.parent), WHITE)))
+            if art:
+                graphic_groups.update(id(a) for a in _chain(n, root) if id(a) in heading_rows)
+    review_headings = []
     used, layered, inset = set(), set(), set()
     for node in nodes:
         if _layered_rule(node.style):
@@ -743,15 +756,16 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
         weight = next((n.style["font-weight"] for n in path if "font-weight" in n.style), "")
         emphasis = weight in ("bold", "bolder") or _number(weight) >= 600
         ordinal = bool(re.fullmatch(r"(?:第[一二三四五六七八九十\d]+[章节部]|0\d|[1-9]\d)", line))
-        heading = (any(n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in path)
+        section_heading = any(n.tag in ("h2", "h3", "h4", "h5", "h6")
+                              or n.attr.get("data-role") == "heading" for n in path)
+        heading = (section_heading or any(n.tag == "h1" for n in path)
                    or ordinal
                    or (full and size.endswith("px") and _number(size) >= 20)
                    or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36
                        and (emphasis or align == "center")))
         if layout == "standard":
-            heading = (heading or any(n.attr.get("data-role") == "heading" for n in path)
-                       or (emphasis and len(line) <= 36 and not small and
-                           _inherited(path, "text-indent") not in ("2em", "2.0em")))
+            heading = heading or (emphasis and len(line) <= 36 and not small and
+                                  _inherited(path, "text-indent") not in ("2em", "2.0em"))
         # A short centred lead can start with a bold word and still be a body paragraph.
         if any(n.tag == "p" and n.attr.get("data-role") == "body" for n in path):
             heading = False
@@ -759,16 +773,22 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
             _news_check(report, index, row, parser.sheets, heading=heading, small=small)
         if heading:
             heading_ids.add(index)
+            if section_heading and layout != "standard" and not _text_box(
+                    path, fills, strokes, owners, heading_rows, title=True):
+                review_headings.append(index)
         if article and layout in ("standard", "documentary"):
             _indent_check(report, index, row, parser.sheets, heading, small)
         report.captions += int(small)
         if layout == "standard":
             if _caption(path) or (small and not heading and not _inherited(path, "text-indent").startswith("2")):
                 continue
-            boundary = _standard_box(path, fills, strokes, owners, heading_rows, title=heading)
+            boundary = _text_box(path, fills, strokes, owners, heading_rows, title=heading)
             if heading:
                 if not boundary and not any(n.tag == "h1" for n in path):
-                    report.issues.setdefault("标准模版小标题缺独立题签框", []).append(index)
+                    if any(id(n) in graphic_groups and owners[id(n)] == heading_rows[id(n)] for n in path):
+                        review_headings.append(index)
+                    else:
+                        report.issues.setdefault("标准模版小标题缺独立题签框", []).append(index)
                 continue
             if not boundary:
                 if article:
@@ -846,6 +866,9 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
             report.issues.setdefault("白底缺彩色外框", []).append(index)
         elif unframed and not small and not heading and layout == "documentary":
             report.issues.setdefault("正文缺局部文字框", []).append(index)
+    if review_headings:
+        report.manual.append("核对第 " + "、".join(map(str, review_headings)) +
+                             " 段小标题。可用系统字体，确认笔触、插画、留白等构成独立题签。若仅有一行字须补设计")
     if layout == "standard":
         report.frames = len(used)
         if heading_ids:

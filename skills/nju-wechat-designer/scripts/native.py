@@ -86,7 +86,7 @@ def _inline(value, bold):
 def text(lines,style=None,box=None,link=None,*,role=None,news=False):
     typography.validate(news,"documentary")
     if role not in (None,"label","heading","body","caption","credits") or (news and role is None):
-        raise ValueError("新闻稿文字须明确用途，正文用 paragraph，图注用 caption，题签用 label")
+        raise ValueError("新闻稿文字须明确用途，正文用 paragraph，图注用 caption，小标题用 heading，标签用 label")
     rows = _text_rows(lines, body=role == "body")
     if any(bold for row in rows for _, bold in row):
         # Do not let an all-bold template swallow the contrast between ordinary and bold text.
@@ -525,6 +525,10 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
     allowed={"type"} if t=="crop" else {"type","box","style"}
     if t=="row": allowed={"type","box","columnStyles","layoutSource"}
     if t=="content": allowed={"type"}
+    if t=="text" and "role" in b:
+        if b["role"] not in ("heading", "label"):
+            raise ValueError(f"{path}.role 仅支持小标题 heading 或普通标签 label")
+        allowed.add("role")
     if t.startswith("standard_"):
         if not standard:
             raise ValueError(f"{path} 只在本篇已选南大研会标准模版时使用 {t}")
@@ -563,7 +567,7 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
             return paragraph(lines,s,a,link,inherited_align=doc_align or "left",news=news)
         if t=="caption":
             return caption(lines,s,a,link,news=news)
-        return text(lines,s,a,link,role="label" if news else None)
+        return text(lines,s,a,link,role=b.get("role", "label" if news else None))
     if t in ("picture","photo"):
         return _checked(path, photo if t=="photo" else picture, b["src"], s, a, link, size=b.get("size"))
     if t=="crop":
@@ -651,8 +655,9 @@ def main():
         if any("<strong" in node.get("txt1", {}).get("text", "") for node in walk(data["slices"])):
             print("保存重开后对照原稿逐处看加粗范围，开头和结尾部分逐段看本段主题色与衬底，中间正文核对原字色。")
         if plan.get("layout") == "standard":
-            print("逐章确认小标题有独立题签框，整组正文和配图有极简文本框。")
+            print("逐章确认小标题有简约紫色题签，整组正文和配图有极简文本框。")
         if "layout" in plan or "brand" in plan:
+            print(typography.HEADING_RULE)
             print("实测框内正文居中占 90%，框内配图与文字栏对齐，不重复缩宽。框外图保留原宽。")
         if plan.get("news"):
             print("纪实新闻稿保存重开后，复核正文 14 px、图注和署名 12 px，行高 2、字距 1 px、段前段后 0。")
