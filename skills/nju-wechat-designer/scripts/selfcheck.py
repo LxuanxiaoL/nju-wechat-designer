@@ -399,8 +399,9 @@ def check_share_cover():
         verify(len(positions) == 2 and all(s == size and y == top and abs(2*x + s - width) <= 1
                for (x, y, s), width, top in zip(positions, (900, 383), tops)),
                "两版印章须同尺寸、水平居中，分别按构图选择距顶位置")
-    verify((ROOT / "assets/share-cover.template").read_text("utf8").count("@@CONFIG@@") == 1,
-           "分享封面离线合成页缺失")
+    template = (ROOT / "assets/share-cover.template").read_text("utf8")
+    verify(all(template.count(key) == 1 for key in ("@@CONFIG@@", "@@TITLE_RULE@@")),
+           "分享封面离线合成页缺少合成数据或主标题提示")
 
 
 def check():

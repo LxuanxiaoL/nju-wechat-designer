@@ -185,6 +185,16 @@ class PageReviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 page_review.review(375, 812, 500, wrong)
 
+    def test_cover_measurements_do_not_certify_the_generated_letters(self):
+        with redirect_stdout(io.StringIO()) as stream:
+            result = page_review.main("--screen 375 812 --cover 470 --frame 12 12 16 16".split())
+        self.assertEqual(result, 0)
+        self.assertIn("生成艺术字或书法字", stream.getvalue())
+        self.assertIn("尺寸检查不会识别图片里的字体", stream.getvalue())
+        with redirect_stdout(io.StringIO()) as stream:
+            self.assertEqual(page_review.main(["--column", "300", "15", "15"]), 0)
+        self.assertNotIn("生成艺术字", stream.getvalue())
+
     def test_cli_reproduces_shallow_title_and_edge_to_edge_card(self):
         with redirect_stdout(io.StringIO()) as stream:
             result = page_review.main("--screen 375 812 --cover 153 --frame 0 0 14 14".split())

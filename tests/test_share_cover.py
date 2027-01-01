@@ -18,6 +18,7 @@ import manuscript
 import native
 import workbuddy_upload
 import share_cover as cover
+import typography
 
 try:
     from PIL import Image, ImageChops
@@ -128,6 +129,16 @@ class SharingCover(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "1283×383"):
                 workbuddy_upload.batch([pair])
 
+    def test_main_title_rule_is_independent_of_layout_and_seal(self):
+        for layout, source in (("standard", "校级组织"), ("documentary", "南大研会"), ("creative", "个人")):
+            with self.subTest(layout=layout), redirect_stdout(StringIO()) as stream:
+                self.assertEqual(cover.main(["--layout", layout, "--source", source]), 0)
+                message = stream.getvalue()
+                self.assertIn(typography.TITLE_RULE, message)
+                for item in ("会议记录", "政治、法律", "其余一律生成艺术字或书法字", "无需额外特效", "系统字体"):
+                    self.assertIn(item, message)
+                self.assertNotIn("正式新闻稿可自行选", message)
+
     def test_share_files_stay_out_of_body_and_mixed_uploads(self):
         self.assertIn("直接交给用户", cover.reminder(True))
         for stamped in (True, False):
@@ -161,6 +172,8 @@ class SharingCover(unittest.TestCase):
             self.assertNotIn(str(self.root), html)
             self.assertNotIn("fetch(", html)
             self.assertIn("拼图导入秀米", html)
+            self.assertIn(typography.TITLE_RULE, html)
+            self.assertNotIn("@@TITLE_RULE@@", html)
             self.assertIn("default-src 'none'", html)
             with self.assertRaises(FileExistsError):
                 cover.export(self.wide, self.square, self.root/str(stamp), stamped=False, browser=True)

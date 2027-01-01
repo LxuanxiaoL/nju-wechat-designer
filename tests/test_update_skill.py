@@ -13,6 +13,7 @@ SOURCE = Path(__file__).resolve().parents[1] / "skills" / "nju-wechat-designer"
 sys.path.insert(0, str(SOURCE / "scripts"))
 import update_skill as u
 import recover_update as recovery
+import typography
 
 REV = "a" * 40
 
@@ -40,6 +41,13 @@ class TestUpdate(unittest.TestCase):
         cls.new = {n: (SOURCE / n).read_bytes() for n in json.loads((SOURCE / u.BASELINE).read_bytes())}
         cls.new[u.BASELINE] = (SOURCE / u.BASELINE).read_bytes()
         cls.payload = archive(cls.new)
+
+    def test_startup_and_agent_prompt_match_offline_title_rule(self):
+        with patch.object(u, "update_with_retry", return_value=("已是最新", REV, [])), \
+                patch.object(sys, "argv", ["update_skill.py"]), redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(u.main(), 0)
+        self.assertIn(typography.TITLE_RULE, out.getvalue())
+        self.assertIn(typography.TITLE_RULE, self.new["agents/openai.yaml"].decode("utf8"))
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

@@ -16,6 +16,7 @@ a {display:inline-block;text-decoration:none;padding:.6em 1.25em;color:#6a005f;b
 a:first-child {background:#6a005f;color:#fff}
 </style>
 <h1>分享封面</h1>
+<p>@@TITLE_RULE@@</p>
 <p id="result" role="status">正在核对两张底图…</p>
 <main></main><nav></nav>
 <script>

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+from html import escape
 import io
 import json
 from pathlib import Path
@@ -11,9 +12,9 @@ import re
 import unicodedata
 
 if __package__:
-    from . import credits
+    from . import credits, typography
 else:
-    import credits
+    import credits, typography
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 SEAL = ASSETS / "nju-seal.jpg"
@@ -75,7 +76,7 @@ def reminder(stamped):
             else "本期供稿或来源未命中校级研会名称，两版均不加印章。")
     return ("收尾将左横右方 1283×383 拼图、900×383 横封、383×383 方封直接交给用户。"
             "秀米稿只将拼图导入秀米，选作本篇封面，保存后重开核对。分享图不插入正文。"
-            "两版主标题优先用生图模型生成艺术字，与文内首图协调。正式新闻稿可自行选黑体、宋体等。逐字核对成图。" + rule)
+            + typography.TITLE_RULE + "对照题字素材，逐字核实各版成图。" + rule)
 
 
 def _heights(values, option):
@@ -174,8 +175,9 @@ def _browser_page(images, stamps):
     config = {"art": [uri(*image) for image in images], "seal": uri("jpeg", seal_bytes()) if stamps else None,
               "sizes": [WIDE, SQUARE, PAIR], "positions": stamps, "files": FILES}
     template = (ASSETS / "share-cover.template").read_text("utf8")
-    if template.count("@@CONFIG@@") != 1:
+    if template.count("@@CONFIG@@") != 1 or template.count("@@TITLE_RULE@@") != 1:
         raise ValueError("离线合成页不完整，请核对安装包")
+    template = template.replace("@@TITLE_RULE@@", escape(typography.TITLE_RULE))
     return template.replace("@@CONFIG@@", json.dumps(config, ensure_ascii=True)).encode("utf8")
 
 

@@ -1,4 +1,4 @@
-"""纪实新闻稿的文字规格，以及创意稿入图文字的源稿字号换算。"""
+"""首图与分享封面题字提示、纪实新闻稿文字规格和创意稿源稿字号换算。"""
 from __future__ import annotations
 
 import argparse
@@ -10,6 +10,11 @@ import re
 SIZES = {"body": 14, "caption": 12, "credits": 12}
 LINE_HEIGHT = 2
 TRACKING = "1px"
+
+# Title provenance must be checked against the artwork. A news flag does not identify formal material.
+TITLE_RULE = ("文内首图、横封和方封的主标题按稿件用途选字。"
+              "仅会议记录、正式会议纪要及政治、法律等敏感题材的高度正式文稿用黑体或宋体，其余一律生成艺术字或书法字。"
+              "优先让生图模型直接生成题字。可直接用扁平、单色的书法字，无需额外特效。不要用系统字体叠字代替生成题字。")
 
 # Minimum extra vertical spacing in CSS pixels. Independent of the news text profile.
 PHOTO_GAPS = {("body", "photo"): 10, ("photo", "caption"): 5,
