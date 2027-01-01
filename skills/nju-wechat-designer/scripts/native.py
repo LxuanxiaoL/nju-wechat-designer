@@ -444,7 +444,7 @@ def proof(data,title='图文',*,article=False,layout="documentary",news=False):
     visual=""
     whole=article or _brand().has_credits(meta['text'])
     if whole and _accent_sections(data["slices"], layout) != data["slices"]:
-        visual += "<p>排版建议。对照分区检查加粗用色是否有意保留，确认文字与背景的对比度。</p>"
+        visual += "<p>请按分区检查加粗用色及文字与背景的对比度。" + html.escape(typography.REVIEW_RULE) + "</p>"
     if whole or news:
         report=_layout().check_native(data,layout=layout,title=title,article=whole,news=news)
         visual+="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"

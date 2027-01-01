@@ -50,6 +50,21 @@ class TestUpdate(unittest.TestCase):
             self.assertIn(rule, out.getvalue())
             self.assertIn(rule, self.new["agents/openai.yaml"].decode("utf8"))
 
+    def test_visual_exceptions_need_prior_consent_only_for_agent_discretion(self):
+        # Completion of a layout audit does not confer consent to depart from a rule.
+        for filename in ("SKILL.md", "references/clients.md", "references/native.md",
+                         "references/html-workflow.md", "references/review.md",
+                         "references/xiumi-transfer.md", "agents/openai.yaml"):
+            with self.subTest(filename=filename):
+                guide = self.new[filename].decode("utf8")
+                self.assertRegex(guide, r"为满足用户或本期文案的明确要求.{0,32}无需(?:再次)?确认")
+                self.assertIn("确有必要", guide)
+                self.assertIn("询问", guide)
+                self.assertRegex(guide, r"明确同意后(?:再)?实施")
+        self.assertIn("获明确同意后再实施", typography.REVIEW_RULE)
+        self.assertIn("无需确认", typography.REVIEW_RULE)
+        self.assertIn("规则内的设计选择", self.new["SKILL.md"].decode("utf8"))
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

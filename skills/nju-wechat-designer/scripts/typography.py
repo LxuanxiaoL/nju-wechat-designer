@@ -11,7 +11,7 @@ SIZES = {"body": 14, "caption": 12, "credits": 12}
 LINE_HEIGHT = 2
 TRACKING = "1px"
 
-REVIEW_RULE = "排版检查只给建议，无须清零。按用户和当期原稿的明确要求制作。未指定处，若偏离默认值更美观，可按实图保留并简述理由。"
+REVIEW_RULE = "排版检查只给建议，无须清零。为满足用户或本期文案的明确要求可直接破例，无需确认。其他情况默认遵守规则。AI 仅为美观考虑时，先尝试规则内的方案，确有必要破例须先询问用户，获明确同意后再实施。"
 
 # Title provenance must be checked against the artwork. A news flag does not identify formal material.
 TITLE_RULE = ("文内首图、横封和方封的主标题按稿件用途选字。"
