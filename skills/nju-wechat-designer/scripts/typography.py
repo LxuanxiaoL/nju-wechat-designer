@@ -11,12 +11,14 @@ SIZES = {"body": 14, "caption": 12, "credits": 12}
 LINE_HEIGHT = 2
 TRACKING = "1px"
 
+REVIEW_RULE = "排版检查只给建议，无须清零。按用户和当期原稿的明确要求制作。未指定处，若偏离默认值更美观，可按实图保留并简述理由。"
+
 # Title provenance must be checked against the artwork. A news flag does not identify formal material.
 TITLE_RULE = ("文内首图、横封和方封的主标题按稿件用途选字。"
               "仅会议记录、正式会议纪要及政治、法律等敏感题材的高度正式文稿用黑体或宋体，其余一律生成艺术字或书法字。"
               "优先让生图模型直接生成题字。可直接用扁平、单色的书法字，无需额外特效。不要用系统字体叠字代替生成题字。")
 HEADING_RULE = ("小标题可以用系统字体。每个小标题都要有独立题签，可用笔触、折角、镂空、插画围合或分隔线承托等手法，自由设计。"
-                "同级统一样式和复杂度，可换局部插画。纪实稿保留可编辑文字。")
+                "小框或宽幅标题卡都可以。按构图自主选择左对齐或居中。同级尽量统一对齐、样式和复杂度，可换局部插画。纪实稿保留可编辑文字。")
 
 # Minimum extra vertical spacing in CSS pixels. Independent of the news text profile.
 PHOTO_GAPS = {("body", "photo"): 10, ("photo", "caption"): 5,

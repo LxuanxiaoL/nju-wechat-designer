@@ -37,8 +37,10 @@ def body(lines, *, center=False, report=False, news=False, section=None):
     return native.paragraph(lines, {**BODY_STYLE, "textAlign": "center" if center else "justify"}, news=news, section=section)
 
 
-def heading(lines, variant=None, *, style=None, box=None):
-    """可自行设计紫色题签。通过 box 和 style 自定框与字，方签、圆签只作可选起点。"""
+def heading(lines, variant=None, *, style=None, box=None, align=None):
+    """简约紫色题签。align 同时定位题签和文字，box 可指定宽幅框，默认兼容旧稿。"""
+    if align is not None and align not in ("left", "center"):
+        raise ValueError("小标题 align 请按版面选 left 或 center")
     if not (isinstance(lines, str) or native._rich(lines)) or not native._has_copy(lines):
         raise ValueError("每个小标题提供一段非空文字")
     ink = {"textAlign": "center", "textIndent": "0", "fontWeight": "bold",
@@ -62,8 +64,19 @@ def heading(lines, variant=None, *, style=None, box=None):
         raise ValueError("自拟紫色题签用 custom，也可从 square 或 round 起步")
     ink.update(style or {})
     sign.update(box or {})
+    if align is not None:
+        ink["textAlign"] = align
+    left = ink["textAlign"] == "left"
+    if left:
+        # Align the sign to the 90% text column. A pre-inset parent can supply marginLeft=0.
+        if sign.get("marginLeft") == "auto":
+            sign["marginLeft"] = "5%"
+        sign["marginRight"] = "auto"
+    elif align == "center":
+        sign.update(marginLeft="auto", marginRight="auto")
     return native.wrap([native.text(lines, ink, role="heading")], sign,
-                       {"justifyContent": "center", "marginTop": "24px", "marginBottom": "16px"})
+                       {"justifyContent": "flex-start" if left else "center",
+                        "marginTop": "24px", "marginBottom": "16px"})
 
 
 def _frame(items, style, gap):

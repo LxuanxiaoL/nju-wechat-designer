@@ -165,8 +165,10 @@ class Emphasis(unittest.TestCase):
         lead = standard_layout.lead(BASE+"crest.png", [standard_layout.body(RUNS)])
         parts = brand.apply_brand([lead], BASE+"opening.gif", BASE+"tail.gif",
                                   {"美编": None, "责编": None, "审核": None}, allow_pending=True)
-        with self.assertRaisesRegex(ValueError, "native.pack"):
-            native.proof(native.pack(parts), layout="standard", article=True)
+        original = native.pack(parts)
+        preview = native.proof(original, layout="standard", article=True)
+        self.assertIn("检查加粗用色", preview)
+        self.assertEqual(original, native.pack(parts))
         ready = native.pack(parts, layout="standard")
         self.assertIn("#6A005F", native.proof(ready, layout="standard", article=True))
         self.assertNotIn("#6A005F", text_nodes(native.pack(parts))[0]["text"])

@@ -31,6 +31,19 @@ function paste(id) {
 }
 const config = JSON.parse(code.match(/const config = (.*);/)[1]);
 vm.runInNewContext(code, {document}, {timeout:2000});
+const desktop = config.client === 'doubaowork';
+if (desktop) {
+  assert.equal(el('layoutAdvice').hidden, false);
+  assert.equal(el('layoutAdvice').textContent, config.layoutAdvice);
+  assert(!config.payload.includes(config.layoutAdvice));
+  assert.match(el('sendTitle').textContent, /Windows 豆包工作/);
+  assert.match(el('how').textContent, /正文只走桌面控制.*结果不明时不要重贴/);
+  assert.match(el('how').textContent, config.direct ? /回读一致.*不用点复制/ : /本页上框核对/);
+}
+function checkDesktopNotice() {
+  if (desktop) assert.match(el('local').textContent,
+    /尚未核实秀米插入或保存.*桌面控制.*正文输入区.*系统级 Ctrl\+V.*释放桌面控制.*禁止重贴.*确认未插入/);
+}
 assert.match(el('summary').textContent, /两张横图禁止静态并排/);
 assert.match(el('summary').textContent, /逐处核对 2 个入口的插画箭头或明确点击文字/);
 if (config.direct) {
@@ -39,6 +52,7 @@ if (config.direct) {
   paste('loop');
   assert.equal(el('local').dataset.state, 'ok');
   assert.match(el('local').textContent,/正文输入区/);
+  checkDesktopNotice();
   store.clear();
 }
 document.execCommand = () => true;
@@ -77,6 +91,7 @@ if (config.client === 'antigravity') {
 }
 paste('loop');
 assert.equal(el('local').dataset.state, 'ok');
+checkDesktopNotice();
 paste('received');
 assert.match(el('check').textContent,/原稿/);
 assert.equal(el('check').dataset.state, 'review');

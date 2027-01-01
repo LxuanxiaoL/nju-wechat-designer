@@ -77,18 +77,21 @@ class ArticleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             brand.apply_brand(data["slices"], **self.plan["brand"])
 
-    def test_full_article_cannot_bypass_missing_body_by_adding_brand(self):
+    def test_aesthetic_findings_remain_visible_but_do_not_block_articles(self):
         self.plan["blocks"] = ["裸白底正文"]
-        with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
-            native.build(self.plan)
-        self.plan["layout"] = "standard"
-        with self.assertRaisesRegex(ValueError, "标准模版正文缺文本框"):
-            native.build(self.plan)
+        for layout, note in (("documentary", "白底缺彩色外框"), ("standard", "标准模版正文缺文本框")):
+            self.plan["layout"] = layout
+            with redirect_stderr(io.StringIO()) as stream:
+                data = native.build(self.plan)
+            self.assertIn(note, stream.getvalue())
+            self.assertIn("无须清零", stream.getvalue())
+            self.assertIn(note, native.proof(data, layout=layout))
+            self.assertNotIn("无须清零", json.dumps(data, ensure_ascii=False))
+            self.assertIn("裸白底正文", native.inventory(data)["text"])
         self.plan["blocks"] = [{"type": "standard_panel", "items": ["标准模版正文"]}]
         data = native.build(self.plan)
         native.proof(data, article=True, layout="standard")
-        with self.assertRaisesRegex(ValueError, "首段前缺可辨认的文内标题封面"):
-            native.proof(data)
+        self.assertIn("首段前缺可辨认的文内标题封面", native.proof(data))
         self.plan["layout"] = "other"
         with self.assertRaisesRegex(ValueError, "layout"):
             native.build(self.plan)
@@ -111,27 +114,44 @@ class ArticleTests(unittest.TestCase):
                 self.assertEqual(meta["images"], [src])
                 self.assertEqual(meta["text"], ["一段原话", "图注"])
 
-    def test_html_layout_gate_only_applies_to_requested_design_work(self):
-        with TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):
+    def test_layout_findings_do_not_block_copy_or_change_the_source(self):
+        with TemporaryDirectory() as temp, redirect_stdout(io.StringIO()) as out:
             old, target = Path(temp) / "正文.html", Path(temp) / "复制.html"
             old.write_text("<p>一条现场说明</p>", encoding="utf8")
             args = [str(old), "--layout", "documentary"]
             self.assertEqual(html_workflow.main([str(old)]), 0)
-            self.assertEqual(html_workflow.main(args), 1)
-            with self.assertRaisesRegex(ValueError, "白底缺彩色外框"):
-                html_workflow.main(args + ["--copy", str(target)])
-            self.assertFalse(target.exists())
+            self.assertEqual(html_workflow.main(args), 0)
+            copy, report = Path(temp) / "白底.html", Path(temp) / "report.json"
+            self.assertEqual(html_workflow.main(args + ["--copy", str(copy), "--report", str(report)]), 0)
+            findings = json.loads(report.read_text("utf8"))
+            self.assertIn("白底缺彩色外框", findings["bodyLayout"]["issues"])
+            self.assertIn("无须清零", findings["layoutGuidance"])
+            self.assertEqual(html_workflow.read_article(copy)[0], old.read_text("utf8"))
+            self.assertIn("白底缺彩色外框", out.getvalue())
+            with patch.object(sys, "argv", ["body_layout.py", str(old)]):
+                self.assertEqual(body_layout.main(), 0)
             old.write_text('<section style="border:1px solid #4d62b1"><p>一条现场说明</p></section>',
                            encoding="utf8")
-            with self.assertRaisesRegex(ValueError, "框外缺"):
-                html_workflow.main(args + ["--copy", str(target)])
-            self.assertFalse(target.exists())
+            candidate = Path(temp) / "candidate.html"
+            self.assertEqual(html_workflow.main(args + ["--optimize", str(candidate)]), 0)
+            self.assertIn("框外缺", out.getvalue())
+            self.assertIn("一条现场说明", candidate.read_text("utf8"))
             old.write_text('<img src="https://mmbiz.qpic.cn/example.png" alt="活动主题">'
                            '<section style="padding:12px 4%;background:#dbe7ef">'
                            '<section style="padding:15px;border:1px solid #4d62b1;background:#fff">'
                            '<p style="text-indent:2em">一条现场说明</p></section></section>', encoding="utf8")
             self.assertEqual(html_workflow.main(args + ["--copy", str(target)]), 0)
             self.assertEqual(html_workflow.read_article(target)[0], old.read_text(encoding="utf8"))
+
+    def test_advisory_layout_does_not_disable_safe_html_export_checks(self):
+        with TemporaryDirectory() as temp, redirect_stdout(io.StringIO()):
+            src, out = Path(temp) / "source.html", Path(temp) / "copy.html"
+            for fragment in ('<p>正文</p><script>void 0</script>',
+                             '<p><a href="https://example.org/?pass_ticket=example">正文</a></p>'):
+                src.write_text(fragment, "utf8")
+                with self.assertRaisesRegex(ValueError, "会话参数|脚本"):
+                    html_workflow.main([str(src), "--layout", "documentary", "--copy", str(out)])
+                self.assertFalse(out.exists())
 
     def test_omitted_rule_or_manual_label_rejected_before_file_creation(self):
         with TemporaryDirectory() as temp:

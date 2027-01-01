@@ -78,8 +78,9 @@ class TypographyTests(unittest.TestCase):
             audit = body_layout.check_native(paper, layout=kind, news=True).require()
             self.assertEqual((audit.count, audit.footer, audit.captions), (3, 4, 1))
             names["txt1"]["style"]["fontSize"] = "14px"
-            with self.assertRaisesRegex(ValueError, "署名字号"):
-                xiumi_bridge.validate(paper, "活动通讯", kind, news=True)
+            suggestions = xiumi_bridge.validate(paper, "活动通讯", kind, news=True)
+            self.assertIn("署名字号", suggestions.summary())
+            self.assertEqual(names["txt1"]["style"]["fontSize"], "14px")
 
     def test_group_row_and_slide_inheritance(self):
         group = dict(type="group", style=dict(textAlign="center"), items=[
@@ -149,8 +150,10 @@ class TypographyTests(unittest.TestCase):
             saved.write_text(framed(PARA.replace("14px", "15px")), "utf8")
             args = [str(src), "--layout", "standard", "--news"]
             self.assertEqual(html_workflow.main(args), 0)
-            with patch.object(html_workflow, "serve_once"):
-                self.assertEqual(html_workflow.main(args + ["--saved", str(saved), "--serve"]), 1)
+            with patch.object(html_workflow, "serve_once") as serve, contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(html_workflow.main(args + ["--saved", str(saved), "--serve"]), 0)
+            serve.assert_called_once()
+            self.assertIn("无须清零", out.getvalue())
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 html_workflow.main([str(src), "--layout", "creative", "--news"])
 

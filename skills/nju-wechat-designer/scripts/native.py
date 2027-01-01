@@ -444,14 +444,14 @@ def proof(data,title='图文',*,article=False,layout="documentary",news=False):
     visual=""
     whole=article or _brand().has_credits(meta['text'])
     if whole and _accent_sections(data["slices"], layout) != data["slices"]:
-        raise ValueError("整稿加粗用色与排版分区不符，请调用 native.pack(items, layout=layout) 后重新校对")
+        visual += "<p>排版建议。对照分区检查加粗用色是否有意保留，确认文字与背景的对比度。</p>"
     if whole or news:
-        report=_layout().check_native(data,layout=layout,title=title,article=whole,news=news).require()
-        visual="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
+        report=_layout().check_native(data,layout=layout,title=title,article=whole,news=news)
+        visual+="<p>"+html.escape(report.summary())+"。请再看中段实图和保存后的版面。</p>"
     else:
-        media = _layout().check_media(data).require()
-        if media.manual:
-            visual = "<p>" + html.escape("。".join(media.manual)) + "</p>"
+        media = _layout().check_media(data)
+        if media.issues or media.manual:
+            visual = "<p>" + html.escape(media.summary()) + "</p>"
     if whole:
         visual += "<p>" + html.escape(cover_reminder(data, layout)) + "</p>"
     encoded=html.escape(json.dumps(data,ensure_ascii=False,separators=(',',':')),quote=False)
@@ -533,7 +533,7 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
         if not standard:
             raise ValueError(f"{path} 只在本篇已选南大研会标准模版时使用 {t}")
         allowed={"type"} if t=="standard_lead" else {"type","variant"}
-        if t=="standard_heading": allowed.update(("style","box"))
+        if t=="standard_heading": allowed.update(("style","box","align"))
     if t in ("paragraph","caption","text","photo","picture","crop"): allowed.add("link")
     if t in ("photo", "picture"): allowed.add("size")
     missing=_FIELDS[t]-set(b)
@@ -550,7 +550,7 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
         else:
             import standard_layout as std
         if t=="standard_heading":
-            return std.heading(b["lines"],b.get("variant"),style=s,box=a)
+            return std.heading(b["lines"],b.get("variant"),style=s,box=a,align=b.get("align"))
         if t=="paragraph":
             s={**std.BODY_STYLE,**s}
         if t=="caption":
@@ -625,9 +625,9 @@ def build(plan):
                                    **{k:b[k] for k in flags if k in b})
     result=pack(parts, layout=layout)
     if "brand" in plan or "layout" in plan or news:
-        _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title"),news=news).require()
+        _layout().check_native(result,layout=layout,article="brand" in plan,title=plan.get("title"),news=news).advise()
     else:
-        _layout().check_media(result).require()
+        _layout().check_media(result).advise()
     return result
 
 def main():

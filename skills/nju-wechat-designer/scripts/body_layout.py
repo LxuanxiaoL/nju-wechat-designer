@@ -8,6 +8,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
+import sys
 
 if __package__:
     from . import inspect_layout as il, page_review, typography
@@ -38,6 +39,8 @@ class Report:
         stats = (f"文字段 {self.count}，含图注或小字 {self.captions}，"
                  f"正文框 {self.frames}，另计固定落款与署名 {self.footer} 段")
         lines = [stats]
+        if self.issues:
+            lines.append(typography.REVIEW_RULE.rstrip("。"))
         for name, rows in self.issues.items():
             unit = "图片" if name.startswith("框内配图") else "文字段"
             if name.startswith("两张横图"):
@@ -51,7 +54,14 @@ class Report:
             lines.append("须对照画面核查" + "、".join(notes))
         return "。".join(lines)
 
+    def advise(self):
+        """Surface findings without rewriting the article or stopping production."""
+        if self.issues:
+            print(self.summary(), file=sys.stderr)
+        return self
+
     def require(self):
+        """Explicit strict assertion for tests. Do not call in the production workflow."""
         if self.issues:
             guide = "standard-layout" if self.layout == "standard" else "hybrid-layout"
             if any(k.startswith("两张横图") for k in self.issues):
@@ -713,11 +723,19 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
     # Count actual paragraphs sharing each wrapper, not span runs, blank rows or footer credits.
     owners = Counter(k for row in groups for k in {id(n) for _, p in row for n in p})
     heading_rows = Counter()
+    section_groups = set()
     for line, row in zip(lines, groups):
-        if (re.fullmatch(r"(?:0\d|[1-9]\d)", line)
-                or any(n.attr.get("data-role") in ("heading", "label")
-                       or n.tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in row[0][1])):
-            heading_rows.update({id(n) for _, path in row for n in path})
+        is_section = any(n.attr.get("data-role") == "heading"
+                         or n.tag in ("h2", "h3", "h4", "h5", "h6") for n in row[0][1])
+        if (is_section or re.fullmatch(r"(?:0\d|[1-9]\d)", line)
+                or any(n.attr.get("data-role") == "label" or n.tag == "h1" for n in row[0][1])):
+            ancestors = {id(n) for _, path in row for n in path}
+            heading_rows.update(ancestors)
+            if is_section:
+                section_groups.update(ancestors)
+    # An explicit date/location next to a heading belongs to that sign regardless
+    # of point size. Never allow this exemption in a wrapper shared with body copy.
+    section_groups = {key for key in section_groups if owners[key] == heading_rows[key]}
     # Side illustrations, open rules and background art can form a dedicated heading
     # without a CSS box. A photo or tint shared with the body cannot establish one.
     graphic_groups = set()
@@ -758,7 +776,9 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
         ordinal = bool(re.fullmatch(r"(?:第[一二三四五六七八九十\d]+[章节部]|0\d|[1-9]\d)", line))
         section_heading = any(n.tag in ("h2", "h3", "h4", "h5", "h6")
                               or n.attr.get("data-role") == "heading" for n in path)
-        heading = (section_heading or any(n.tag == "h1" for n in path)
+        heading_label = (any(n.attr.get("data-role") == "label" for n in path)
+                         and any(id(n) in section_groups for n in path))
+        heading = (section_heading or heading_label or any(n.tag == "h1" for n in path)
                    or ordinal
                    or (full and size.endswith("px") and _number(size) >= 20)
                    or (size.endswith("px") and _number(size) >= 16 and len(line) <= 36
@@ -994,7 +1014,7 @@ def main():
         p.error(str(exc))
     print(result.summary())
     print("以上仅核对可判断的结构。还须看实图确认主题、正文框和图注的关系。")
-    return int(bool(result.issues))
+    return 0  # The inspection ran. See the report for visual recommendations.
 
 
 if __name__ == "__main__":

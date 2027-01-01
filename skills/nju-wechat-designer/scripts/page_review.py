@@ -165,18 +165,20 @@ def main(argv=None):
         parser.error(str(exc))
     for line in notes:
         print(line)
+    if errors:
+        print(typography.REVIEW_RULE)
     for line in errors:
-        print("需调整", line)
+        print("建议复核", line)
     if args.column or args.image:
         print("仅框内宽度核对允许 1 像素取整误差。再对照续行左右边界和配图，框外图不计。")
     if not cover_check:
-        return int(bool(errors))
+        return 0
     print(typography.TITLE_RULE)
     print("请对照本期题字源稿，核实各版主标题的来源。尺寸检查不会识别图片里的字体。")
     if not errors:
         print("所填尺寸达标。仍须逐字校对图内标题，确认未另排标题、封面和首段无实拍。看完整首图，确认标题在画面中部、清晰醒目，再核对低饱和配色及图底与前言、正文两侧的衔接。")
     print("另看首图后的开头部分、主体正文和双黄线前的结尾部分。开头和结尾都要有本篇小插画或组件，逐段检查加粗用色、背景变化与文字留白。")
-    return int(bool(errors))
+    return 0
 
 
 if __name__ == "__main__":

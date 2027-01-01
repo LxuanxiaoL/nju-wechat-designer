@@ -419,8 +419,7 @@ def main(argv=None):
                                                   specified_groups=args.saved_specified_group)
             print('保存后正文结构', saved_visual.summary())
             report['savedBodyLayout'] = vars(saved_visual)
-        if args.optimize or args.copy:
-            visual.require()
+        report["layoutGuidance"] = body_layout.typography.REVIEW_RULE
     if args.optimize or args.copy:
         if PRIVATE.search(html.unescape(fragment)):
             raise ValueError('检测到会话参数。请先把临时链接换成可交付的公开地址，原始预览仅用于对照。')
@@ -440,8 +439,6 @@ def main(argv=None):
         serve_once(prepared_page(job))
     else:
         print('当前只运行了 Python 校验。用 --serve 并打开本机地址运行官方检测和本号复核。')
-    if args.layout and (visual.issues or (args.saved and saved_visual.issues)):
-        return 1
     return 0
 
 

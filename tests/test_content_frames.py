@@ -1,5 +1,5 @@
 """Local checks for independent headings and shared text/image columns."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
@@ -100,6 +100,64 @@ class ContentFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             std.panel([std.body("文字")], "tint")
 
+    def test_title_alignment_moves_sign_with_type_and_allows_wide_card(self):
+        for align in ("left", "center"):
+            sign = {"type": "standard_heading", "lines": "原稿中的章节\n第二行标题", "align": align,
+                    "box": {"width": "90%", "backgroundColor": "#6A005F", "padding": "14px 16px"},
+                    "style": {"color":"#fff", "textAlign": "center" if align == "left" else "left"}}
+            plan = {"layout": "standard", "news": True, "blocks": [
+                sign, {"type": "standard_panel", "items": ["正文"]}]}
+            paper = native.build(plan)
+            audit.check_native(paper, layout="standard", news=True, article=False).require()
+            frame = paper["slices"][0]
+            self.assertEqual(frame["_comp"]["style"]["justifyContent"],
+                             "flex-start" if align == "left" else "center")
+            col = frame["col1"]
+            self.assertEqual(col["style"]["width"], "90%")
+            self.assertEqual(col["style"]["marginLeft"], "5%" if align == "left" else "auto")
+            self.assertEqual(col["style"]["height"], "auto")
+            self.assertEqual(col["items"][0]["txt1"]["style"]["textAlign"], align)
+            self.assertEqual(col["items"][0]["txt1"]["style"]["textIndent"], "0")
+            self.assertEqual(native.inventory(paper)["text"], ["原稿中的章节", "第二行标题", "正文"])
+        self.assertEqual(std.heading("简讯")["_comp"]["style"]["justifyContent"], "center")
+        self.assertEqual(std.heading("简讯", style={"textAlign":"left"})["col1"]["style"]["marginLeft"], "5%")
+        inset = std.heading("简讯", align="left", box={"border":"1px solid purple","marginLeft":"0"})
+        self.assertEqual(inset["col1"]["style"]["marginLeft"], "0")
+        with self.assertRaisesRegex(ValueError, "align"):
+            native.build({"layout":"standard","blocks":[{**sign, "align":"side"}]})
+
+    def test_wide_sign_can_include_a_label_and_keep_editable_heading(self):
+        card = {"type":"group", "style":{"backgroundColor":"#234542", "padding":"15px", "width":"90%"},
+                "box":{"justifyContent":"center"}, "items":[
+                    {"type":"text", "role":"label", "lines":"02 · 12.11—12.12",
+                     "style":{"color":"#ffc373","textAlign":"left","fontSize":"12px"}},
+                    {"type":"text", "role":"heading", "lines":"主题活动",
+                     "style":{"color":"#ffffff","textAlign":"left","fontWeight":"bold"}}]}
+        body = {"type":"group", "box":{"backgroundColor":"#c4dbce","padding":"14px 3%"},
+                "style":{"border":"1px solid #234542","backgroundColor":"white","padding":"10px 0"},
+                "items":[{"type":"content","items":[{"type":"paragraph","lines":"活动正文"}]}]}
+        for layout in ("documentary", "creative"):
+            paper = native.build({"layout":layout, "blocks":[card, body]})
+            report = audit.check_native(paper, layout=layout, article=False).require()
+            self.assertEqual(report.frames, 1)
+            self.assertNotIn("核对第 2 段小标题", report.summary())
+            self.assertEqual(native.inventory(paper)["text"], ["02 · 12.11—12.12", "主题活动", "活动正文"])
+        # A wide title card is not a replacement for the documentary body.
+        with redirect_stderr(StringIO()) as stream:
+            native.build({"layout":"documentary", "blocks":[card]})
+        self.assertIn("缺承载正文", stream.getvalue())
+
+    def test_metadata_is_part_of_the_sign_only_when_grouped_with_a_heading(self):
+        label = '<p data-role="label" style="font-size:14px;color:#fff">02 · 时间与地点</p>'
+        heading = '<h2 style="text-align:left;color:white">本节标题</h2>'
+        sign = '<section style="background:#6a005f;padding:12px">{}</section>'
+        body = FRAME.format(COLUMN.format(PARA))
+        report = inspect(sign.format(label + heading) + body).require()
+        self.assertEqual(report.frames, 1)
+        self.assertTrue(inspect(sign.format(label) + body).issues)
+        self.assertTrue(inspect(sign.format(label + heading + PARA) + body).issues)
+        self.assertTrue(inspect(sign.format(label.replace('role="label"', 'role="body"') + heading) + body).issues)
+
     def test_no_page_wide_image_cap(self):
         body = FRAME.format(COLUMN.format(PARA + PHOTO))
         inspect(PHOTO + body + PHOTO).require()
@@ -124,8 +182,10 @@ class ContentFrameTests(unittest.TestCase):
         for kind in ("documentary", "creative"):
             sheet = make([{"type": "content", "items": ["文字", image]}], kind)
             self.assertEqual(sheet["slices"][1]["img1"]["style"]["width"], "100%")
-            with self.assertRaisesRegex(ValueError, "框内配图"):
-                make([{"type": "content", "items": ["文字"]}, image], kind)
+            with redirect_stderr(StringIO()) as stream:
+                larger = make([{"type": "content", "items": ["文字"]}, image], kind)
+            self.assertIn("框内配图", stream.getvalue())
+            self.assertIn(image["src"], native.inventory(larger)["images"])
 
     def test_measured_width_and_image_limit(self):
         self.assertFalse(page_review.content([(343, 17.15, 17.15)], [(343, 308.7), (343, 102)])[0])

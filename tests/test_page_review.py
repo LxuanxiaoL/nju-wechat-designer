@@ -102,12 +102,10 @@ class PageReviewTests(unittest.TestCase):
         data = native.pack(branded)
         native.proof(data, article=True)
         branded.insert(2, native.text("活动回顾", {"fontSize": "27px", "backgroundColor": "#edf4ff"}))
-        with self.assertRaisesRegex(ValueError, "重复的独立标题"):
-            native.proof(data, "活动回顾", article=True)
+        self.assertIn("重复的独立标题", native.proof(data, "活动回顾", article=True))
         branded.pop(2)
         branded[-2]["_comp"]["style"]["padding"] = "12px 0"
-        with self.assertRaisesRegex(ValueError, "正文框外缺"):
-            native.proof(data, article=True)
+        self.assertIn("正文框外缺", native.proof(data, article=True))
 
     def test_preface_may_continue_cover_but_cannot_replace_a_body_panel(self):
         lead = ('<section style="padding:0 20px 15px;background:#ede4cd">'
@@ -198,8 +196,8 @@ class PageReviewTests(unittest.TestCase):
     def test_cli_reproduces_shallow_title_and_edge_to_edge_card(self):
         with redirect_stdout(io.StringIO()) as stream:
             result = page_review.main("--screen 375 812 --cover 153 --frame 0 0 14 14".split())
-        self.assertEqual(result, 1)
-        for text in ("18.8%", "不足半屏", "406", "双侧可见"):
+        self.assertEqual(result, 0)
+        for text in ("18.8%", "不足半屏", "406", "双侧可见", "无须清零"):
             self.assertIn(text, stream.getvalue())
 
 

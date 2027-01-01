@@ -362,9 +362,9 @@ def check_brand():
 
 def check_transfer():
     if __package__:
-        from . import manuscript, xiumi_bridge, xiumi_clipboard_win as clipboard
+        from . import manuscript, xiumi_bridge, xiumi_clipboard_win as clipboard, xiumi_paste_check
     else:
-        import manuscript, xiumi_bridge, xiumi_clipboard_win as clipboard
+        import manuscript, xiumi_bridge, xiumi_clipboard_win as clipboard, xiumi_paste_check
     template = xiumi_bridge.TEMPLATE.read_text('utf-8')
     verify(template.count('@@DATA@@') == 1 and 'clipboardData.setData(config.mime, payload)' in template
            and 'dt.getData(mime)' in template and 'innerHTML' not in template,
@@ -372,6 +372,11 @@ def check_transfer():
     sample = '南大\\n图文🌿'
     verify(clipboard.decode(clipboard.encode(sample)) == sample and '画布正文输入区' in template
            and 'config.direct' in template, '秀米专用格式、直写路径或正文焦点提示缺失')
+    assess = xiumi_paste_check.assess
+    verify("doubaowork" in xiumi_bridge.CLIENTS and "config.desktopStep" in template
+           and "系统级 Ctrl+V" in xiumi_bridge.DOUBAO_STEP and assess(0, 4, "unchanged") == "increased"
+           and assess(1, 1) == "hold" and assess(1, 1, "complete") == "complete",
+           "豆包工作桌面粘贴指引或防重复判断缺失")
     names = ('nju-opening.gif', 'nju-follow.gif')
     files = manuscript.manifest([ROOT / 'assets' / name for name in names])
     verify(len(files) == 2 and len({x['key'] for x in files}) == 2 and
@@ -432,6 +437,7 @@ def check():
     for name in ["agents/openai.yaml", "scripts/update_skill.py", "scripts/release.json",
                  "scripts/recover_update.py", "scripts/install.py", "scripts/xiumi_check.py",
                  "references/clients.md", "references/update.md", "references/workbuddy.md",
+                 "references/doubaowork.md", "scripts/xiumi_paste_check.py",
                  "references/xiumi-transfer.md", "scripts/xiumi_bridge.py", "scripts/manuscript.py", "scripts/credits.py",
                  "scripts/workbuddy_upload.py", "assets/xiumi-bridge.template",
                  "scripts/examples.py", "scripts/inspect_layout.py", "scripts/body_layout.py", "scripts/typography.py",

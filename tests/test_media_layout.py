@@ -1,5 +1,5 @@
 """Local geometry and link-cue checks. Never visit a linked target."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
@@ -39,8 +39,10 @@ class MediaLayout(unittest.TestCase):
         self.assertNotIn("manuscript", json.dumps(draft))
         extra = row(5)
         del extra["layoutSource"]
-        with self.assertRaisesRegex(ValueError, "图组 3）"):
-            native.build({"blocks": rows + [extra]})
+        with redirect_stderr(StringIO()) as out:
+            mixed = native.build({"blocks": rows + [extra]})
+        self.assertIn("图组 3）", out.getvalue())
+        self.assertIn("图组 3）", native.proof(mixed))
         for value in ("auto", "template", True):
             with self.assertRaisesRegex(ValueError, "layoutSource"):
                 native.build({"blocks": [{**extra, "layoutSource": value}]})
@@ -114,8 +116,10 @@ class MediaLayout(unittest.TestCase):
     def test_plan_and_partial_proof(self):
         photos = [dict(type=t, size=[w, h], src=SRC)
                   for t, w, h in (("picture", 16, 9), ("photo", 4, 3))]
-        with self.assertRaisesRegex(ValueError, "静态并排"):
-            native.build({"blocks": [dict(type="row", columns=[[p] for p in photos])]})
+        with redirect_stderr(StringIO()) as out:
+            wide = native.build({"blocks": [dict(type="row", columns=[[p] for p in photos])]})
+        self.assertIn("静态并排", out.getvalue())
+        self.assertEqual(len(native.inventory(wide)["images"]), 2)
         for p in photos:
             p.pop("size")
         sample = native.build({"blocks": [dict(type="row", columns=[[p] for p in photos])]})
@@ -161,9 +165,9 @@ class MediaLayout(unittest.TestCase):
         with self.assertRaises(ValueError):
             page_review.interactions(links=1, cues=["swipe"])
         with redirect_stdout(StringIO()) as out:
-            self.assertEqual(page_review.main("--links 2 --cue arrow missing".split()), 1)
+            self.assertEqual(page_review.main("--links 2 --cue arrow missing".split()), 0)
             self.assertEqual(page_review.main("--links 2 --cue arrow text".split()), 0)
-            self.assertEqual(page_review.main("--static-pair 4 3 16 9".split()), 1)
+            self.assertEqual(page_review.main("--static-pair 4 3 16 9".split()), 0)
         self.assertIn("第 2 处链接缺点击提示", out.getvalue())
         self.assertIn("两张横图禁止静态并排", out.getvalue())
 

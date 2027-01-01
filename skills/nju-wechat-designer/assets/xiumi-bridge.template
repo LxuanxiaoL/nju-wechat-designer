@@ -35,6 +35,7 @@ footer{font-size:13px;color:#635b64}
 <small>南大研会　/　秀米组件核对</small>
 <h1 id="title">正在准备本机页</h1>
 <p id="summary">若此行一直未更新，请检查本机页能否运行脚本，暂勿粘贴。</p>
+<p id="layoutAdvice" hidden></p>
 </header>
 <section id="send" hidden>
 <h2 id="sendTitle">复制并在本页核对</h2>
@@ -67,6 +68,7 @@ const payload = config.payload;
 const observed = new Set();
 let pending = false;
 const antigravity = config.client === 'antigravity' && !!payload;
+const doubao = config.client === 'doubaowork' && !!payload;
 let direct = config.direct === true && !antigravity && !!payload;
 const fail = () => { throw new Error('invalid'); };
 const normalize = value => value.startsWith('//') ? 'https:' + value : value;
@@ -191,6 +193,10 @@ function catalog(images) {
 const initial = payload ? inspect(payload) : null;
 say('title', config.title);
 say('summary', initial ? counts(initial) : '仅回读图库与组件，不写剪贴板。');
+if (initial && config.layoutAdvice) {
+  byId('layoutAdvice').hidden = false;
+  say('layoutAdvice', config.layoutAdvice);
+}
 catalog([]);
 if (initial) {
   const button = byId('copy');
@@ -212,6 +218,13 @@ if (initial) {
   if (direct) {
     byId('how').textContent = '先看命令输出。直写回读成功后，先在下框按 Ctrl+V 核对，无须点复制。直写失败或本页核对不一致时，再点复制按钮重新核对。';
     button.textContent = '改用网页复制秀米原生组件';
+  }
+  if (doubao) {
+    say('sendTitle', 'Windows 豆包工作 · 秀米正文');
+    say('how', (direct
+      ? '等终端确认本次直写回读一致。成功后不用点复制或本机试粘，按终端提示操作。直写失败才用下方按钮重新复制核对。'
+      : '点复制后在本页上框核对本篇专用格式。') +
+      '标题、摘要照常输入。正文只走桌面控制，不用浏览器按键或合成事件。已经插入或结果不明时不要重贴。');
   }
   button.addEventListener('click', () => {
     direct = false;
@@ -242,7 +255,9 @@ if (initial) {
       say('local', '已触发组件复制。助手切回本篇秀米，单击正文输入区，先尝试粘贴一次并核对画布。仅失败且确认未插入时请用户粘贴。', 'ok');
       return;
     }
-    say('local', '已尝试写入。请在上框粘贴核对，暂勿切到秀米。');
+    say('local', doubao
+      ? '已触发复制。请在本页上框核对本篇组件，暂勿粘入秀米。浏览器按键无效时可用已绑定本机页的桌面控制核对。'
+      : '已尝试写入。请在上框粘贴核对，暂勿切到秀米。');
     byId('loop').focus();
   });
 }
@@ -274,7 +289,10 @@ function receive(e) {
         say(id, '剪贴板内容与本篇不一致，暂勿粘贴。', 'bad');
         return;
       }
-      say(id, '本页核对一致。切回目标稿，单击画布正文输入区，确认插入点后只粘贴一次。尚未核实秀米写入或保存。', 'ok');
+      say(id, doubao
+        ? '本篇专用格式和组件一致，尚未核实秀米插入或保存。' + config.desktopStep +
+          '桌面控制不可用且确认未插入时，才请用户手动粘贴一次。'
+        : '本页核对一致。切回目标稿，单击画布正文输入区，确认插入点后只粘贴一次。尚未核实秀米写入或保存。', 'ok');
       return;
     }
     if (payload && raw === payload) {

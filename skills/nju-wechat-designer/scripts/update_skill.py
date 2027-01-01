@@ -29,6 +29,7 @@ RETRY_SECONDS = 2
 REQUIRED = {BASELINE, "SKILL.md", "agents/openai.yaml", "scripts/update_skill.py",
             "scripts/selfcheck.py", "scripts/install.py", "scripts/recover_update.py", "scripts/xiumi_check.py",
             "references/clients.md", "references/native.md", "references/style-selection.md",
+            "references/doubaowork.md", "scripts/xiumi_paste_check.py",
             "references/workbuddy.md", "references/antigravity.md", "references/xiumi-transfer.md", "assets/xiumi-bridge.template",
             "scripts/manuscript.py", "scripts/credits.py", "scripts/workbuddy_upload.py", "scripts/xiumi_bridge.py",
             "scripts/xiumi_clipboard_win.py",
@@ -323,6 +324,7 @@ def main():
         if names:
             print("请从安装目录重新读取 SKILL.md 和本次所需指南，同一任务无需循环更新。")
         print("本期用户明确要求和当期原稿优先于默认排版规则、模板与样例，后续更正优先。先读文案和排版批注。")
+        print("排版检查只给建议，无须清零。按用户和当期原稿的明确要求制作。未指定处，若偏离默认值更美观，可按实图保留并简述理由。")
         print("新排、整篇重排或另起一版时，先读本期文案末尾和表格里的署名。用询问框同轮只问未定风格和缺失岗位，署名齐全就不问名单。纪实稿逐篇选模版。")
         print("收到答复后，秀米交付再检查浏览器、登录、本篇编辑器和保存入口。受阻先告知，禁止改交本地 HTML。")
         print("文内首图、横封和方封的主标题按稿件用途选字。仅会议记录、正式会议纪要及政治、法律等敏感题材的高度正式文稿用黑体或宋体，其余一律生成艺术字或书法字。优先让生图模型直接生成题字。可直接用扁平、单色的书法字，无需额外特效。不要用系统字体叠字代替生成题字。同篇统一字形，成图逐字核对。")
@@ -334,8 +336,10 @@ def main():
         print("正文到实拍图、实拍图到图注、图注到下段正文、图注到下张实拍图，额外留白依次至少为 10、5、5、10 px。可按版面加大，只补不足。")
         print("本期明确指定四宫格、并排对照等时照排，即使全是横图也可静态并排。其他图组未指定时，两张横图禁止静态左右并排，改为上下排或真实横滑。每处可点击的图片、卡片和文字链接必须配明确指向入口的插画箭头或直说可点击的文字。滑动提示不能代替点击提示。")
         print("所有客户端粘贴前先单击秀米画布正文输入区。Antigravity 每次由代理先主动粘贴，直接验收画布，只有失败且确认未插入时才请用户粘贴，不要求在本机页试粘。")
+        if sys.platform == "win32":
+            print("仅 Windows 豆包工作整稿正文用 --client doubaowork。已贴就跳过。核对专用格式，绑定当前窗口，桌面点击正文后仅发一次系统级 Ctrl+V。回读正文并释放控制，结果不明禁止重贴。")
         print("每篇收尾另做 900×383 横封、383×383 方封，左横右方无缝拼成 1283×383。标准模版按首图要求另创，其他两类延续首图风格。创意稿必加印章，纪实稿按供稿和来源判断。两版印章水平居中，共用一个 38–50 px 的尺寸。由 agent 在顶边和标题文字之间按各版构图自主选高度。秀米稿只把拼图导入秀米并选作本篇封面，保存后重开核对。分享图不插入正文，三张成图仍直接交给用户。详见 references/share-cover.md。")
-        print("小标题可以用系统字体。每个小标题都要有独立题签，可用笔触、折角、镂空、插画围合或分隔线承托等手法，自由设计。同级统一样式和复杂度，可换局部插画。纪实稿保留可编辑文字。不同层级可区分繁简。保存后按层级复查。")
+        print("小标题可以用系统字体。每个小标题都要有独立题签，可用笔触、折角、镂空、插画围合或分隔线承托等手法，自由设计。小框或宽幅标题卡都可以。按构图自主选择左对齐或居中。同级尽量统一对齐、样式和复杂度，可换局部插画。纪实稿保留可编辑文字。不同层级可区分繁简。保存后按层级复查。")
         return 0
     except FAILURES as exc:
         print(f"第 {ATTEMPTS}/{ATTEMPTS} 次仍失败（{reason(exc)}）。"

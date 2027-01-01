@@ -18,6 +18,7 @@ import body_layout
 import manuscript as ms
 import native
 import xiumi_bridge as bridge
+import xiumi_paste_check as paste_check
 
 PNG = b'\x89PNG\r\n\x1a\nfixture'
 CDN = 'https://img.xiumi.us/fixture/i/'
@@ -149,6 +150,69 @@ class Transfer(unittest.TestCase):
         self.assertNotIn('client', bridge.prepare(TITLE, self.record, client='antigravity'))
         self.windows.assert_not_called()
 
+    def test_doubaowork_route_is_specific_to_windows_and_whole_papers(self):
+        with patch.object(bridge, "WINDOWS", True):
+            for tool in ("豆包工作内置浏览器", "DoubaoWork desktop", "Doubao Work"):
+                self.assertEqual(bridge.paste_client("auto", tool), "doubaowork")
+            for tool in ("mcp__browser", "WorkBuddy", "Codex", "豆包", "NotDoubaoWork"):
+                self.assertEqual(bridge.paste_client("auto", tool), "auto")
+            for client, tool in (("antigravity", "豆包工作"), ("doubaowork", "Antigravity")):
+                with self.assertRaisesRegex(ValueError, "冲突"):
+                    bridge.paste_client(client, tool)
+            record = json.loads(self.record.read_text("utf8"))
+            self.record.write_text(json.dumps({**record, "tool": "豆包工作内置浏览器"}), encoding="utf8")
+            self.assertNotIn("client", bridge.prepare(TITLE, self.record))
+            message = self.cli(*self.plan_args, "--serve")
+            config = configuration(self.serve.call_args.args[0])
+            self.assertEqual(config["client"], "doubaowork")
+            self.assertEqual(config["desktopStep"], bridge.DOUBAO_STEP)
+            self.assertNotIn("desktopStep", json.loads(config["payload"]))
+            self.assertIn("禁止用浏览器合成按键", message)
+        with patch.object(bridge, "WINDOWS", False):
+            self.assertEqual(bridge.paste_client("auto", "DoubaoWork"), "auto")
+            self.cli(*self.plan_args, "--client", "doubaowork", "--serve", reject=True)
+        self.windows.assert_not_called()
+        self.serve.assert_called_once()
+
+    def test_doubaowork_direct_only_skips_local_test_after_confirmed_write(self):
+        flags = [*self.plan_args, "--client", "doubaowork", "--clipboard", "direct"]
+        with patch.object(bridge, "WINDOWS", True):
+            self.cli(*flags, "--dry-run")
+            self.windows.assert_not_called()
+            self.serve.assert_not_called()
+            message = self.cli(*flags, "--serve")
+            config = configuration(self.serve.call_args.args[0])
+            self.assertTrue(config["direct"])
+            copy = self.windows.return_value.copy
+            copy.assert_called_once_with(bridge.xiumi_clipboard_win.encode(config["payload"]))
+            self.assertIn("无需再复制或在本机页试粘", message)
+            self.assertIn("尚未验证正文插入或保存", message)
+            self.assertEqual(message.count("系统级 Ctrl+V"), 1)
+            copy.side_effect = OSError("核对失败")
+            failed = self.cli(*flags, "--serve")
+            self.assertIn("暂勿粘进秀米", failed)
+            self.assertNotIn("无需再复制", failed)
+            self.assertNotIn("系统级 Ctrl+V", failed)
+
+    def test_paste_check_does_not_infer_success_or_retry_from_count_alone(self):
+        for before, after, observed, expected in (
+                (1, 2, "unknown", "increased"), (0, 4, "unchanged", "increased"),
+                (1, 1, "unknown", "hold"), (1, 1, "complete", "complete"),
+                (0, 0, "complete", "hold"), (1, 1, "unchanged", "diagnose"),
+                (2, 1, "unchanged", "hold"), (None, 3, "unchanged", "hold"),
+                (0, 2, "partial", "partial"), (0, 1, "misplaced", "misplaced")):
+            with self.subTest(before=before, after=after, observed=observed):
+                self.assertEqual(paste_check.assess(before, after, observed), expected)
+        for args in ((-1, 0), (0, True), (1, 2, "retry")):
+            with self.assertRaises(ValueError):
+                paste_check.assess(*args)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            paste_check.main(["--before", "0", "--after", "10", "--observed", "unchanged"])
+        self.assertIn("禁止再粘贴", out.getvalue())
+        self.assertNotIn("请用户", out.getvalue())
+        self.windows.assert_not_called()
+        self.serve.assert_not_called()
+
     def test_checked_plan_and_paper(self):
         page = bridge.page(TITLE, self.record, plan=self.plan, images=[self.img])
         config = configuration(page)
@@ -178,9 +242,13 @@ class Transfer(unittest.TestCase):
         self.assertNotIn("layoutSource", config["payload"])
         self.assertNotIn("manuscript", config["payload"])
         paper = json.loads(config["payload"])
-        with self.assertRaisesRegex(ValueError, "静态并排"):
-            bridge.prepare(TITLE, self.record, paper=paper, layout="creative")
+        with contextlib.redirect_stderr(io.StringIO()) as out:
+            review = bridge.prepare(TITLE, self.record, paper=paper, layout="creative")
+        self.assertIn("静态并排", out.getvalue())
+        self.assertIn("静态并排", review["layoutAdvice"])
+        self.assertEqual(json.loads(review["payload"]), paper)
         copied = bridge.prepare(TITLE, self.record, paper=paper, layout="creative", specified_groups=[1, 2])
+        self.assertNotIn("layoutAdvice", copied)
         self.assertEqual(json.loads(copied["payload"]), paper)
         with self.assertRaisesRegex(ValueError, "layoutSource"):
             bridge.prepare(TITLE, self.record, plan=plan, specified_groups=[1])
@@ -196,8 +264,13 @@ class Transfer(unittest.TestCase):
         for paper in [{}, native.pack([native.text('只放纯文字')]), {'version':5}]:
             with self.assertRaises(ValueError):
                 bridge.page(TITLE, self.record, paper=paper, layout='documentary')
-        with self.assertRaises(ValueError):
-            bridge.page(TITLE, self.record, plan={**self.plan, 'blocks':['整篇没有封面']})
+        with contextlib.redirect_stderr(io.StringIO()) as out:
+            page = bridge.page(TITLE, self.record, plan={**self.plan, 'blocks':['整篇没有封面']})
+        config = configuration(page)
+        self.assertIn("首段前缺", config["layoutAdvice"])
+        self.assertIn("无须清零", out.getvalue())
+        self.assertNotIn("无须清零", config["payload"])
+        self.assertIn("整篇没有封面", config["payload"])
         with self.assertRaises(ValueError):
             bridge.page(TITLE, self.record, plan={'title':TITLE,'blocks':['没有首尾']})
         with self.assertRaises(ValueError):
@@ -220,7 +293,8 @@ class Transfer(unittest.TestCase):
         duplicate = self.dir / '图 2.png'
         duplicate.write_bytes(PNG)
         config = bridge.prepare(TITLE, self.record, plan=self.plan, images=[self.img, duplicate])
-        for flags in ({}, {"direct": True}, {"client": "antigravity"}):
+        desktop = {"client": "doubaowork", "desktopStep": bridge.DOUBAO_STEP, "layoutAdvice": "版式建议仅限本机"}
+        for flags in ({}, {"direct": True}, {"client": "antigravity"}, desktop, {**desktop, "direct": True}):
             with self.subTest(flags=flags):
                 page = bridge.render({**config, **flags})
                 result = subprocess.run(['node', str(Path(__file__).with_name('xiumi_events.cjs'))],

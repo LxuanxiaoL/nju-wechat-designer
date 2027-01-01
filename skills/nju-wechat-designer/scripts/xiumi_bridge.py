@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import secrets
+import sys
 
 if __package__:
     from . import body_layout, native, xiumi_check, manuscript, share_cover, xiumi_clipboard_win
@@ -13,6 +15,32 @@ else:
 
 TEMPLATE = Path(__file__).resolve().parents[1] / 'assets' / 'xiumi-bridge.template'
 LIMIT = xiumi_clipboard_win.MAX_PAYLOAD
+WINDOWS = sys.platform == "win32"
+CLIENTS = ("auto", "antigravity", "doubaowork")
+DOUBAO_STEP = (
+    "仅当本篇确未插入时，记下正文组件数和插入点。用豆包工作桌面控制绑定当前秀米窗口，"
+    "用桌面鼠标单击画布正文输入区，确认窗口和焦点后只发一次系统级 Ctrl+V。"
+    "等待渲染，回读正文组件数、文字、图片、链接、横滑和署名，无论结果如何都释放桌面控制。"
+    "组件增加、部分插入或结果不明都禁止重贴。数量未增先核实内容、焦点和剪贴板。"
+)
+
+
+def paste_client(client, tool):
+    """Route only by the observed client or an explicit choice. Never inspect desktop windows."""
+    if client not in CLIENTS:
+        raise ValueError("请按实际客户端选择核对流程")
+    gravity = "antigravity" in tool.casefold()
+    doubao = WINDOWS and bool(re.search(
+        r"豆包\s*工作|(?<![a-z0-9])doubao[\s_-]*work(?![a-z0-9])", tool, re.I))
+    if (gravity and (doubao or client == "doubaowork")) or (doubao and client == "antigravity"):
+        raise ValueError("粘贴客户端与开工记录冲突，请核实本篇实际使用的客户端")
+    if client == "doubaowork" and not WINDOWS:
+        raise ValueError("豆包工作桌面粘贴仅用于 Windows。其他系统请用 --client auto")
+    if doubao or client == "doubaowork":
+        return "doubaowork"
+    if gravity or client == "antigravity":
+        return "antigravity"
+    return "auto"
 
 
 def read_json(path):
@@ -28,8 +56,8 @@ def validate(data, title, layout, *, news=False, specified_groups=()):
             or not data['slices']):
         raise ValueError('请提供 native.pack 生成的 v5 整稿')
     native.inventory(data)
-    body_layout.check_native(data, layout=layout, title=title, article=True, news=news,
-                             specified_groups=specified_groups).require()
+    return body_layout.check_native(data, layout=layout, title=title, article=True, news=news,
+                                    specified_groups=specified_groups)
 
 
 def prepare(title, record, *, plan=None, paper=None, layout=None, images=(), news=False, client="auto",
@@ -38,7 +66,7 @@ def prepare(title, record, *, plan=None, paper=None, layout=None, images=(), new
     if not isinstance(title, str) or not title.strip():
         raise ValueError('填写与检查记录相同的本篇工作标题')
     check = xiumi_check.require(record, title)
-    if client not in ("auto", "antigravity"):
+    if client not in CLIENTS:
         raise ValueError("请按实际客户端选择核对流程")
     if specified_groups and paper is None:
         raise ValueError('仅 --paper 可按组号指定排法，使用 --plan 时按行填写 layoutSource')
@@ -57,15 +85,23 @@ def prepare(title, record, *, plan=None, paper=None, layout=None, images=(), new
     if paper is not None:
         if layout not in body_layout.LAYOUTS:
             raise ValueError('已组装的原生整稿需指定 --layout')
-        validate(paper, title, layout, news=news, specified_groups=specified_groups)
+        report = validate(paper, title, layout, news=news, specified_groups=specified_groups)
+        if plan is None:  # native.build already reported an input plan's findings.
+            report.advise()
     # Embed data once, as a literal JSON string, never as HTML or template code.
     payload = '' if paper is None else json.dumps(paper, ensure_ascii=False, allow_nan=False,
                                                    separators=(',', ':'))
     if len(payload.encode('utf-8')) > LIMIT:
         raise ValueError('组件超过 8 MiB，请检查重复内容或内嵌图片，改用上传后的真实图库地址')
     config = dict(title=title, mime=native.MIME, payload=payload, files=manuscript.manifest(images))
-    if payload and (client == "antigravity" or "antigravity" in check["tool"].casefold()):
-        config["client"] = "antigravity"
+    if payload:
+        if report.issues:
+            config["layoutAdvice"] = report.summary()
+        route = paste_client(client, check["tool"])
+        if route != "auto":
+            config["client"] = route
+        if route == "doubaowork":
+            config["desktopStep"] = DOUBAO_STEP
     return config
 
 
@@ -83,7 +119,7 @@ def page(title, record, **options):
     return render(prepare(title, record, **options))
 
 
-def direct_copy(payload):
+def direct_copy(payload, *, client="auto"):
     try:
         raw = xiumi_clipboard_win.encode(payload)
         xiumi_clipboard_win.write_verified(raw)
@@ -91,8 +127,12 @@ def direct_copy(payload):
         reason = str(exc) if isinstance(exc, OSError) else type(exc).__name__
         print(f'未确认直写成功（{reason}）。改用同一核对页的复制按钮，先在本机粘贴核对，暂勿粘进秀米。')
         return False
-    print(f'Windows 已写入并回读一致（{len(raw)} 字节）。先直接在本机第一个框粘贴，不点复制。'
-          '本页一致后，单击秀米画布正文输入区，再粘贴一次。尚未验证秀米插入和保存。')
+    receipt = f'Windows 已写入并回读一致（{len(raw)} 字节）。'
+    if client == "doubaowork":
+        print(receipt + '本期专用格式已核实，无需再复制或在本机页试粘。尚未验证正文插入或保存。' + DOUBAO_STEP)
+    else:
+        print(receipt + '先直接在本机第一个框粘贴，不点复制。'
+              '本页一致后，单击秀米画布正文输入区，再粘贴一次。尚未验证秀米插入和保存。')
     return True
 
 
@@ -109,8 +149,8 @@ def main(argv=None):
     parser.add_argument('--title', required=True, help='本篇工作标题')
     parser.add_argument('--preflight', required=True, type=Path, help='本篇检查.json')
     parser.add_argument('--images', type=Path, nargs='+', default=[], help='实际上传的正文图片文件或专用目录，分享封面拼图在封面栏另行导入')
-    parser.add_argument('--client', choices=('auto', 'antigravity'), default='auto',
-                        help='Antigravity 整稿只在秀米粘贴一次。检查记录 tool 已注明 Antigravity 时自动识别')
+    parser.add_argument('--client', choices=CLIENTS, default='auto',
+                        help='整稿可选 Antigravity 或 Windows 豆包工作。默认按检查记录 tool 识别，脚本不发按键')
     parser.add_argument('--clipboard', choices=('web', 'direct'), default='web',
                         help='默认 web。direct 将替换 Windows 剪贴板，仅用于已确认的 Chromium 内核和本篇整稿')
     out = parser.add_mutually_exclusive_group(required=True)
@@ -143,6 +183,9 @@ def main(argv=None):
             return
         if direct:
             config['direct'] = True
+        if config.get("client") == "doubaowork":
+            print("Windows 豆包工作。仅在本篇还需插入整稿时继续，已成功或结果不明不得重贴。"
+                  "按 references/doubaowork.md 核对剪贴板与正文。此脚本不操作桌面，不向秀米发按键。")
         content = render(config)
         if args.serve:
             if __package__:
@@ -158,7 +201,10 @@ def main(argv=None):
             print('已生成本地工具页。含本期数据，请勿公开。秀米仍须单独保存并重开核对。')
         # Prepare the local verifier first. A bad path or a timed out server must not write anything.
         if direct:
-            direct_copy(config['payload'])
+            direct_copy(config['payload'], client=config.get('client', 'auto'))
+        elif config.get("client") == "doubaowork":
+            print("网页复制后核实本期专用格式。核实通过后用桌面控制粘贴，禁止用浏览器合成按键。"
+                  "桌面控制不可用时，确认正文未插入且剪贴板仍有效，才请用户手动粘贴一次。")
         elif antigravity:
             print('Antigravity 整稿模式。点击页面复制按钮，确认复制事件后切回本篇秀米。'
                   '代理先单击画布正文输入区并主动粘贴一次，直接核对画布。仅失败且确认未插入时请用户粘贴，无需本机试粘。')

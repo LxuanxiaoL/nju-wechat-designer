@@ -1,6 +1,6 @@
 # nju-wechat-designer · 南大研会图文设计
 
-给南京大学研究生会的美编使用。把文案、照片和署名交给 AI，制作并保存可继续编辑的秀米图文，导入拼接长图作为封面，另交拼图、横封和方封。也可单独读往期文章、检测微信 HTML、排查动效或保存后空白。四个客户端共用同一份设计规范、案例库、脚本与素材。默认保存草稿，不发布。
+给南京大学研究生会的美编使用。把文案、照片和署名交给 AI，制作并保存可继续编辑的秀米图文，导入拼接长图作为封面，另交拼图、横封和方封。也可单独读往期文章、检测微信 HTML、排查动效或保存后空白。各客户端共用同一份设计规范、案例库、脚本与素材。默认保存草稿，不发布。
 
 ## 1. 安装与首次调用
 
@@ -92,6 +92,12 @@ macOS 可用 python3。安装后在技能目录运行 python -B -X utf8 scripts/
 
 **仅 WorkBuddy**　[桌面端实操补充](skills/nju-wechat-designer/references/workbuddy.md)说明本次会话怎样找到连接器、如何处理标题已变却截不到画面、点击超时或输入框只显示已有值。Windows 系统文件窗口不出现在网页中时，可先用随包助手只读检查。其他客户端不用操作这些入口。
 
+### Windows 豆包工作
+
+本机已用豆包工作内置浏览器排版时，在任务里点名 `nju-wechat-designer`。已通过 Git 克隆完整仓库的，直接使用内层 `skills/nju-wechat-designer/SKILL.md`，按[克隆副本说明](skills/nju-wechat-designer/references/update.md)更新，勿另装同名副本。
+
+制作秀米整稿时，标题和摘要仍用浏览器填写。正文用[豆包工作桌面粘贴](skills/nju-wechat-designer/references/doubaowork.md)。确认本篇原生格式后，由已获准的桌面控制绑定当前窗口，单击正文并确认焦点，发送一次系统级 `Ctrl+V`，回读结果并释放控制。发现组件增加、部分正文或状态不明时禁止重贴。仅在桌面控制不可用且确认未插入时请用户手动粘贴一次。脚本自身不发送按键。
+
 ### 手动安装或只在一个项目里使用
 
 在 GitHub 选择 **Code → Download ZIP** 并解压，或用 `git clone --depth 1 --branch main https://github.com/LxuanxiaoL/nju-wechat-designer.git`。进入含 `README.md` 的仓库根目录，从下表选择一条命令。Windows 上的 `python` 可换成 `py -3`，macOS 和 Linux 通常用 `python3`。
@@ -138,6 +144,10 @@ python -B -X utf8 scripts/examples.py --primary --style 南大研会标准模版
 **两种稿型共用固定首尾。** 秀米整稿调用随附的 [`apply_brand()`](skills/nju-wechat-designer/references/brand.md)，按顺序放入动态刊头、正文、「南大研会」双黄线落款、当期分工与动态关注尾图。固定落款和署名始终保留官方白底。保存后重开，看左右两条 2 px 浅金黄线是否等长，中央紫字是否清晰。
 
 **正文小标题可以用系统字体，同级尽量共用一套题签。** 每个小标题都要有独立设计。除了边框、底色或条带，还可以[用笔触托字、插画围合、留白塑形，或让标题嵌在分隔线和页签中](skills/nju-wechat-designer/references/direction.md#小标题与正文插画)。可自创新做法，无需额外套框。纪实稿的小标题保留可编辑文字。框形、字体、配色、留白和插画位置尽量保持一致，装饰复杂度也要统一。可随章节更换小插画和编号，长标题自然换行、框高随之调整。不同层级可用繁简区分主次。标准模版沿用对应层级的题签。保存后逐个检查，再按层级并排比较，包括横滑和展开后的标题。
+
+小标题可以左对齐或居中，既能用随字宽的小签，也能用接近整栏的宽幅标题卡。由 AI 按本篇内容与构图选择，同级尽量统一。卡内可组合小插画、原稿已有的时间地点与标题，长标题按语义换行。
+
+**排版检查仅供参考，无需零报错。** 用户和本期原稿有明确要求时按要求排。没有指定时，AI 可以结合手机实图保留更美观的方案，并说明取舍。排版建议不妨碍生成秀米组件和 HTML 复制页，也不会进入正文。错漏、遮字、交互失效和保存异常仍需处理。
 
 **开头和结尾部分也要有画面。** 非标纪实稿和原创创意稿会把首图中的元素带进导语，在结尾部分用变化后的图形或小景呼应开场。中段的页边、图注和章节过渡也有本期设计的细节。背景保持统一，图案和色块有疏有密，避免从头到尾只有同色空底和重复的框。固定白底落款与标准模版保持原样。
 
@@ -346,8 +356,8 @@ python -B -X utf8 scripts/browser_check.py --automation "../本期原件/source.
 - `scripts/manuscript.py` 按原稿顺序整理 DOCX 段落、表格、图片和 ZIP 照片。相同图片可在多处使用，保留对应位置。只需 Python 标准库。
 - `scripts/xiumi_bridge.py --reader` 在本机读取主动粘贴的秀米组件，把实际图库地址与本次上传的文件相互核对。缺失或有歧义的图片仍要在图库确认。
 - 各客户端在秀米粘贴前都要先**单击本篇画布的正文输入区**，确认焦点再粘贴一次。遇到超时先核实画布内容，避免重复插入。
-- `scripts/xiumi_bridge.py` 接受 `--plan` 或 `--paper`。Antigravity 加 `--client antigravity`，由 AI 先尝试粘贴并在秀米直接验收。其他客户端默认在本机核对页复制和核验。保存后重开同一篇并检查窄屏效果。
-- [WorkBuddy](skills/nju-wechat-designer/references/workbuddy.md) 等使用本机 Windows 与 Chromium 的客户端，遇到网页复制故障时可选 [`--clipboard direct`](skills/nju-wechat-designer/references/xiumi-transfer.md)。它会替换当前系统剪贴板，仅在允许时使用。直写成功后先在本机页核对，失败可回到同页的复制按钮。只检查编码用 `--dry-run`，不改剪贴板。
+- `scripts/xiumi_bridge.py` 接受 `--plan` 或 `--paper`。Antigravity 加 `--client antigravity`，由 AI 先尝试粘贴并在秀米直接验收。Windows 豆包工作加 `--client doubaowork`，其余客户端默认在本机核对页复制和核验。保存后重开同一篇并检查窄屏效果。
+- [WorkBuddy](skills/nju-wechat-designer/references/workbuddy.md) 等使用本机 Windows 与 Chromium 的客户端，遇到网页复制故障时可选 [`--clipboard direct`](skills/nju-wechat-designer/references/xiumi-transfer.md)。它会替换当前系统剪贴板，仅在允许时使用。直写成功后先在本机页核对，豆包工作在逐字节回读一致时可省去这次试粘。失败可回到同页的复制按钮。只检查编码用 `--dry-run`，不改剪贴板。
 
 ### 手动检查更新
 
