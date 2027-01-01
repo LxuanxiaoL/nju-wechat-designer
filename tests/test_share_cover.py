@@ -135,9 +135,22 @@ class SharingCover(unittest.TestCase):
                 self.assertEqual(cover.main(["--layout", layout, "--source", source]), 0)
                 message = stream.getvalue()
                 self.assertIn(typography.TITLE_RULE, message)
-                for item in ("会议记录", "政治、法律", "其余一律生成艺术字或书法字", "无需额外特效", "系统字体"):
+                for item in ("会议记录", "政治、法律", "主标题字形必须生成", "禁止直接套用系统自带字体",
+                             "是否添加艺术效果", "自行决定"):
                     self.assertIn(item, message)
                 self.assertNotIn("正式新闻稿可自行选", message)
+
+    def test_generation_rule_leaves_the_title_style_open(self):
+        for filename in ("SKILL.md", "agents/openai.yaml", "references/clients.md",
+                         "references/direction.md", "references/hybrid-layout.md",
+                         "references/review.md", "references/share-cover.md", "references/standard-layout.md"):
+            with self.subTest(filename=filename):
+                guide = (ROOT / filename).read_text("utf8")
+                self.assertIn("字形必须生成", guide)
+                self.assertIn("禁止直接套用系统自带字体", guide)
+                self.assertIn("是否添加艺术效果", guide)
+                self.assertNotRegex(guide, r"书法字|生成艺术字")
+        self.assertIn("小标题可以用系统字体", typography.HEADING_RULE)
 
     def test_share_files_stay_out_of_body_and_mixed_uploads(self):
         self.assertIn("直接交给用户", cover.reminder(True))
