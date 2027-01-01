@@ -172,7 +172,23 @@ def _bold_reader(archive):
     return resolve
 
 
-def word_order(archive, collect):
+_MARKS = {W+'commentRangeStart': 'start', W+'commentRangeEnd': 'end', W+'commentReference': 'ref'}
+
+
+def _comment_text(node):
+    """Read visible note text only, without metadata, embedded objects or external resources."""
+    if node.tag == W+'t':
+        yield node.text or ''
+    elif node.tag in (W+'br', W+'cr', W+'tab'):
+        yield '\t' if node.tag == W+'tab' else '\n'
+    else:
+        for child in children(node):
+            yield from _comment_text(child)
+        if node.tag == W+'p':
+            yield '\n'
+
+
+def word_order(archive, collect, *, comments=None):
     relfile = 'word/_rels/document.xml.rels'
     rels = {}
     if relfile in archive.namelist():
@@ -197,7 +213,9 @@ def word_order(archive, collect):
 
     def inline(node, bold=False):
         bold = resolve_bold(node, bold)
-        if node.tag in (W+'t', W+'tab', W+'br', W+'cr'):
+        if comments is not None and node.tag in _MARKS and node.get(W+'id') is not None:
+            yield {'id': node.get(W+'id'), 'edge': _MARKS[node.tag]}
+        elif node.tag in (W+'t', W+'tab', W+'br', W+'cr'):
             value = (node.text or '') if node.tag == W+'t' else ('\t' if node.tag == W+'tab' else '\n')
             if value:
                 yield {'text': value, 'bold': True} if bold else {'text': value}
@@ -217,15 +235,23 @@ def word_order(archive, collect):
     def blocks(node):
         for item in children(node):
             if item.tag == W+'p':
-                runs = []
+                runs, marks, offset = [], [], 0
                 for run in inline(item):
+                    if 'edge' in run:
+                        comments.setdefault(run['id'], '')
+                        marks.append(dict(run, offset=offset))
+                        continue
+                    offset += len(run['text']) if 'text' in run else 1
                     if (runs and 'text' in run and 'text' in runs[-1]
                             and run.get('bold') == runs[-1].get('bold')):
                         runs[-1]['text'] += run['text']
                     else:
                         runs.append(dict(run))
-                if runs:
-                    yield {'paragraph': runs}
+                if runs or marks:
+                    block = {'paragraph': runs}
+                    if marks:
+                        block['commentMarks'] = marks
+                    yield block
             elif item.tag == W+'tbl':
                 yield {'table': [[list(blocks(cell)) for cell in row.findall(W+'tc')]
                                  for row in item.findall(W+'tr')]}
@@ -234,7 +260,13 @@ def word_order(archive, collect):
             elif item.tag not in (W+'sectPr', W+'tcPr'):
                 yield from blocks(item)
 
-    return list(blocks(body))
+    order = list(blocks(body))
+    if comments and 'word/comments.xml' in available:
+        for note in xml(archive, 'word/comments.xml').findall(W+'comment'):
+            key = note.get(W+'id')
+            if key in comments:
+                comments[key] = ''.join(_comment_text(note)).strip()
+    return order
 
 
 def intake(sources, output):
@@ -278,7 +310,10 @@ def intake(sources, output):
                 return {'image': stored[key]}
 
             if ext == '.docx':
-                source['order'] = word_order(archive, collect)
+                comments = {}
+                source['order'] = word_order(archive, collect, comments=comments)
+                if comments:
+                    source['comments'] = comments
             else:
                 source['photos'] = []
                 for item in archive.infolist():
@@ -304,7 +339,7 @@ def main():
     except (zipfile.BadZipFile, ET.ParseError, KeyError, RuntimeError, OSError, ValueError) as exc:
         parser.error(f'未完成整理（{type(exc).__name__}），请检查压缩包、格式和大小。只使用完整生成的 order.json')
     print(f'已记录 {len(result["sources"])} 份资料，共 {len(set(i["file"] for i in result["images"]))} 张不同图片。'
-          '查看 order.json 的段落、表格、行内 bold 标记与 review 提示。未读取外部图片，仍需核对原稿。')
+          '查看 order.json 的段落、表格、行内 bold 标记与 review 提示。按 commentMarks 对照 comments 中的本期排版批注，不复制批注到正文。未读取外部图片，仍需核对原稿。')
 
 
 if __name__ == '__main__':

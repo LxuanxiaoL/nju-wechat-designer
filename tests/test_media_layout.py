@@ -26,6 +26,59 @@ def proof(*items):
 
 
 class MediaLayout(unittest.TestCase):
+    def test_requested_four_grid_is_local_and_keeps_order(self):
+        def row(n):
+            return {"type": "row", "layoutSource": "manuscript",
+                    "columns": [[{"type": "photo", "src": SRC + str(i), "size": [16, 9]}]
+                                for i in (n, n + 1)]}
+        rows = [row(1), row(3)]
+        draft = native.build({"blocks": rows})
+        self.assertEqual(native.inventory(draft)["images"], [SRC + str(i) for i in range(1, 5)])
+        self.assertIn("图组 2 按本期明确指定", native.proof(draft))
+        self.assertNotIn("layoutSource", json.dumps(draft))
+        self.assertNotIn("manuscript", json.dumps(draft))
+        extra = row(5)
+        del extra["layoutSource"]
+        with self.assertRaisesRegex(ValueError, "图组 3）"):
+            native.build({"blocks": rows + [extra]})
+        for value in ("auto", "template", True):
+            with self.assertRaisesRegex(ValueError, "layoutSource"):
+                native.build({"blocks": [{**extra, "layoutSource": value}]})
+
+    def test_specified_row_survives_wrapping_without_covering_siblings(self):
+        def row(source):
+            return native.row([[native.photo(SRC, size=(16, 9))],
+                               [native.photo(SRC, size=(4, 3))]], layout_source=source)
+        chosen = native.in_section(row("user"), "body")
+        report = proof(native.wrap([chosen, row(None)]))
+        self.assertIn("图组 1 按本期明确指定", report.summary())
+        self.assertEqual(list(report.issues.values()), [[2]])
+
+    def test_html_only_exempts_the_selected_groups(self):
+        row = ('<section style="display:flex" data-native-layout-source="user">'
+               '<img width="160" height="90"><img width="160" height="90"></section>')
+        html_grid = '<div style="display:grid;grid-template-columns:1fr 1fr">' + (
+            '<img width="160" height="90">' * 4) + '</div>'
+        self.assertTrue(html(row).issues)
+        self.assertFalse(audit.check_html(html_grid, layout="creative", specified_groups=[1]).issues)
+        report = audit.check_html(row * 3, layout="creative", specified_groups=[1, 2])
+        self.assertEqual(list(report.issues.values()), [[3]])
+        self.assertTrue(html(row * 2).issues)
+        for ids in ([0], [1, 1], [2], [True]):
+            with self.assertRaises(ValueError):
+                audit.check_html(row, layout="creative", specified_groups=ids)
+
+    def test_measured_grid_does_not_mask_other_rows_or_missing_cues(self):
+        pairs = [(160, 90, 160, 90)] * 3
+        errors, notes = page_review.interactions(pairs, 1, ["missing"], specified_groups=[1, 2])
+        self.assertEqual(len(errors), 2)
+        self.assertIn("第 3 组", errors[0])
+        self.assertIn("缺点击提示", errors[1])
+        self.assertIn("第 2 组按本期", "".join(notes))
+        with redirect_stdout(StringIO()):
+            self.assertEqual(page_review.main(["--static-pair", "16", "9", "4", "3",
+                                               "--specified-group", "1"]), 0)
+
     def test_static_rows_and_mixed_shapes(self):
         a = native.photo(SRC, size=(1600, 900))
         b = native.picture(SRC, size=(400, 300))

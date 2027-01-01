@@ -21,23 +21,27 @@ def read_json(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
-def validate(data, title, layout, *, news=False):
+def validate(data, title, layout, *, news=False, specified_groups=()):
     """Packed papers have no title field. Verify the supplied working title and all normal checks."""
     if (not isinstance(data, dict) or data.get('version') != 5 or data.get('type') != 'paper'
             or data.get('category') != 'comp' or not isinstance(data.get('slices'), list)
             or not data['slices']):
         raise ValueError('请提供 native.pack 生成的 v5 整稿')
     native.inventory(data)
-    body_layout.check_native(data, layout=layout, title=title, article=True, news=news).require()
+    body_layout.check_native(data, layout=layout, title=title, article=True, news=news,
+                             specified_groups=specified_groups).require()
 
 
-def prepare(title, record, *, plan=None, paper=None, layout=None, images=(), news=False, client="auto"):
+def prepare(title, record, *, plan=None, paper=None, layout=None, images=(), news=False, client="auto",
+            specified_groups=()):
     """Build only after an observed editor check. None means an inspection-only receiver."""
     if not isinstance(title, str) or not title.strip():
         raise ValueError('填写与检查记录相同的本篇工作标题')
     check = xiumi_check.require(record, title)
     if client not in ("auto", "antigravity"):
         raise ValueError("请按实际客户端选择核对流程")
+    if specified_groups and paper is None:
+        raise ValueError('仅 --paper 可按组号指定排法，使用 --plan 时按行填写 layoutSource')
     if news and paper is None:
         raise ValueError('仅 --paper 可加 --news，使用 --plan 时在排版文件中设置 news')
     if layout is not None and paper is None:
@@ -53,7 +57,7 @@ def prepare(title, record, *, plan=None, paper=None, layout=None, images=(), new
     if paper is not None:
         if layout not in body_layout.LAYOUTS:
             raise ValueError('已组装的原生整稿需指定 --layout')
-        validate(paper, title, layout, news=news)
+        validate(paper, title, layout, news=news, specified_groups=specified_groups)
     # Embed data once, as a literal JSON string, never as HTML or template code.
     payload = '' if paper is None else json.dumps(paper, ensure_ascii=False, allow_nan=False,
                                                    separators=(',', ':'))
@@ -98,6 +102,8 @@ def main(argv=None):
     src.add_argument('--reader', action='store_true', help='只读秀米图库组件，不提供复制按钮')
     src.add_argument('--plan', type=Path, help='含 title、brand 及 blocks 的排版 JSON')
     src.add_argument('--paper', type=Path, help='自己构建并套好固定首尾的 native.pack 整稿 JSON')
+    parser.add_argument('--specified-group', action='append', type=int, default=[], metavar='N',
+                        help='仅 --paper，按本次报告序号指定用户或原稿要求保留排法的图组，可重复')
     parser.add_argument('--news', action='store_true', help='仅 --paper 纪实新闻稿加此项')
     parser.add_argument('--layout', choices=sorted(body_layout.LAYOUTS), help='与 --paper 配合')
     parser.add_argument('--title', required=True, help='本篇工作标题')
@@ -122,7 +128,8 @@ def main(argv=None):
         if not args.reader and plan is None and paper is None:
             raise ValueError('缺少排版或组件数据')
         config = prepare(args.title, args.preflight, plan=plan, paper=paper,
-                         layout=args.layout, images=args.images, news=args.news, client=args.client)
+                         layout=args.layout, images=args.images, news=args.news, client=args.client,
+                         specified_groups=args.specified_group)
         antigravity = config.get("client") == "antigravity"
         if antigravity and direct:
             raise ValueError("Antigravity 用网页复制，去掉 --clipboard direct，由代理先在秀米正文尝试粘贴")

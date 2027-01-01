@@ -10,9 +10,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import inspect_layout as il, typography
+    from . import inspect_layout as il, page_review, typography
 else:
-    import inspect_layout as il, typography
+    import inspect_layout as il, page_review, typography
 
 
 LAYOUTS = ("documentary", "standard", "creative")
@@ -229,6 +229,9 @@ def _skeleton(nodes):
     """Project native components onto a private analysis tree. Never export this as article HTML."""
     for node in nodes:
         marker = ' data-native-text="1"' if "txt1" in node else ''
+        source = getattr(node, "layout_source", None)
+        if source in ("manuscript", "user"):
+            marker += f' data-native-layout-source="{source}"'
         if node["_comp"].get("link"):
             marker += f' data-native-links="{len(node["_comp"]["link"])}"'
         yield '<section' + marker + ' style="' + _style_dict(node["_comp"].get("style")) + '">'
@@ -271,12 +274,12 @@ def _landscape(img):
     return None
 
 
-def _scrolls(node):
+def _scrolls(node, native):
     overflow = node.style.get("overflow-x", node.style.get("overflow", "")).lower().split()
-    return node.attr.get("data-native-slides") or (overflow and overflow[0] in ("auto", "scroll", "overlay"))
+    return (native and node.attr.get("data-native-slides")) or (overflow and overflow[0] in ("auto", "scroll", "overlay"))
 
 
-def _media(report, nodes, sheets):
+def _media(report, nodes, sheets, *, native=False, specified_groups=()):
     """Detect definite static rows. Embedded cues and actual scrolling need visual review."""
     links = sum(1 for n in nodes if n.tag in ("a", "area") and
                 (n.attr.get("href") or n.attr.get("xlink:href")))
@@ -287,7 +290,7 @@ def _media(report, nodes, sheets):
     # Track only the images in each immediate column, never count two stacked
     # photos within a single column as a side-by-side pair.
     pictures = {}
-    groups = 0
+    groups = []
     uncertain, scrollers = [], False
     for node in reversed(nodes):
         if node.tag == "img":
@@ -303,7 +306,7 @@ def _media(report, nodes, sheets):
         style = node.style
         display = style.get("display", "").lower()
         flow = style.get("flex-direction", style.get("flex-flow", "row")).lower()
-        if _scrolls(node) or (node.parent and len(node.parent.children) == 1 and _scrolls(node.parent)):
+        if _scrolls(node, native) or (node.parent and len(node.parent.children) == 1 and _scrolls(node.parent, native)):
             scrollers = True
             continue
         # A flex/grid container lays out its children even when the img
@@ -321,19 +324,24 @@ def _media(report, nodes, sheets):
             for c in columns)
         if not (flex or table or grid or inline):
             continue
-        groups += 1
-        known = [pictures[c] for c in columns]
+        wraps = flex and "wrap" in style.get("flex-wrap", flow).replace("nowrap", "")
+        may_wrap = inline and not (flex or table or grid or style.get("white-space") == "nowrap")
+        groups.append((node, [pictures[c] for c in columns], sheets or wraps or may_wrap))
+    specified = page_review.specified_group_ids(specified_groups, len(groups))
+    for index, (node, known, uncertain_row) in enumerate(groups, 1):
+        # A saved page cannot declare its own editorial exception.
+        source = node.attr.get("data-native-layout-source") if native else None
+        if index in specified or source in ("manuscript", "user"):
+            report.manual.append(f"图组 {index} 按本期明确指定的排法保留，核对分组、图序和图注")
+            continue
         if sum(v is not False for v in known) < 2:
             continue
-        wraps = flex and "wrap" in style.get("flex-wrap", flow).replace("nowrap", "")
-        if sheets or wraps or (inline and not (flex or table or grid or style.get("white-space") == "nowrap")):
-            uncertain.append(groups)
-        elif known.count(True) >= 2:
-            report.issues.setdefault("两张横图禁止静态并排，请上下排或改为真实横滑", []).append(groups)
+        if not uncertain_row and known.count(True) >= 2:
+            report.issues.setdefault("两张横图禁止静态并排（本期明确指定的图组除外），请上下排或改为真实横滑", []).append(index)
         else:
-            uncertain.append(groups)
+            uncertain.append(index)
     if uncertain:
-        report.manual.append(f"候选并排图组 {', '.join(map(str, uncertain))} 需看实图量宽高，禁止两张横图静态并排")
+        report.manual.append(f"候选并排图组 {', '.join(map(str, uncertain))} 需看实图量宽高，未指定排法时禁止两张横图静态并排")
     if scrollers:
         report.manual.append("滑到下一张与末张再滑回，确认图组确实能横滑，逐页核对点击提示")
 
@@ -344,7 +352,7 @@ def check_media(data):
     parser.feed("".join(_skeleton(data["slices"])))
     parser.close()
     report = Report("creative")
-    _media(report, list(il.walk(parser.root, body=True)), parser.sheets)
+    _media(report, list(il.walk(parser.root, body=True)), parser.sheets, native=True)
     return report
 
 
@@ -647,7 +655,8 @@ def _news_check(report, index, row, sheets, *, heading=False, small=False, credi
         report.manual.append(f"第 {index} 段须看最终计算样式核对新闻稿{label}字号与间距")
 
 
-def _audit(parser, layout, *, html_footer=False, article=False, title=None, news=False, native_footer=0):
+def _audit(parser, layout, *, html_footer=False, article=False, title=None, news=False, native_footer=0,
+           native=False, specified_groups=()):
     typography.validate(news, layout)
     if layout not in LAYOUTS:
         raise ValueError("layout 请选择 documentary、standard 或 creative")
@@ -686,7 +695,7 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
     groups = list(rows.values())[:report.count]
     if any(n.tag in ("img", "svg", "image", "canvas") for n in nodes):
         report.manual.append("图片、SVG 内字与图注")
-    _media(report, nodes, parser.sheets)
+    _media(report, nodes, parser.sheets, native=native, specified_groups=specified_groups)
     if parser.sheets:
         report.manual.append("样式表与最终显示")
     if news and report.footer > 1:
@@ -910,14 +919,14 @@ def _audit(parser, layout, *, html_footer=False, article=False, title=None, news
     return report
 
 
-def check_html(fragment, *, layout="documentary", article=False, news=False):
+def check_html(fragment, *, layout="documentary", article=False, news=False, specified_groups=()):
     parser = _Text()
     parser.feed(fragment)
     parser.close()
-    return _audit(parser, layout, html_footer=True, article=article, news=news)
+    return _audit(parser, layout, html_footer=True, article=article, news=news, specified_groups=specified_groups)
 
 
-def check_native(data, *, layout="documentary", article=True, title=None, news=False):
+def check_native(data, *, layout="documentary", article=True, title=None, news=False, specified_groups=()):
     parts = data["slices"]
     footer = 0
     if article:
@@ -932,7 +941,7 @@ def check_native(data, *, layout="documentary", article=True, title=None, news=F
     parser.feed("".join(_skeleton(parts)))
     parser.close()
     result = _audit(parser, layout, article=article, title=title, news=news,
-                    native_footer=footer if news else 0)
+                    native_footer=footer if news else 0, native=True, specified_groups=specified_groups)
     result.footer = footer
     return result
 
@@ -942,19 +951,22 @@ def main():
     p.add_argument("source", type=Path, help="原生组件 JSON、正文 HTML、微信预览或复制页")
     p.add_argument("--layout", choices=LAYOUTS, default="documentary")
     p.add_argument("--news", action="store_true", help="仅纪实新闻稿，另查正文、图注及署名字号与间距")
+    p.add_argument("--specified-group", action="append", type=int, default=[], metavar="N",
+                   help="仅对用户或当期原稿指定的图组按报告序号保留排法，不同图组分别传入")
     p.add_argument("--fragment", action="store_true", help="仅检查原生组件或 HTML 片段，不推断整稿开场与外层铺底")
     args = p.parse_args()
     try:
         if args.source.suffix.lower() == ".json":
             data = json.loads(args.source.read_text("utf-8-sig"))
-            result = check_native(data, layout=args.layout, article=not args.fragment, news=args.news)
+            result = check_native(data, layout=args.layout, article=not args.fragment, news=args.news,
+                                  specified_groups=args.specified_group)
         else:
             if __package__:
                 from . import html_workflow
             else:
                 import html_workflow
             result = check_html(html_workflow.read_article(args.source)[0], layout=args.layout,
-                                article=not args.fragment, news=args.news)
+                                article=not args.fragment, news=args.news, specified_groups=args.specified_group)
     except (ValueError, OSError, TypeError, KeyError, AttributeError, RecursionError) as exc:
         p.error(str(exc))
     print(result.summary())

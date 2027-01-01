@@ -359,6 +359,10 @@ def main(argv=None):
     p.add_argument('--layout',choices=('documentary','standard','creative'),
                    help='本号整稿核对主题框、白色内页与图注。非标纪实稿另查文内开场和框外铺底。仅排查旧网页技术问题时省略')
     p.add_argument('--news',action='store_true',help='仅纪实新闻稿，配合 --layout documentary 或 standard 核对字号与间距')
+    p.add_argument('--specified-group',action='append',type=int,default=[],metavar='N',
+                   help='本期明确指定排法的图组，按当前结构报告中的图组序号指定，可重复')
+    p.add_argument('--saved-specified-group',action='append',type=int,default=[],metavar='N',
+                   help='另按保存稿报告标明本期明确指定排法的图组，不沿用原序号')
     mode = p.add_mutually_exclusive_group()
     mode.add_argument('--saved',type=Path,help='同一稿的微信保存后预览，配合 --serve 运行对照')
     mode.add_argument('--optimize',type=Path,metavar='NEW_HTML',help='另存保守优化候选，不覆盖任何已有文件')
@@ -366,6 +370,10 @@ def main(argv=None):
     p.add_argument('--report',type=Path,metavar='NEW_JSON',help='另存 Python 规则摘要。完整联合报告用检测页导出')
     p.add_argument('--serve',action='store_true',help='打开打印的本机地址，自动运行微信官方、社区及本号校验')
     args = p.parse_args(argv)
+    if (args.specified_group or args.saved_specified_group) and not args.layout:
+        p.error('指定图组须同时提供 --layout')
+    if args.saved_specified_group and not args.saved:
+        p.error('保存稿图组须同时提供 --saved')
     if args.news and args.layout not in ('standard','documentary'):
         p.error('--news 仅限纪实新闻稿，须配合 --layout documentary 或 standard')
     if args.saved and not args.serve:
@@ -402,11 +410,13 @@ def main(argv=None):
             from . import body_layout
         else:
             import body_layout
-        visual = body_layout.check_html(fragment, layout=args.layout, article=True, news=args.news)
+        visual = body_layout.check_html(fragment, layout=args.layout, article=True, news=args.news,
+                                        specified_groups=args.specified_group)
         print('正文结构', visual.summary())
         report['bodyLayout'] = vars(visual)
         if args.saved:
-            saved_visual = body_layout.check_html(saved, layout=args.layout, article=True, news=args.news)
+            saved_visual = body_layout.check_html(saved, layout=args.layout, article=True, news=args.news,
+                                                  specified_groups=args.saved_specified_group)
             print('保存后正文结构', saved_visual.summary())
             report['savedBodyLayout'] = vars(saved_visual)
         if args.optimize or args.copy:

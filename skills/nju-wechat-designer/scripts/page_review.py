@@ -84,16 +84,30 @@ def photo_gaps(pairs):
     return errors, notes
 
 
-def interactions(pairs=(), links=None, cues=()):
+def specified_group_ids(numbers, count):
+    """One-based indices apply only to the current list of measured or detected groups."""
+    result = set()
+    for number in numbers:
+        if type(number) is not int or not 1 <= number <= count or number in result:
+            raise ValueError(f"指定组号须为本次实际图组序号，从 1 起且不可重复，本次共 {count} 组")
+        result.add(number)
+    return result
+
+
+def interactions(pairs=(), links=None, cues=(), *, specified_groups=()):
     """Check measurements and per-entry observations, never infer an arrow from a URL."""
     errors, notes = [], []
+    pairs = list(pairs)
+    specified = specified_group_ids(specified_groups, len(pairs))
     for i, dims in enumerate(pairs, 1):
         if len(dims) != 4 or not all(math.isfinite(v) and v > 0 for v in dims):
             raise ValueError("静态并排图须按顺序填写两张图的实际宽高，均为有限正数")
         w1, h1, w2, h2 = dims
         notes.append(f"静态并排第 {i} 组，左图 {w1:g}×{h1:g}，右图 {w2:g}×{h2:g}")
-        if w1 > h1 and w2 > h2:
-            errors.append(f"第 {i} 组两张横图禁止静态并排，请上下排或改为实际可滑动的横滑图组")
+        if i in specified:
+            notes.append(f"第 {i} 组按本期明确指定的排法保留，核对图片顺序与图注")
+        elif w1 > h1 and w2 > h2:
+            errors.append(f"第 {i} 组未指定排法，两张横图禁止静态并排，请上下排或改为实际可滑动的横滑图组")
     if links is not None or cues:
         if type(links) is not int or links < 0:
             raise ValueError("请用 --links 填实际链接入口总数，同一地址重复出现按多处计")
@@ -122,6 +136,8 @@ def main(argv=None):
                         help="正文 body、实拍图 photo、图注 caption。例 --gap photo caption 8，可重复")
     parser.add_argument("--static-pair", nargs=4, type=float, action="append", default=[],
                         metavar=("左宽", "左高", "右宽", "右高"), help="只填同一静态行并排图的实际宽高，可重复")
+    parser.add_argument("--specified-group", action="append", type=int, default=[], metavar="N",
+                        help="用户或当期原稿明确指定排法的第 N 组 --static-pair，按实测输入顺序从 1 起，可重复传不同组")
     parser.add_argument("--links", type=int, help="实际可点击的链接入口数，按出现次数计")
     parser.add_argument("--cue", nargs="+", action="extend", default=[], choices=("arrow", "text", "missing"),
                         help="按链接出现顺序目视核实，依次填插画箭头、明确点击文字或缺提示")
@@ -129,7 +145,7 @@ def main(argv=None):
     cover_check = args.screen is not None or args.cover is not None or args.frame is not None
     if cover_check and (not args.screen or args.cover is None or not args.frame):
         parser.error("非标开场和露底检查需同时提供 --screen、--cover 和 --frame")
-    if not (cover_check or args.column or args.image or args.gap or args.static_pair
+    if not (cover_check or args.column or args.image or args.gap or args.static_pair or args.specified_group
             or args.links is not None or args.cue):
         parser.error("请提供 --gap、--column、--image、--static-pair 或 --links，非标开场可另加 --screen、--cover 和 --frame")
     try:
@@ -137,7 +153,8 @@ def main(argv=None):
         gap_errors, gap_notes = photo_gaps(args.gap)
         errors.extend(gap_errors)
         notes.extend(gap_notes)
-        media_errors, media_notes = interactions(args.static_pair, args.links, args.cue)
+        media_errors, media_notes = interactions(args.static_pair, args.links, args.cue,
+                                                 specified_groups=args.specified_group)
         errors.extend(media_errors)
         notes.extend(media_notes)
         if cover_check:

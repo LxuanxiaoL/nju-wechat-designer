@@ -168,6 +168,24 @@ class Transfer(unittest.TestCase):
         self.assertTrue(any('结语' in note for note in body_layout.check_native(paper).manual))
         self.assertFalse(configuration(bridge.page(TITLE, self.record))['payload'])
 
+    def test_requested_grid_through_transfer_keeps_request_out_of_payload(self):
+        def grid_row(offset):
+            return dict(type="row", layoutSource="manuscript", columns=[
+                [dict(type="photo", size=[16, 9], src=CDN+str(offset+i)+".jpg",
+                      style={"width": "160px", "height": "90px"})] for i in (0, 1)])
+        plan = dict(self.plan, layout="creative", blocks=[grid_row(1), grid_row(3)])
+        config = bridge.prepare(TITLE, self.record, plan=plan)
+        self.assertNotIn("layoutSource", config["payload"])
+        self.assertNotIn("manuscript", config["payload"])
+        paper = json.loads(config["payload"])
+        with self.assertRaisesRegex(ValueError, "静态并排"):
+            bridge.prepare(TITLE, self.record, paper=paper, layout="creative")
+        copied = bridge.prepare(TITLE, self.record, paper=paper, layout="creative", specified_groups=[1, 2])
+        self.assertEqual(json.loads(copied["payload"]), paper)
+        with self.assertRaisesRegex(ValueError, "layoutSource"):
+            bridge.prepare(TITLE, self.record, plan=plan, specified_groups=[1])
+        self.windows.assert_not_called()
+
     def test_no_bypass(self):
         with self.assertRaises(ValueError):
             bridge.page(TITLE, None, plan=self.plan)
@@ -253,6 +271,33 @@ class Manuscript(unittest.TestCase):
         self.assertEqual(len(ms.manifest([self.out])), 2)
         with self.assertRaises(FileExistsError):
             ms.intake([self.zip], self.out)
+
+    def test_word_comments_are_anchored_but_never_inserted_as_copy(self):
+        doc = f"""<w:document xmlns:w="{ms.W[1:-1]}"><w:body>
+            <w:p><w:r><w:t>现场</w:t></w:r><w:commentRangeStart w:id="7"/>
+            <w:r><w:t>照片</w:t></w:r></w:p>
+            <w:tbl><w:tr><w:tc><w:p><w:r><w:t>图四</w:t></w:r>
+            <w:commentRangeEnd w:id="7"/><w:r><w:commentReference w:id="7"/></w:r>
+            </w:p></w:tc></w:tr></w:tbl></w:body></w:document>"""
+        comments = f"""<w:comments xmlns:w="{ms.W[1:-1]}">
+            <w:comment w:id="7" w:author="unused"><w:p>
+            <w:del><w:r><w:t>删去的要求</w:t></w:r></w:del>
+            <w:r><w:t>这里排</w:t></w:r><w:r><w:t>四宫格</w:t></w:r>
+            </w:p></w:comment>
+            <w:comment w:id="8"><w:p><w:r><w:t>未引用</w:t></w:r></w:p></w:comment></w:comments>"""
+        with zipfile.ZipFile(self.doc, 'w') as z:
+            z.writestr('word/document.xml', doc)
+            z.writestr('word/comments.xml', comments)
+        source = ms.intake([self.doc], self.out)["sources"][0]
+        self.assertEqual(source["comments"], {"7": "这里排四宫格"})
+        first, table = source["order"]
+        self.assertEqual(first["paragraph"], [{"text":"现场照片"}])
+        self.assertEqual(first["commentMarks"], [{"id":"7", "edge":"start", "offset":2}])
+        cell = table["table"][0][0][0]
+        self.assertEqual([m["edge"] for m in cell["commentMarks"]], ["end","ref"])
+        self.assertNotIn("四宫格", json.dumps(source["order"], ensure_ascii=False))
+        with zipfile.ZipFile(self.doc) as z:
+            self.assertEqual(ms.word_order(z, lambda _: {})[0], {"paragraph":first["paragraph"]})
 
     def test_chinese_names_and_reject_document_type(self):
         info = zipfile.ZipInfo('相片.png'.encode('gbk').decode('cp437'))

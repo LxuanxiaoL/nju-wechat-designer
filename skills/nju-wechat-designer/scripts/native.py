@@ -138,6 +138,7 @@ class _FlowBlock(dict):
         super().__init__(data)
         self.role = role
         self.image_size = getattr(data, "image_size", None)
+        self.layout_source = getattr(data, "layout_source", None)
         self.section = getattr(data, "section", None)
         self.theme_color = getattr(data, "theme_color", None)
 
@@ -235,7 +236,10 @@ def _widths(styles):
     # pct() rounds thirds to six decimal places.
     if abs(total-100)>0.00001: raise ValueError(f"columnStyles 列宽须合计 100%，当前为 {total:.8g}%")
 
-def row(columns,styles=None,box=None):
+def row(columns,styles=None,box=None,*,layout_source=None):
+    """Keep an explicit layout request local to this row and out of the Xiumi payload."""
+    if layout_source not in (None, "manuscript", "user"):
+        raise ValueError("仅本期明确指定的行可标注 layoutSource，填 manuscript 或 user")
     _items(columns,"row.columns")
     n=len(columns)
     if n>3: raise ValueError("row.columns 每行需要 1 至 3 个非空列")
@@ -244,7 +248,11 @@ def row(columns,styles=None,box=None):
     if not isinstance(styles,list) or len(styles)!=n or not all(isinstance(s,dict) for s in styles):
         raise ValueError("columnStyles 须为与 columns 等长的样式对象列表")
     _widths(styles)
-    return _make_row(columns,styles,box)
+    result = _make_row(columns,styles,box)
+    if layout_source:
+        result = _FlowBlock(result, None)
+        result.layout_source = layout_source
+    return result
 
 def _make_row(columns,styles,box):
     n=len(columns)
@@ -515,7 +523,7 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
     if not isinstance(t,str) or t not in _FIELDS:
         raise ValueError(f"{path}.type 请选择 {', '.join(_FIELDS)}")
     allowed={"type"} if t=="crop" else {"type","box","style"}
-    if t=="row": allowed={"type","box","columnStyles"}
+    if t=="row": allowed={"type","box","columnStyles","layoutSource"}
     if t=="content": allowed={"type"}
     if t.startswith("standard_"):
         if not standard:
@@ -583,7 +591,7 @@ def _component(b,path,level,in_slide,doc_align,news,standard):
         columns=[_blocks(c,f"{path}.columns[{i}]",level+1,in_slide,
                          cs[i].get("textAlign",doc_align) if cs and doc_align is not None else doc_align,news,standard)
                  for i,c in enumerate(cols)]
-        return _checked(path,row,columns,cs,a)
+        return _checked(path,row,columns,cs,a,layout_source=b.get("layoutSource"))
     if in_slide: raise ValueError(f"{path} 横滑内不能再嵌套横滑")
     pages=_items(b["pages"],path+".pages")
     if len(pages)<2: raise ValueError(f"{path}.pages 横滑区至少需要两页")
