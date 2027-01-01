@@ -136,7 +136,7 @@ class SharingCover(unittest.TestCase):
                 message = stream.getvalue()
                 self.assertIn(typography.TITLE_RULE, message)
                 for item in ("会议记录", "政治、法律", "主标题字形必须生成", "禁止直接套用系统自带字体",
-                             "是否添加艺术效果", "自行决定"):
+                             "尽量加入艺术效果", "自行决定", "不预设字体风格"):
                     self.assertIn(item, message)
                 self.assertNotIn("正式新闻稿可自行选", message)
 
@@ -148,7 +148,9 @@ class SharingCover(unittest.TestCase):
                 guide = (ROOT / filename).read_text("utf8")
                 self.assertIn("字形必须生成", guide)
                 self.assertIn("禁止直接套用系统自带字体", guide)
-                self.assertIn("是否添加艺术效果", guide)
+                self.assertIn("尽量加入艺术效果", guide)
+                self.assertIn("清晰易读", guide)
+                self.assertNotIn("是否添加艺术效果", guide)
                 self.assertNotRegex(guide, r"书法字|生成艺术字")
         self.assertIn("小标题可以用系统字体", typography.HEADING_RULE)
 

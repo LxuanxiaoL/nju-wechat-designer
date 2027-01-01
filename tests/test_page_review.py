@@ -188,7 +188,8 @@ class PageReviewTests(unittest.TestCase):
             result = page_review.main("--screen 375 812 --cover 470 --frame 12 12 16 16".split())
         self.assertEqual(result, 0)
         self.assertIn("主标题字形必须生成", stream.getvalue())
-        self.assertIn("是否添加艺术效果", stream.getvalue())
+        self.assertIn("尽量加入艺术效果", stream.getvalue())
+        self.assertIn("清晰易读", stream.getvalue())
         self.assertNotIn("书法", stream.getvalue())
         self.assertIn("尺寸检查不会识别图片里的字体", stream.getvalue())
         with redirect_stdout(io.StringIO()) as stream:
